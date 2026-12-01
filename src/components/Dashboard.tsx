@@ -18,7 +18,8 @@ import {
   Sliders,
   Settings as SettingsIcon,
   BarChart3,
-  TrendingUp
+  TrendingUp,
+  Gavel
 } from 'lucide-react';
 
 interface DashboardProps {
@@ -71,6 +72,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ setActiveTab }) => {
   });
 
   const tools = [
+    {
+      id: 'tenders',
+      title: 'Тендери Prozorro & Zakupivli.Pro',
+      description: 'Моніторинг лотів CPV 22, оцінка ТЗ, захист «цінового дна», автозбірка документів та облік банківських гарантій.',
+      icon: <Gavel size={32} style={{ color: '#1d4ed8' }} />,
+      badge: 'Prozorro',
+      allowedRoles: ['admin', 'manager'],
+      metric: 'Торги & Гарантії',
+      color: 'rgba(29, 78, 216, 0.1)'
+    },
     {
       id: 'leads',
       title: 'Запити та звернення',

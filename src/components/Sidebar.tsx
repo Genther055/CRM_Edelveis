@@ -20,7 +20,8 @@ import {
   Sun,
   X,
   Palette,
-  Database
+  Database,
+  Gavel
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -49,6 +50,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // KeepinCRM Modules List with role visibility guards
   const menuItems = [
     { id: 'dashboard', name: 'Робочий стіл', icon: LayoutGrid, visible: true },
+    { id: 'tenders', name: 'Тендери (Prozorro)', icon: Gavel, visible: isManager },
     { id: 'leads', name: 'Запити', icon: Sliders, visible: isManager },
     { id: 'clients', name: 'Замовники', icon: Users, visible: isManager },
     { id: 'employees', name: 'Співробітники', icon: UserIcon, visible: isManager },

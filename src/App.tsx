@@ -22,6 +22,7 @@ import { Profile } from './components/Profile';
 import { Employees } from './components/Employees';
 import { PM } from './components/PM';
 import { Designer } from './components/Designer';
+import { Tenders } from './components/Tenders';
 import './App.css';
 import './mobile.css';
 
@@ -226,6 +227,7 @@ function AppContent() {
 
   const moduleTitles: Record<string, string> = {
     dashboard: 'Робочий стіл',
+    tenders: 'Тендери (Prozorro & Zakupivli.Pro)',
     leads: 'Запити',
     clients: 'Замовники',
     employees: 'Співробітники',
@@ -286,6 +288,10 @@ function AppContent() {
       
       {activeTab === 'dashboard' && (
         <Dashboard setActiveTab={setActiveTab} />
+      )}
+
+      {activeTab === 'tenders' && ['admin', 'manager'].includes(role) && (
+        <Tenders />
       )}
       
       {activeTab === 'leads' && ['admin', 'manager'].includes(role) && (
