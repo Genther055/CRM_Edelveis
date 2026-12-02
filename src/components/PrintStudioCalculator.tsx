@@ -120,63 +120,87 @@ const PAPER_CATALOG: PaperSpec[] = [
 ];
 
 interface StudioTariffs {
-  ctpPlateB2: number;
-  makereadyB2: number;
-  runB2Per1000: number;
-  sra3ClickColor: number;
-  sra3ClickBw: number;
-  wfPrintSqm: number;
-  lamMatteSheet: number;
-  lamSoftTouchSheet: number;
-  foldPer1000: number;
-  staplePerCopy: number;
-  kbsPerCopy: number;
-  hardcover7bcCopy: number;
-  springPerCopy: number;
-  diecutSetup: number;
-  diecutPer1000: number;
-  cuttingPer1000: number;
-  packPerBox: number;
+  ctpPlateB2: number;        // Пластина CTP B2 (матеріал): 170.00 ₴/шт
+  ctpCopy1C: number;         // 1С #1: Копіювання форм: 4.0000 ₴/форму
+  ctpMount1C: number;        // 1С #2: Монтаж плівок (лавсан): 3.1200 ₴/форму
+  makereadyB2Color: number;  // Приладка B2 (4+4 / 4+0): 400.00 ₴
+  makereadyB2Bw: number;     // Приладка B2 (1+1 / 1+0): 250.00 ₴
+  runB2Color: number;        // Листопрогін B2 (колір): 0.3600 ₴/арк
+  runB2Bw: number;           // Листопрогін B2 (ч/б): 0.2200 ₴/арк
+  sra3ClickColor: number;    // Цифровий клік SRA3 (4+0): 4.80 ₴
+  sra3ClickBw: number;       // Цифровий клік SRA3 (1+0): 1.40 ₴
+  wfPrintSqm: number;        // Широкоформатний друк: 210.00 ₴/м²
+  lamination1C: number;      // 1С #3: Ламінування: 0.5750 ₴/арк
+  lamSoftTouch: number;      // Ламінація SoftTouch: 1.4500 ₴/арк
+  diecut1C: number;          // 1С #4: Висічка: 0.0390 ₴/удар
+  embossing1C: number;       // 1С #5: Тиснення складне: 2.5300 ₴/відт
+  creasing1C: number;        // 1С #6: Бігування: 0.1231 ₴/біг
+  folding1C: number;         // 1С #7: Фальцювання: 0.1200 ₴/згин
+  gathering1C: number;       // Листопідбір зошитів: 0.1500 ₴/зош
+  staple1C: number;          // Скріплення на скобу (1С цех): 0.1010 ₴/прим
+  kbs1C: number;             // Термоклей КБС (1С цех): 2.0000 ₴/прим
+  thread1C: number;          // Ниткошвейка (1С цех): 3.5000 ₴/прим
+  hardcover1C: number;       // 1С #8,9,10: Тверда 7БЦ (0.9427+0.2517+0.5751): 1.7695 ₴/прим
+  boardKg1C: number;         // Палітурний картон 7БЦ: 85.00 ₴/кг
+  springCopy: number;        // Скріплення на пружину: 4.50 ₴/прим
+  trimming1C: number;        // 1С #11: Фінішна обрізка / пресування: 0.1660 ₴/прим
+  packPerBox1C: number;      // Пакування (1 пачка / 25 прим.): 1.50 ₴/пачку
 }
 
 const DEFAULT_TARIFFS: StudioTariffs = {
-  ctpPlateB2: 195,
-  makereadyB2: 380,
-  runB2Per1000: 420,
+  ctpPlateB2: 170.0,
+  ctpCopy1C: 4.0,
+  ctpMount1C: 3.12,
+  makereadyB2Color: 400.0,
+  makereadyB2Bw: 250.0,
+  runB2Color: 0.36,
+  runB2Bw: 0.22,
   sra3ClickColor: 4.8,
   sra3ClickBw: 1.4,
-  wfPrintSqm: 210,
-  lamMatteSheet: 3.4,
-  lamSoftTouchSheet: 6.8,
-  foldPer1000: 180,
-  staplePerCopy: 1.65,
-  kbsPerCopy: 5.4,
-  hardcover7bcCopy: 38.0,
-  springPerCopy: 6.5,
-  diecutSetup: 1400,
-  diecutPer1000: 480,
-  cuttingPer1000: 140,
-  packPerBox: 18
+  wfPrintSqm: 210.0,
+  lamination1C: 0.575,
+  lamSoftTouch: 1.45,
+  diecut1C: 0.039,
+  embossing1C: 2.53,
+  creasing1C: 0.1231,
+  folding1C: 0.12,
+  gathering1C: 0.15,
+  staple1C: 0.101,
+  kbs1C: 2.0,
+  thread1C: 3.5,
+  hardcover1C: 1.7695,
+  boardKg1C: 85.0,
+  springCopy: 4.5,
+  trimming1C: 0.166,
+  packPerBox1C: 1.5
 };
 
-const TARIFF_LABELS: Record<keyof StudioTariffs, { label: string; unit: string }> = {
-  ctpPlateB2: { label: 'Пластина CTP B2 (з виводом)', unit: '₴ / шт' },
-  makereadyB2: { label: 'Приладка офсету Heidelberg B2', unit: '₴ / спуск' },
-  runB2Per1000: { label: 'Тиражний прогін B2 (Heidelberg)', unit: '₴ / 1000 арк' },
-  sra3ClickColor: { label: 'Цифровий клік SRA3 (4+0 CMYK)', unit: '₴ / сторона' },
-  sra3ClickBw: { label: 'Цифровий клік SRA3 (1+0 Ч/Б)', unit: '₴ / сторона' },
-  wfPrintSqm: { label: 'Широкоформатний друк', unit: '₴ / м²' },
-  lamMatteSheet: { label: 'Ламінація матова / глянцева B2', unit: '₴ / арк' },
-  lamSoftTouchSheet: { label: 'Ламінація SoftTouch B2', unit: '₴ / арк' },
-  foldPer1000: { label: 'Фальцювання / біговка', unit: '₴ / 1000 зг' },
-  staplePerCopy: { label: 'Скріплення на скобу (ВШРА)', unit: '₴ / прим' },
-  kbsPerCopy: { label: 'Термоклейове скріплення (КБС)', unit: '₴ / прим' },
-  hardcover7bcCopy: { label: 'Тверда палітурка 7БЦ (кришка+вставка)', unit: '₴ / прим' },
-  springPerCopy: { label: 'Скріплення на металеву пружину', unit: '₴ / прим' },
-  diecutSetup: { label: 'Приладка висічки (штанцформа)', unit: '₴ / замовлення' },
-  diecutPer1000: { label: 'Тиражна висічка', unit: '₴ / 1000 арк' },
-  cuttingPer1000: { label: 'Порізка на гільйотині Polar 115', unit: '₴ / 1000 арк' },
-  packPerBox: { label: 'Пакування (крафт / короб)', unit: '₴ / пачку' }
+const TARIFF_LABELS: Record<keyof StudioTariffs, { label: string; code: string; unit: string }> = {
+  ctpPlateB2: { label: 'Офсетна пластина CTP B2 (матеріал)', code: 'Матеріал', unit: '₴ / шт' },
+  ctpCopy1C: { label: 'Копіювання форм (експонування)', code: '1С #1', unit: '₴ / форму' },
+  ctpMount1C: { label: 'Монтаж плівок (лавсанових)', code: '1С #2', unit: '₴ / форму' },
+  makereadyB2Color: { label: 'Приладка Heidelberg B2 (4+4 / 4+0)', code: '1С цех', unit: '₴ / зошит' },
+  makereadyB2Bw: { label: 'Приладка Heidelberg B2 (1+1 / 1+0)', code: '1С цех', unit: '₴ / зошит' },
+  runB2Color: { label: 'Листопрогін B2 (повноколір)', code: 'Цех B2', unit: '₴ / арк' },
+  runB2Bw: { label: 'Листопрогін B2 (ч/б 1+1)', code: 'Цех B2', unit: '₴ / арк' },
+  sra3ClickColor: { label: 'Цифровий клік SRA3 (4+0 CMYK)', code: 'Цифра', unit: '₴ / стор.' },
+  sra3ClickBw: { label: 'Цифровий клік SRA3 (1+0 Ч/Б)', code: 'Цифра', unit: '₴ / стор.' },
+  wfPrintSqm: { label: 'Широкоформатний друк', code: 'WF', unit: '₴ / м²' },
+  lamination1C: { label: 'Ламінування (мат / глянець)', code: '1С #3', unit: '₴ / арк' },
+  lamSoftTouch: { label: 'Ламінування SoftTouch', code: 'Постпрес', unit: '₴ / арк' },
+  diecut1C: { label: 'Висічка тиражна', code: '1С #4', unit: '₴ / удар' },
+  embossing1C: { label: 'Тиснення складне (фольга/конгрев)', code: '1С #5', unit: '₴ / відт.' },
+  creasing1C: { label: 'Бігування обкладинки / буклету', code: '1С #6', unit: '₴ / біг' },
+  folding1C: { label: 'Фальцювання зошитів / згинів', code: '1С #7', unit: '₴ / згин' },
+  gathering1C: { label: 'Листопідбір зошитів', code: '1С цех', unit: '₴ / зошит' },
+  staple1C: { label: 'Скріплення на скобу (2 шт., ВШРА)', code: '1С цех', unit: '₴ / прим' },
+  kbs1C: { label: 'Термоклейове скріплення (КБС)', code: '1С цех', unit: '₴ / прим' },
+  thread1C: { label: 'Ниткошвейне скріплення блоку', code: '1С цех', unit: '₴ / прим' },
+  hardcover1C: { label: 'Кришка (0.9427) + Блок (0.2517) + Вставка (0.5751)', code: '1С #8-10', unit: '₴ / прим' },
+  boardKg1C: { label: 'Палітурний картон (7БЦ)', code: 'Матеріал', unit: '₴ / кг' },
+  springCopy: { label: 'Скріплення на металеву пружину', code: 'Постпрес', unit: '₴ / прим' },
+  trimming1C: { label: 'Фінішна обрізка / пресування', code: '1С #11', unit: '₴ / прим' },
+  packPerBox1C: { label: 'Пакування в крафт (пачка 25 прим.)', code: 'Склад', unit: '₴ / пачку' }
 };
 
 function getSheetSpec(tm: TechMode, widthMm: number, heightMm: number) {
@@ -242,38 +266,49 @@ function runEngineeringCalculation(p: RunCalcParams) {
   const isMulti = p.product.isMultipage;
   const isDuplex = p.colorMode === '4+4' || p.colorMode === '1+1';
   const isColor = p.colorMode === '4+4' || p.colorMode === '4+0';
+  const isHardcover = p.binding === 'thread_7bc';
 
   const qty = Math.max(1, p.quantity);
   const effPages = isMulti ? Math.max(4, Math.round(p.pages / 4) * 4) : (isDuplex ? 2 : 1);
 
-  const pagesPerSheet = imp.perSheet * 2;
-  const signatures = isMulti ? Math.max(1, Math.ceil(effPages / Math.max(2, pagesPerSheet))) : 1;
+  // 1C Signature Decomposition (A4: 16p/sig, A5: 32p/sig, A6: 64p/sig)
+  const isA5 = p.widthMm <= 155 && p.heightMm <= 220;
+  const isA6 = p.widthMm <= 115 && p.heightMm <= 155;
+  const sigPages = p.techMode === 'B2' ? (isA6 ? 64 : isA5 ? 32 : 16) : Math.max(2, imp.perSheet * 2);
+  const full16Sig = Math.floor(effPages / 16);
+  const remPages = effPages % 16;
+  const signatures = isMulti
+    ? Math.max(1, full16Sig + (remPages >= 8 ? 1 : 0) + ((remPages % 8) >= 4 ? 1 : 0))
+    : 1;
 
   const netBlockSheets = isMulti
-    ? Math.ceil((qty * effPages) / Math.max(2, pagesPerSheet))
+    ? Math.ceil(qty * (effPages / Math.max(2, sigPages)))
     : Math.ceil(qty / imp.perSheet);
 
   const effMakeready = p.techMode === 'B2' ? p.makereadySheets : p.techMode === 'SRA3' ? 5 : 2;
-  const wasteSheets = p.techMode === 'B2' ? signatures * effMakeready : effMakeready;
-  const grossBlockSheets = netBlockSheets + wasteSheets;
+  const wasteBlockSheets = p.techMode === 'B2' ? signatures * effMakeready : effMakeready;
+  const grossBlockSheets = netBlockSheets + wasteBlockSheets;
 
   const hasSeparateCover = isMulti && p.coverPaperId !== 'none' && !!coverPaper;
-  const coverPerSheet = Math.max(1, Math.floor(imp.perSheet / 2));
-  const netCoverSheets = hasSeparateCover ? Math.ceil(qty / coverPerSheet) : 0;
-  const grossCoverSheets = hasSeparateCover ? netCoverSheets + (p.techMode === 'B2' ? effMakeready : 3) : 0;
+  const coversPerSheet = p.techMode === 'B2' ? (isA6 ? 8 : isA5 ? 4 : 2) : Math.max(1, Math.floor(imp.perSheet / 2));
+  const netCoverSheets = hasSeparateCover ? Math.ceil(qty / coversPerSheet) : 0;
+  const wasteCoverSheets = hasSeparateCover ? (p.techMode === 'B2' ? Math.max(20, Math.round(effMakeready * 0.7)) : 3) : 0;
+  const grossCoverSheets = netCoverSheets + wasteCoverSheets;
+  const wasteSheets = wasteBlockSheets + wasteCoverSheets;
 
   const spineMm = isMulti
-    ? Number(((effPages / 2) * paper.caliperMm + (p.binding === 'thread_7bc' ? 3.2 : hasSeparateCover && coverPaper ? coverPaper.caliperMm * 2 : 0)).toFixed(2))
+    ? Number(((effPages / 2) * paper.caliperMm + (isHardcover ? 3.0 : hasSeparateCover && coverPaper ? coverPaper.caliperMm * 2 : 0)).toFixed(2))
     : 0;
 
-  const sheetAreaM2 = (imp.sheet.w / 1000) * (imp.sheet.h / 1000);
+  // 1C Paper Weight Formula (B1/B2 base sheet 700x1000 = 0.7 m2 for offset, or exact sheet area for SRA3)
+  const sheetAreaM2 = p.techMode === 'B2' ? 0.7 : (imp.sheet.w / 1000) * (imp.sheet.h / 1000);
   const totalSqmWf = ((p.widthMm / 1000) * (p.heightMm / 1000)) * qty;
 
-  const blockWeightKg = Number((grossBlockSheets * sheetAreaM2 * (paper.gsm / 1000)).toFixed(2));
+  const blockWeightKg = Number((grossBlockSheets * sheetAreaM2 * (paper.gsm / 1000)).toFixed(1));
   const coverWeightKg = hasSeparateCover && coverPaper
-    ? Number((grossCoverSheets * sheetAreaM2 * (coverPaper.gsm / 1000)).toFixed(2))
+    ? Number((grossCoverSheets * sheetAreaM2 * (coverPaper.gsm / 1000)).toFixed(1))
     : 0;
-  const totalWeightKg = Number((blockWeightKg + coverWeightKg).toFixed(2));
+  const totalWeightKg = Number((blockWeightKg + coverWeightKg).toFixed(1));
 
   const costBlockPaper = p.techMode === 'WF' && paper.priceSqm
     ? Math.round(totalSqmWf * paper.priceSqm)
@@ -283,84 +318,126 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ? Math.round(coverWeightKg * coverPaper.priceKg)
     : 0;
 
-  const platesPerSig = isColor ? (isDuplex ? 8 : 4) : (isDuplex ? 2 : 1);
-  const blockPlates = p.techMode === 'B2' ? signatures * platesPerSig : 0;
+  const costBoard = isHardcover ? Math.round(qty * 0.15 * p.tariffs.boardKg1C) : 0;
+
+  // 1C CTP Plates (4 plates per signature in 4+4 self-turn on B2, 1 plate in 1+1)
+  const platesPerBlockSig = isColor ? 4 : 1;
+  const blockPlates = p.techMode === 'B2' ? signatures * platesPerBlockSig : 0;
   const coverPlates = p.techMode === 'B2' && hasSeparateCover ? 4 : 0;
   const totalPlates = blockPlates + coverPlates;
 
-  const costCtp = totalPlates * p.tariffs.ctpPlateB2;
+  const costCtpPlate = Math.round(totalPlates * p.tariffs.ctpPlateB2);
+  const costCtpCopy = Math.round(totalPlates * p.tariffs.ctpCopy1C);
+  const costCtpMount = Math.round(totalPlates * p.tariffs.ctpMount1C);
+
   const totalMakereadies = p.techMode === 'B2' ? signatures + (hasSeparateCover ? 1 : 0) : 0;
-  const costMakeready = totalMakereadies * p.tariffs.makereadyB2;
+  const makereadyRate = isColor ? p.tariffs.makereadyB2Color : p.tariffs.makereadyB2Bw;
+  const costMakeready = Math.round(totalMakereadies * makereadyRate);
 
   const totalPressSheets = grossBlockSheets + grossCoverSheets;
   let costPrintRun = 0;
   let printRunFormula = '';
+  let printRunTariffKey: keyof StudioTariffs | null = null;
+  let printRunTariffVal = 0;
+
   if (p.techMode === 'B2') {
-    const sidesMultiplier = isDuplex ? 2 : 1;
-    costPrintRun = Math.round(((totalPressSheets * sidesMultiplier) / 1000) * p.tariffs.runB2Per1000);
-    printRunFormula = `${(totalPressSheets * sidesMultiplier).toLocaleString('uk-UA')} прог. B2`;
+    const runRate = isColor ? p.tariffs.runB2Color : p.tariffs.runB2Bw;
+    costPrintRun = Math.round(totalPressSheets * runRate);
+    printRunFormula = `${totalPressSheets.toLocaleString('uk-UA')} арк. B2`;
+    printRunTariffKey = isColor ? 'runB2Color' : 'runB2Bw';
+    printRunTariffVal = runRate;
   } else if (p.techMode === 'SRA3') {
     const clickRate = isColor ? p.tariffs.sra3ClickColor : p.tariffs.sra3ClickBw;
     const sides = isDuplex ? 2 : 1;
     costPrintRun = Math.round(totalPressSheets * sides * clickRate);
     printRunFormula = `${(totalPressSheets * sides).toLocaleString('uk-UA')} кліків SRA3`;
+    printRunTariffKey = isColor ? 'sra3ClickColor' : 'sra3ClickBw';
+    printRunTariffVal = clickRate;
   } else if (p.techMode === 'WF') {
     costPrintRun = Math.round(totalSqmWf * p.tariffs.wfPrintSqm);
     printRunFormula = `${totalSqmWf.toFixed(2)} м²`;
+    printRunTariffKey = 'wfPrintSqm';
+    printRunTariffVal = p.tariffs.wfPrintSqm;
   } else {
     costPrintRun = Math.round((qty / 1000) * 650 + 900);
     printRunFormula = `Флексо-тираж ${qty.toLocaleString('uk-UA')} шт`;
   }
 
-  const lamSheets = hasSeparateCover ? grossCoverSheets : grossBlockSheets;
+  // 1C Postpress Operations (#3 Lamination, #4 Diecut, #6 Creasing, #7 Folding, Gathering, Binding, #8-10 Hardcover, #11 Trimming)
+  const foldsCount = isMulti ? qty * signatures : (p.binding === 'fold1' ? qty : p.binding === 'fold2' ? qty * 2 : 0);
+  const costFolding = Math.round(foldsCount * p.tariffs.folding1C);
+
+  const gatheringCount = isMulti ? qty * signatures : 0;
+  const costGathering = Math.round(gatheringCount * p.tariffs.gathering1C);
+
+  const creasesCount = isMulti ? qty * (p.binding === 'staple' ? 2 : 4) : 0;
+  const costCreasing = Math.round(creasesCount * p.tariffs.creasing1C);
+
   const lamSides = p.lamination.endsWith('_2') ? 2 : p.lamination === 'none' ? 0 : 1;
-  const lamRate = p.lamination.startsWith('softtouch') ? p.tariffs.lamSoftTouchSheet : p.tariffs.lamMatteSheet;
-  const costLam = lamSides > 0 ? Math.round(lamSheets * lamSides * lamRate) : 0;
+  const lamUnits = isMulti ? (hasSeparateCover ? qty : 0) : grossBlockSheets;
+  const lamRate = p.lamination.startsWith('softtouch') ? p.tariffs.lamSoftTouch : p.tariffs.lamination1C;
+  const costLam = lamSides > 0 ? Math.round(lamUnits * lamSides * lamRate) : 0;
 
   let costBinding = 0;
-  let bindingLabel = 'Без скріплення';
-  if (p.binding === 'fold1') {
-    costBinding = Math.round((qty / 1000) * p.tariffs.foldPer1000);
-    bindingLabel = 'Фальцювання (1 згин)';
-  } else if (p.binding === 'fold2') {
-    costBinding = Math.round(((qty * 2) / 1000) * p.tariffs.foldPer1000);
-    bindingLabel = 'Фальцювання (2 згини)';
-  } else if (p.binding === 'staple') {
-    costBinding = Math.round(qty * p.tariffs.staplePerCopy);
-    bindingLabel = 'Шиття на скобу (ВШРА)';
+  let bindingLabel = '';
+  let bindingTariffKey: keyof StudioTariffs | null = null;
+  let bindingTariffVal = 0;
+
+  if (p.binding === 'staple') {
+    costBinding = Math.round(qty * p.tariffs.staple1C);
+    bindingLabel = 'Скріплення на скобу (2 шт., ВШРА)';
+    bindingTariffKey = 'staple1C';
+    bindingTariffVal = p.tariffs.staple1C;
   } else if (p.binding === 'kbs') {
-    costBinding = Math.round(qty * p.tariffs.kbsPerCopy);
+    costBinding = Math.round(qty * p.tariffs.kbs1C);
     bindingLabel = 'Термоклейове скріплення (КБС)';
+    bindingTariffKey = 'kbs1C';
+    bindingTariffVal = p.tariffs.kbs1C;
   } else if (p.binding === 'thread_7bc') {
-    costBinding = Math.round(qty * p.tariffs.hardcover7bcCopy);
-    bindingLabel = 'Тверда палітурка 7БЦ';
+    costBinding = Math.round(qty * p.tariffs.thread1C);
+    bindingLabel = 'Ниткошвейне скріплення блоку';
+    bindingTariffKey = 'thread1C';
+    bindingTariffVal = p.tariffs.thread1C;
   } else if (p.binding === 'spring') {
-    costBinding = Math.round(qty * p.tariffs.springPerCopy);
-    bindingLabel = 'Скріплення на пружину';
+    costBinding = Math.round(qty * p.tariffs.springCopy);
+    bindingLabel = 'Скріплення на металеву пружину';
+    bindingTariffKey = 'springCopy';
+    bindingTariffVal = p.tariffs.springCopy;
   } else if (p.binding === 'diecut') {
-    costBinding = Math.round(p.tariffs.diecutSetup + (totalPressSheets / 1000) * p.tariffs.diecutPer1000);
-    bindingLabel = 'Фігурна висічка + штамп';
+    costBinding = Math.round(qty * p.tariffs.diecut1C);
+    bindingLabel = 'Висічка тиражна';
+    bindingTariffKey = 'diecut1C';
+    bindingTariffVal = p.tariffs.diecut1C;
   }
 
-  const costCutting = p.techMode === 'WF' ? 0 : Math.max(80, Math.round((totalPressSheets / 1000) * p.tariffs.cuttingPer1000));
-  const packsCount = Math.max(1, Math.ceil(totalWeightKg / 8));
-  const costPacking = packsCount * p.tariffs.packPerBox;
+  const costHardcover = isHardcover ? Math.round(qty * p.tariffs.hardcover1C) : 0;
+  const costTrimming = p.techMode === 'WF' ? 0 : Math.round(qty * p.tariffs.trimming1C);
+
+  const packsCount = Math.max(1, Math.ceil(qty / 25));
+  const costPacking = Math.round(packsCount * p.tariffs.packPerBox1C);
 
   const ledger = [
-    { id: 'paper_block', section: 'I. Матеріали', name: `Папір основний: ${paper.name}`, detail: p.techMode === 'WF' ? `${totalSqmWf.toFixed(2)} м²` : `${grossBlockSheets.toLocaleString('uk-UA')} арк (${blockWeightKg} кг)`, tariffKey: null as keyof StudioTariffs | null, tariffVal: p.techMode === 'WF' ? (paper.priceSqm || 0) : paper.priceKg, sum: costBlockPaper },
-    ...(hasSeparateCover && coverPaper ? [{ id: 'paper_cover', section: 'I. Матеріали', name: `Папір обкладинки: ${coverPaper.name}`, detail: `${grossCoverSheets.toLocaleString('uk-UA')} арк (${coverWeightKg} кг)`, tariffKey: null as keyof StudioTariffs | null, tariffVal: coverPaper.priceKg, sum: costCoverPaper }] : []),
-    ...(totalPlates > 0 ? [{ id: 'ctp', section: 'II. Препрес та приладка', name: 'Офсетні пластини CTP B2', detail: `${blockPlates} блок + ${coverPlates} обкл.`, tariffKey: 'ctpPlateB2' as keyof StudioTariffs, tariffVal: p.tariffs.ctpPlateB2, sum: costCtp }] : []),
-    ...(totalMakereadies > 0 ? [{ id: 'makeready', section: 'II. Препрес та приладка', name: 'Приладка друкарської машини B2', detail: `${signatures} зош./спусків`, tariffKey: 'makereadyB2' as keyof StudioTariffs, tariffVal: p.tariffs.makereadyB2, sum: costMakeready }] : []),
-    { id: 'print_run', section: 'III. Друк тиражу', name: `Друк тиражу (${p.techMode}, ${p.colorMode})`, detail: printRunFormula, tariffKey: (p.techMode === 'B2' ? 'runB2Per1000' : p.techMode === 'SRA3' ? (isColor ? 'sra3ClickColor' : 'sra3ClickBw') : p.techMode === 'WF' ? 'wfPrintSqm' : null) as keyof StudioTariffs | null, tariffVal: p.techMode === 'B2' ? p.tariffs.runB2Per1000 : p.techMode === 'SRA3' ? (isColor ? p.tariffs.sra3ClickColor : p.tariffs.sra3ClickBw) : p.tariffs.wfPrintSqm, sum: costPrintRun },
-    ...(costLam > 0 ? [{ id: 'lam', section: 'IV. Післядрук та пакування', name: `Ламінація (${p.lamination})`, detail: `${lamSheets} арк × ${lamSides} стор.`, tariffKey: (p.lamination.startsWith('softtouch') ? 'lamSoftTouchSheet' : 'lamMatteSheet') as keyof StudioTariffs, tariffVal: lamRate, sum: costLam }] : []),
-    ...(costBinding > 0 ? [{ id: 'bind', section: 'IV. Післядрук та пакування', name: bindingLabel, detail: `${qty.toLocaleString('uk-UA')} прим.`, tariffKey: (p.binding === 'staple' ? 'staplePerCopy' : p.binding === 'kbs' ? 'kbsPerCopy' : p.binding === 'thread_7bc' ? 'hardcover7bcCopy' : p.binding === 'spring' ? 'springPerCopy' : null) as keyof StudioTariffs | null, tariffVal: p.binding === 'staple' ? p.tariffs.staplePerCopy : p.binding === 'kbs' ? p.tariffs.kbsPerCopy : p.binding === 'thread_7bc' ? p.tariffs.hardcover7bcCopy : p.tariffs.springPerCopy, sum: costBinding }] : []),
-    ...(costCutting > 0 ? [{ id: 'cut', section: 'IV. Післядрук та пакування', name: 'Порізка на гільйотині Polar 115', detail: `${totalPressSheets.toLocaleString('uk-UA')} арк`, tariffKey: 'cuttingPer1000' as keyof StudioTariffs, tariffVal: p.tariffs.cuttingPer1000, sum: costCutting }] : []),
-    { id: 'pack', section: 'IV. Післядрук та пакування', name: 'Пакування та маркування', detail: `~8 кг / пачка (${totalWeightKg} кг)`, tariffKey: 'packPerBox' as keyof StudioTariffs, tariffVal: p.tariffs.packPerBox, sum: costPacking }
+    { id: 'paper_block', section: 'Матеріал', name: `Папір блоку: ${paper.name}`, detail: p.techMode === 'WF' ? `${totalSqmWf.toFixed(2)} м²` : `${grossBlockSheets.toLocaleString('uk-UA')} арк (${blockWeightKg} кг)`, tariffKey: null as keyof StudioTariffs | null, tariffVal: p.techMode === 'WF' ? (paper.priceSqm || 0) : paper.priceKg, sum: costBlockPaper },
+    ...(hasSeparateCover && coverPaper ? [{ id: 'paper_cover', section: 'Матеріал', name: `Папір обкладинки: ${coverPaper.name}`, detail: `${grossCoverSheets.toLocaleString('uk-UA')} арк (${coverWeightKg} кг)`, tariffKey: null as keyof StudioTariffs | null, tariffVal: coverPaper.priceKg, sum: costCoverPaper }] : []),
+    ...(isHardcover ? [{ id: 'board', section: 'Матеріал', name: 'Палітурний картон (7БЦ)', detail: `${qty} прим × 0.15 кг`, tariffKey: 'boardKg1C' as keyof StudioTariffs, tariffVal: p.tariffs.boardKg1C, sum: costBoard }] : []),
+    ...(totalPlates > 0 ? [{ id: 'ctp', section: 'Матеріал', name: 'Офсетні пластини CTP B2', detail: `${blockPlates} блок + ${coverPlates} обкл.`, tariffKey: 'ctpPlateB2' as keyof StudioTariffs, tariffVal: p.tariffs.ctpPlateB2, sum: costCtpPlate }] : []),
+    ...(totalPlates > 0 ? [{ id: 'ctp_copy', section: '1С #1', name: 'Копіювання форм (експонування)', detail: `${totalPlates} форм`, tariffKey: 'ctpCopy1C' as keyof StudioTariffs, tariffVal: p.tariffs.ctpCopy1C, sum: costCtpCopy }] : []),
+    ...(totalPlates > 0 ? [{ id: 'ctp_mount', section: '1С #2', name: 'Монтаж плівок (лавсанових)', detail: `${totalPlates} форм`, tariffKey: 'ctpMount1C' as keyof StudioTariffs, tariffVal: p.tariffs.ctpMount1C, sum: costCtpMount }] : []),
+    ...(totalMakereadies > 0 ? [{ id: 'makeready', section: '1С цех', name: 'Приладка офсетної машини B2', detail: `${signatures} зош. + ${hasSeparateCover ? 1 : 0} обкл.`, tariffKey: (isColor ? 'makereadyB2Color' : 'makereadyB2Bw') as keyof StudioTariffs, tariffVal: makereadyRate, sum: costMakeready }] : []),
+    { id: 'print_run', section: 'Цех', name: `Тиражні листопрогони (${p.techMode}, ${p.colorMode})`, detail: printRunFormula, tariffKey: printRunTariffKey, tariffVal: printRunTariffVal, sum: costPrintRun },
+    ...(costFolding > 0 ? [{ id: 'fold', section: '1С #7', name: 'Фальцювання зошитів / згинів', detail: `${foldsCount.toLocaleString('uk-UA')} згинів`, tariffKey: 'folding1C' as keyof StudioTariffs, tariffVal: p.tariffs.folding1C, sum: costFolding }] : []),
+    ...(costGathering > 0 ? [{ id: 'gather', section: '1С цех', name: 'Листопідбір зошитів', detail: `${gatheringCount.toLocaleString('uk-UA')} зош.`, tariffKey: 'gathering1C' as keyof StudioTariffs, tariffVal: p.tariffs.gathering1C, sum: costGathering }] : []),
+    ...(costCreasing > 0 ? [{ id: 'crease', section: '1С #6', name: 'Бігування обкладинки', detail: `${creasesCount.toLocaleString('uk-UA')} бігів`, tariffKey: 'creasing1C' as keyof StudioTariffs, tariffVal: p.tariffs.creasing1C, sum: costCreasing }] : []),
+    ...(costLam > 0 ? [{ id: 'lam', section: '1С #3', name: `Ламінування (${p.lamination})`, detail: `${(lamUnits * lamSides).toLocaleString('uk-UA')} арк`, tariffKey: (p.lamination.startsWith('softtouch') ? 'lamSoftTouch' : 'lamination1C') as keyof StudioTariffs, tariffVal: lamRate, sum: costLam }] : []),
+    ...(costBinding > 0 ? [{ id: 'bind', section: p.binding === 'diecut' ? '1С #4' : '1С цех', name: bindingLabel, detail: `${qty.toLocaleString('uk-UA')} прим.`, tariffKey: bindingTariffKey, tariffVal: bindingTariffVal, sum: costBinding }] : []),
+    ...(costHardcover > 0 ? [{ id: 'hardcover', section: '1С #8-10', name: 'Кришка + Блок + Вставка (7БЦ)', detail: `${qty.toLocaleString('uk-UA')} прим.`, tariffKey: 'hardcover1C' as keyof StudioTariffs, tariffVal: p.tariffs.hardcover1C, sum: costHardcover }] : []),
+    ...(costTrimming > 0 ? [{ id: 'trim', section: '1С #11', name: 'Фінішна обрізка / пресування', detail: `${qty.toLocaleString('uk-UA')} прим.`, tariffKey: 'trimming1C' as keyof StudioTariffs, tariffVal: p.tariffs.trimming1C, sum: costTrimming }] : []),
+    { id: 'pack', section: 'Склад', name: 'Пакування в крафт (пачка 25 прим.)', detail: `${packsCount} пачок (${totalWeightKg} кг)`, tariffKey: 'packPerBox1C' as keyof StudioTariffs, tariffVal: p.tariffs.packPerBox1C, sum: costPacking }
   ];
 
-  const materialsSum = costBlockPaper + costCoverPaper;
-  const prepressSum = costCtp + costMakeready;
-  const postpressSum = costLam + costBinding + costCutting + costPacking;
+  const materialsSum = costBlockPaper + costCoverPaper + costBoard + costCtpPlate;
+  const prepressSum = costCtpCopy + costCtpMount + costMakeready;
+  const postpressSum = costFolding + costGathering + costCreasing + costLam + costBinding + costHardcover + costTrimming + costPacking;
   const directCost = materialsSum + prepressSum + costPrintRun + postpressSum;
   const overheadCost = Math.round(directCost * (p.overheadPct / 100));
   const factoryCost = directCost + overheadCost;
@@ -410,10 +487,10 @@ export const PrintStudioCalculator: React.FC = () => {
     [selectedProdId]
   );
 
-  // Editable Tariffs
+  // Editable 1C Tariffs
   const [tariffs, setTariffs] = useState<StudioTariffs>(() => {
     try {
-      const saved = localStorage.getItem('edelveis_studio_tariffs_v1');
+      const saved = localStorage.getItem('edelveis_studio_tariffs_1c_v2');
       return saved ? { ...DEFAULT_TARIFFS, ...JSON.parse(saved) } : DEFAULT_TARIFFS;
     } catch {
       return DEFAULT_TARIFFS;
@@ -421,7 +498,7 @@ export const PrintStudioCalculator: React.FC = () => {
   });
 
   useEffect(() => {
-    localStorage.setItem('edelveis_studio_tariffs_v1', JSON.stringify(tariffs));
+    localStorage.setItem('edelveis_studio_tariffs_1c_v2', JSON.stringify(tariffs));
   }, [tariffs]);
 
   // Job Parameters
@@ -1205,8 +1282,13 @@ export const PrintStudioCalculator: React.FC = () => {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '11.5px', fontWeight: 600 }}>{TARIFF_LABELS[key].label}</div>
-                      <div style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-light)' }}>{TARIFF_LABELS[key].unit}</div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <span style={{ fontSize: '9.5px', fontFamily: 'var(--font-mono)', fontWeight: 700, padding: '1px 4px', borderRadius: '2px', backgroundColor: 'var(--bg-control)', border: '1px solid var(--border-light)', color: 'var(--text-medium)' }}>
+                          {TARIFF_LABELS[key].code}
+                        </span>
+                        <span style={{ fontSize: '11.5px', fontWeight: 600 }}>{TARIFF_LABELS[key].label}</span>
+                      </div>
+                      <div style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-light)', marginTop: '2px' }}>{TARIFF_LABELS[key].unit}</div>
                     </div>
                     <input
                       type="number"
