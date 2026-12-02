@@ -1,0 +1,519 @@
+/* ============================================================================
+   EDELVEIS PRINT STUDIO — BLENDER / DIFFIC.IO CAD WORKSTATION DESIGN SYSTEM
+   Precision monochrome engineering UI. Zero iOS/KeepinCRM bubbles, zero AI fluff.
+   Supports both Dark Studio (#121214) and Light Technical Studio (#f4f4f5).
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Light Technical Studio (Diffic.io fig_3_9 / fig_3_11) */
+  --primary: #18181b;
+  --primary-hover: #27272a;
+  --accent: #18181b;
+  --success: #15803d;
+  --danger: #b91c1c;
+  --warning: #b45309;
+  --indigo: #3f3f46;
+  --teal: #0f766e;
+
+  --bg-system: #f0f0f2;
+  --bg-workspace: #f4f4f5;
+  --bg-panel: #fafafa;
+  --bg-card: #ffffff;
+  --bg-card-subtle: #f4f4f5;
+  --bg-control: #ffffff;
+  --bg-control-hover: #e4e4e7;
+  --bg-active: #111113;
+  --text-on-active: #ffffff;
+
+  --border-light: #d4d4d8;
+  --border-heavy: #a1a1aa;
+  --border-subtle: #e4e4e7;
+
+  --text-dark: #111113;
+  --text-medium: #52525b;
+  --text-light: #71717a;
+  --text-muted: #a1a1aa;
+
+  /* Crisp Blender / CAD radii */
+  --radius-xl: 3px;
+  --radius-lg: 3px;
+  --radius-md: 2px;
+  --radius-sm: 2px;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --shadow-flat: none;
+  --shadow-hover: none;
+}
+
+body.dark-theme {
+  /* Blender / Diffic.io Dark CAD Workstation */
+  --primary: #e4e4e7;
+  --primary-hover: #ffffff;
+  --accent: #e58024;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --indigo: #a1a1aa;
+
+  --bg-system: #121214;
+  --bg-workspace: #121214;
+  --bg-panel: #161619;
+  --bg-card: #1a1a1f;
+  --bg-card-subtle: #141418;
+  --bg-control: #222228;
+  --bg-control-hover: #2c2c34;
+  --bg-active: #36363e;
+  --text-on-active: #ffffff;
+
+  --border-light: #26262f;
+  --border-heavy: #3a3a46;
+  --border-subtle: #202028;
+
+  --text-dark: #e4e4e7;
+  --text-medium: #9898a4;
+  --text-light: #7c7c88;
+  --text-muted: #5c5c68;
+}
+
+/* Precision Typography & Reset */
+body {
+  background-color: var(--bg-system) !important;
+  color: var(--text-dark) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+code, pre, .font-mono, [style*="font-mono"] {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision CAD Scrollbars (Exact Diffic.io) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-panel);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-heavy);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-light);
+}
+
+/* ============================================================================
+   WORKSTATION CHROME: TOP BAR + WORKSPACE TABS + STATUS BAR (BLENDER STYLE)
+   ============================================================================ */
+.studio-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  min-height: 100vh;
+  background-color: var(--bg-system);
+  color: var(--text-dark);
+}
+
+.studio-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  background-color: var(--bg-panel);
+  border-bottom: 1px solid var(--border-light);
+  padding: 0 10px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  gap: 10px;
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.studio-brand-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-dark);
+}
+
+.studio-brand-ver {
+  font-family: var(--font-mono) !important;
+  font-size: 9.5px;
+  color: var(--text-medium);
+  background: var(--bg-control);
+  border: 1px solid var(--border-light);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.studio-ws-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-system);
+  padding: 2px;
+  border-radius: 2px;
+  border: 1px solid var(--border-light);
+  height: 26px;
+  overflow-x: auto;
+}
+
+.studio-ws-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-medium);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 9px;
+  height: 20px;
+  line-height: 20px;
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.12s, color 0.12s;
+}
+
+.studio-ws-tab:hover {
+  background: var(--bg-control);
+  color: var(--text-dark);
+}
+
+.studio-ws-tab.active {
+  background: var(--bg-active);
+  color: var(--text-on-active);
+  font-weight: 700;
+}
+
+.studio-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.studio-tool-btn {
+  height: 24px;
+  padding: 0 9px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-light);
+  border-radius: 2px;
+  color: var(--text-dark);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.studio-tool-btn:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--border-heavy);
+}
+
+.studio-tool-btn.primary {
+  background: var(--bg-active);
+  border-color: var(--border-heavy);
+  color: var(--text-on-active);
+}
+
+.studio-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.studio-statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  background-color: var(--bg-panel);
+  border-top: 1px solid var(--border-light);
+  padding: 0 12px;
+  font-family: var(--font-mono) !important;
+  font-size: 10px;
+  color: var(--text-medium);
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+}
+
+.studio-status-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ============================================================================
+   WORKSTATION SIDEBAR (EXACT DIFFIC.IO .hub-sidebar)
+   ============================================================================ */
+.studio-sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  background-color: var(--bg-panel);
+  border-right: 1px solid var(--border-light);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-y: auto;
+  height: calc(100vh - 58px);
+  position: sticky;
+  top: 34px;
+}
+
+.studio-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.studio-side-heading {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-light);
+  padding: 0 6px 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+}
+
+.studio-nav-item {
+  width: 100%;
+  height: 27px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--text-medium);
+  font-size: 11.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.studio-nav-item:hover {
+  background: var(--bg-control);
+  color: var(--text-dark);
+}
+
+.studio-nav-item.active {
+  background: var(--bg-active);
+  border-color: var(--border-heavy);
+  color: var(--text-on-active);
+  font-weight: 600;
+}
+
+/* ============================================================================
+   GLOBAL OVERRIDES: CONVERT ALL LEGACY iOS / KEEPINCRM CARDS TO CAD PANELS
+   ============================================================================ */
+.main-content {
+  padding: 14px 18px 36px 18px !important;
+  background-color: var(--bg-workspace) !important;
+}
+
+.ios-card {
+  background-color: var(--bg-card) !important;
+  border-radius: 3px !important;
+  border: 1px solid var(--border-light) !important;
+  box-shadow: none !important;
+  padding: 14px !important;
+}
+
+.ios-card:hover {
+  box-shadow: none !important;
+}
+
+/* Buttons: Sharp utilitarian CAD controls */
+.ios-btn {
+  border-radius: 2px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  padding: 6px 12px !important;
+  box-shadow: none !important;
+  letter-spacing: 0.1px;
+}
+
+.ios-btn-primary {
+  background-color: var(--bg-active) !important;
+  color: var(--text-on-active) !important;
+  border: 1px solid var(--border-heavy) !important;
+}
+
+.ios-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.ios-btn-secondary {
+  background-color: var(--bg-control) !important;
+  color: var(--text-dark) !important;
+  border: 1px solid var(--border-light) !important;
+}
+
+.ios-btn-secondary:hover {
+  background-color: var(--bg-control-hover) !important;
+  border-color: var(--border-heavy) !important;
+}
+
+/* Badges: Monochrome technical tags */
+.ios-badge {
+  border-radius: 2px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border: 1px solid var(--border-light);
+}
+
+body.dark-theme .ios-badge-blue,
+body.dark-theme .ios-badge-green,
+body.dark-theme .ios-badge-orange,
+body.dark-theme .ios-badge-purple,
+body.dark-theme .ios-badge-red {
+  background-color: #22222a !important;
+  color: #d4d4d8 !important;
+  border-color: #343440 !important;
+}
+
+/* Inputs & Selects: Precision CAD numeric fields */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 2px !important;
+  background-color: var(--bg-control) !important;
+  border: 1px solid var(--border-light) !important;
+  color: var(--text-dark) !important;
+  font-size: 12px !important;
+  padding: 5px 8px !important;
+  min-height: 28px !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--text-dark) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Range sliders: Blender / CAD precision track */
+input[type="range"] {
+  accent-color: var(--text-dark);
+  height: 4px;
+  cursor: pointer;
+}
+
+/* Tables: Dense engineering ledger */
+.ios-table-container {
+  border-radius: 2px !important;
+  border: 1px solid var(--border-light) !important;
+}
+
+.ios-table th {
+  font-size: 10px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.4px !important;
+  padding: 7px 10px !important;
+  background-color: var(--bg-panel) !important;
+  border-bottom: 1px solid var(--border-light) !important;
+  opacity: 1 !important;
+}
+
+.ios-table td {
+  padding: 7px 10px !important;
+  font-size: 11.5px !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+/* Dark theme rescue for hardcoded inline light backgrounds in legacy views */
+body.dark-theme .bg-white,
+body.dark-theme [style*="background-color: rgb(255, 255, 255)"],
+body.dark-theme [style*="background-color: #ffffff"],
+body.dark-theme [style*="backgroundColor: '#ffffff'"] {
+  background-color: var(--bg-card) !important;
+  color: var(--text-dark) !important;
+}
+
+body.dark-theme .bg-slate-50,
+body.dark-theme .bg-slate-100 {
+  background-color: var(--bg-panel) !important;
+}
+
+body.dark-theme .text-slate-900,
+body.dark-theme .text-slate-800,
+body.dark-theme .text-slate-700 {
+  color: var(--text-dark) !important;
+}
+
+body.dark-theme .text-slate-600,
+body.dark-theme .text-slate-500 {
+  color: var(--text-medium) !important;
+}
+
+body.dark-theme .border-slate-200,
+body.dark-theme .border-slate-300 {
+  border-color: var(--border-light) !important;
+}
+
+body.dark-theme .math-book-card {
+  background: var(--bg-card) !important;
+  border-color: var(--border-light) !important;
+  border-radius: 3px !important;
+}
+
+body.dark-theme .math-equation-box {
+  background: var(--bg-panel) !important;
+  border-color: var(--border-light) !important;
+  border-radius: 2px !important;
+  color: var(--text-dark) !important;
+}
+
+/* Hide desktop topbar workspace tabs on small mobile */
+@media (max-width: 900px) {
+  .studio-ws-tabs {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .studio-sidebar {
+    display: none !important;
+  }
+  .studio-topbar {
+    display: none !important;
+  }
+  .studio-statusbar {
+    display: none !important;
+  }
+}

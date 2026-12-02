@@ -4558,7 +4558,7 @@ export const Calculator: React.FC = () => {
               </div>
 
               {/* Format Buttons */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '12px' }}>
                 {[
                   { id: 'A4', label: 'A4', sub: '210×297 мм' },
                   { id: 'A5', label: 'A5', sub: '148×210 мм' },
@@ -4572,18 +4572,18 @@ export const Calculator: React.FC = () => {
                       type="button"
                       onClick={() => setMagFormat(fmt.id as any)}
                       style={{
-                        padding: '8px 10px',
-                        borderRadius: '10px',
-                        border: isSel ? '1.5px solid #007AFF' : '1px solid var(--border-light)',
-                        backgroundColor: isSel ? '#eff6ff' : '#ffffff',
-                        color: isSel ? '#1d4ed8' : 'var(--text-dark)',
+                        padding: '7px 8px',
+                        borderRadius: '2px',
+                        border: isSel ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                        backgroundColor: isSel ? 'var(--bg-active)' : 'var(--bg-control)',
+                        color: isSel ? 'var(--text-on-active)' : 'var(--text-dark)',
                         textAlign: 'center',
                         cursor: 'pointer',
-                        transition: 'all 0.15s ease'
+                        transition: 'all 0.12s ease'
                       }}
                     >
-                      <div style={{ fontWeight: '800', fontSize: '13px' }}>{fmt.label}</div>
-                      <div style={{ fontSize: '10px', color: isSel ? '#3b82f6' : 'var(--text-medium)', marginTop: '1px' }}>{fmt.sub}</div>
+                      <div style={{ fontWeight: '700', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{fmt.label}</div>
+                      <div style={{ fontSize: '10px', opacity: isSel ? 0.85 : 0.65, marginTop: '1px', fontFamily: 'var(--font-mono)' }}>{fmt.sub}</div>
                     </button>
                   );
                 })}
@@ -6031,24 +6031,22 @@ export const Calculator: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '16px',
-            paddingTop: '6px',
-            marginBottom: '16px',
-            paddingBottom: '14px',
-            borderBottom: '0.5px solid var(--border-light)',
+            gap: '12px',
+            paddingBottom: '10px',
+            borderBottom: '1px solid var(--border-light)',
             width: '100%',
             flexWrap: 'wrap'
           }}>
             <div>
-              <h2 className="page-title" style={{ margin: 0 }}>Поліграфічний калькулятор</h2>
-              <p className="subtitle" style={{ margin: '4px 0 0 0' }}>Оберіть категорію продукції для детального прорахунку</p>
+              <h2 className="page-title" style={{ margin: 0, fontSize: '16px', fontWeight: 800, letterSpacing: '-0.2px' }}>Калькулятор виробництва</h2>
+              <p className="subtitle" style={{ margin: '2px 0 0 0', fontSize: '11px', opacity: 0.8 }}>Технологічний прорахунок тиражів, спусків та собівартості</p>
             </div>
 
-            {/* Action Buttons & Prominent Live Search Bar */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {/* Action Buttons & Live Search Bar (Blender / Diffic.io Precision) */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
               {/* Global UI Scale Switcher */}
-              <div style={{ display: 'inline-flex', alignItems: 'center', backgroundColor: '#ffffff', borderRadius: '10px', padding: '3px 4px', border: '1px solid var(--border-light)', gap: '2px', boxShadow: 'var(--shadow-flat)' }}>
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748b', padding: '0 6px' }}>Масштаб:</span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', backgroundColor: 'var(--bg-panel)', borderRadius: '2px', padding: '2px', border: '1px solid var(--border-light)', gap: '2px' }}>
+                <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--text-medium)', padding: '0 6px', textTransform: 'uppercase' }}>Масштаб:</span>
                 {[
                   { val: 0.85, label: '85%' },
                   { val: 0.90, label: '90%' },
@@ -6059,14 +6057,14 @@ export const Calculator: React.FC = () => {
                     type="button"
                     onClick={() => setUiScale(opt.val)}
                     style={{
-                      padding: '3px 9px',
-                      fontSize: '11px',
-                      fontWeight: uiScale === opt.val ? '800' : '600',
-                      borderRadius: '7px',
+                      padding: '2px 7px',
+                      fontSize: '10.5px',
+                      fontFamily: 'var(--font-mono)',
+                      fontWeight: uiScale === opt.val ? '700' : '500',
+                      borderRadius: '2px',
                       border: 'none',
-                      backgroundColor: uiScale === opt.val ? '#eff6ff' : 'transparent',
-                      color: uiScale === opt.val ? '#1d4ed8' : '#64748b',
-                      boxShadow: uiScale === opt.val ? '0 1px 2px rgba(29, 78, 216, 0.15)' : 'none',
+                      backgroundColor: uiScale === opt.val ? 'var(--bg-active)' : 'transparent',
+                      color: uiScale === opt.val ? 'var(--text-on-active)' : 'var(--text-medium)',
                       cursor: 'pointer'
                     }}
                     title={`Масштаб інтерфейсу ${opt.label}`}
@@ -6079,22 +6077,11 @@ export const Calculator: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSavedTemplatesModal(true)}
-                className="ios-btn ios-btn-secondary"
-                style={{
-                  height: '36px',
-                  padding: '0 14px',
-                  borderRadius: '10px',
-                  fontWeight: 700,
-                  fontSize: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
-                }}
+                className="studio-tool-btn"
+                style={{ height: '28px', padding: '0 10px' }}
                 title="Збережені та типові шаблони розрахунків"
               >
-                <FolderOpen size={15} style={{ color: 'var(--primary)' }} />
+                <FolderOpen size={13} />
                 <span>Шаблони ({templates.length})</span>
               </button>
 
@@ -6105,28 +6092,17 @@ export const Calculator: React.FC = () => {
                   setTempNorms(norms);
                   setShowMaterialPricesModal(true);
                 }}
-                className="ios-btn ios-btn-secondary"
-                style={{
-                  height: '36px',
-                  padding: '0 14px',
-                  borderRadius: '10px',
-                  fontWeight: 700,
-                  fontSize: '12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap'
-                }}
+                className="studio-tool-btn"
+                style={{ height: '28px', padding: '0 10px' }}
                 title="Прайс-лист матеріалів та послуг підприємства"
               >
-                <Layers size={15} style={{ color: 'var(--primary)' }} />
+                <Layers size={13} />
                 <span>Ціни на матеріали</span>
               </button>
               )}
 
-              <div style={{ position: 'relative', width: '320px', maxWidth: '100%' }}>
-                <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--primary)', pointerEvents: 'none' }} />
+              <div style={{ position: 'relative', width: '260px', maxWidth: '100%' }}>
+                <Search size={13} style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-medium)', pointerEvents: 'none' }} />
                 <input
                   type="text"
                   value={productSearchQuery}
@@ -6136,18 +6112,17 @@ export const Calculator: React.FC = () => {
                       setMainCategoryTab('products');
                     }
                   }}
-                  placeholder="Пошук продукції (Журнали, Бланки...)"
+                  placeholder="Пошук продукції..."
                   style={{
                     width: '100%',
-                    height: '36px',
-                    padding: '0 30px 0 34px',
-                    borderRadius: '10px',
+                    height: '28px',
+                    padding: '0 26px 0 28px',
+                    borderRadius: '2px',
                     border: '1px solid var(--border-light)',
-                    backgroundColor: '#ffffff',
-                    fontSize: '12.5px',
-                    fontWeight: '600',
+                    backgroundColor: 'var(--bg-control)',
+                    fontSize: '11.5px',
+                    fontWeight: '500',
                     color: 'var(--text-dark)',
-                    boxShadow: 'var(--shadow-flat)',
                     outline: 'none'
                   }}
                 />
@@ -6196,25 +6171,24 @@ export const Calculator: React.FC = () => {
                   type="button"
                   onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)}
                   style={{
-                    padding: '8px 16px',
-                    borderRadius: 'var(--radius-md)',
-                    fontSize: '13px',
-                    fontWeight: '800',
-                    border: 'none',
+                    padding: '5px 12px',
+                    borderRadius: '2px',
+                    fontSize: '11.5px',
+                    fontWeight: '700',
+                    border: '1px solid var(--border-light)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '8px',
-                    backgroundColor: isMegaMenuOpen ? 'var(--primary)' : 'var(--bg-system)',
-                    color: isMegaMenuOpen ? '#ffffff' : 'var(--text-dark)',
-                    boxShadow: isMegaMenuOpen ? '0 2px 8px rgba(0, 122, 255, 0.25)' : 'none',
-                    transition: 'all 0.15s ease',
+                    gap: '6px',
+                    backgroundColor: isMegaMenuOpen ? 'var(--bg-active)' : 'var(--bg-control)',
+                    color: isMegaMenuOpen ? 'var(--text-on-active)' : 'var(--text-dark)',
+                    transition: 'all 0.12s ease',
                     whiteSpace: 'nowrap'
                   }}
                 >
-                  <Menu size={16} />
-                  <span>Каталог меню</span>
-                  <ChevronDown size={14} style={{ transform: isMegaMenuOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }} />
+                  <Menu size={14} />
+                  <span>Каталог</span>
+                  <ChevronDown size={12} style={{ transform: isMegaMenuOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
                 </button>
 
                 {[
@@ -6236,30 +6210,30 @@ export const Calculator: React.FC = () => {
                         setIsMegaMenuOpen(false);
                       }}
                       style={{
-                        padding: '8px 16px',
-                        borderRadius: 'var(--radius-md)',
-                        fontSize: '13px',
-                        fontWeight: '700',
-                        border: 'none',
+                        padding: '5px 12px',
+                        borderRadius: '2px',
+                        fontSize: '11.5px',
+                        fontWeight: isActive ? '700' : '500',
+                        border: isActive ? '1px solid var(--border-heavy)' : '1px solid transparent',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '8px',
-                        backgroundColor: isActive ? 'var(--primary)' : 'transparent',
-                        color: isActive ? '#ffffff' : 'var(--text-dark)',
-                        boxShadow: isActive ? '0 2px 8px rgba(0, 122, 255, 0.25)' : 'none',
-                        transition: 'all 0.15s ease',
+                        gap: '6px',
+                        backgroundColor: isActive ? 'var(--bg-active)' : 'transparent',
+                        color: isActive ? 'var(--text-on-active)' : 'var(--text-medium)',
+                        transition: 'all 0.12s ease',
                         whiteSpace: 'nowrap'
                       }}
                     >
                       <span>{tab.label}</span>
                       <span style={{
                         fontSize: '10px',
-                        padding: '2px 6px',
-                        borderRadius: '10px',
+                        fontFamily: 'var(--font-mono)',
+                        padding: '1px 5px',
+                        borderRadius: '2px',
                         fontWeight: '600',
-                        backgroundColor: isActive ? 'rgba(255, 255, 255, 0.2)' : 'rgba(120, 120, 128, 0.1)',
-                        color: isActive ? '#ffffff' : 'var(--text-medium)'
+                        backgroundColor: isActive ? 'rgba(255, 255, 255, 0.16)' : 'var(--bg-control)',
+                        color: isActive ? 'var(--text-on-active)' : 'var(--text-medium)'
                       }}>
                         {tab.count}
                       </span>

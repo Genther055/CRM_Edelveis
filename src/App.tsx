@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Menu, Printer, MapPin, Phone, Send, Lock, Clock } from 'lucide-react';
+import { Menu, Printer, MapPin, Phone, Send, Lock, Clock, Sun, Moon } from 'lucide-react';
 import { isOffsetMagazinesRoute } from './utils/seoIntegration';
 import { AppProvider, useApp } from './context/AppContext';
 import { Login } from './components/Login';
@@ -25,12 +25,13 @@ import { Designer } from './components/Designer';
 import { Tenders } from './components/Tenders';
 import './App.css';
 import './mobile.css';
+import './blender-studio.css';
 
 function AppContent() {
-  const { currentUser } = useApp();
+  const { currentUser, theme, toggleTheme, orders, isDbConnected } = useApp();
   const [activeTab, setActiveTab] = useState(() => {
     if (isOffsetMagazinesRoute()) return 'calculator';
-    return 'dashboard';
+    return 'calculator';
   });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -246,25 +247,76 @@ function AppContent() {
     profile: 'Профіль'
   };
 
+  const activeOrdersCount = (orders || []).filter(o => o.status !== 'ready').length;
+  const workspaceQuickTabs = [
+    { id: 'calculator', label: '1. Калькулятор' },
+    { id: 'deals', label: '2. Угоди' },
+    { id: 'production', label: '3. Виробництво' },
+    { id: 'warehouse', label: '4. Склад' },
+    { id: 'clients', label: '5. Замовники' },
+    { id: 'tenders', label: '6. Тендери' }
+  ];
+
   return (
-    <div className="app-container">
+    <div className="studio-shell">
+      {/* Desktop Blender / Diffic.io Top Workstation Bar */}
+      <header className="studio-topbar">
+        <div className="studio-brand">
+          <span className="studio-brand-title">EDELVEIS PRINT STUDIO</span>
+          <span className="studio-brand-ver">CRM 2.4</span>
+        </div>
+
+        <nav className="studio-ws-tabs" aria-label="Робочі простори">
+          {workspaceQuickTabs.map(ws => (
+            <button
+              key={ws.id}
+              type="button"
+              onClick={() => setActiveTab(ws.id)}
+              className={`studio-ws-tab ${activeTab === ws.id ? 'active' : ''}`}
+            >
+              {ws.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="studio-topbar-right">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="studio-tool-btn"
+            title="Перемкнути тему інтерфейсу"
+          >
+            {theme === 'dark' ? <Sun size={12} /> : <Moon size={12} />}
+            <span>{theme === 'dark' ? 'Світла тема' : 'Темна тема'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            className="studio-tool-btn"
+          >
+            <span>{currentUser?.name || 'Користувач'}</span>
+          </button>
+        </div>
+      </header>
+
       {/* Mobile Top App Bar (< 768px, strictly hidden on desktop via .mobile-top-bar) */}
       <header className="mobile-top-bar">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}
-            className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
+            className="studio-tool-btn"
+            style={{ height: '32px', padding: '0 8px' }}
             title="Відкрити меню"
           >
-            <Menu size={20} />
+            <Menu size={18} />
           </button>
           <div className="flex flex-col">
-            <span className="text-xs font-black tracking-tight text-slate-900 dark:text-white leading-tight">
-              {moduleTitles[activeTab] || 'Поліграфія CRM'}
+            <span style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-dark)' }}>
+              {moduleTitles[activeTab] || 'EDELVEIS STUDIO'}
             </span>
-            <span className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 leading-none">
-              Едельвейс CRM
+            <span style={{ fontSize: '9.5px', fontFamily: 'var(--font-mono)', color: 'var(--text-medium)' }}>
+              PRINT WORKSTATION
             </span>
           </div>
         </div>
@@ -272,13 +324,14 @@ function AppContent() {
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className="w-8 h-8 rounded-full bg-blue-50 dark:bg-slate-800 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-slate-700 flex items-center justify-center text-xs font-bold cursor-pointer"
+          className="studio-tool-btn"
           title="Профіль"
         >
           {currentUser?.name?.slice(0, 1) || 'U'}
         </button>
       </header>
 
+      <div className="studio-body app-container">
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab}
@@ -361,6 +414,27 @@ function AppContent() {
       {activeTab === 'profile' && (
         <Profile />
       )}
+      </div>
+
+      {/* Desktop Blender / Diffic.io Bottom Status Bar */}
+      <footer className="studio-statusbar">
+        <div className="studio-status-group">
+          <span>EDELVEIS PRINT STUDIO</span>
+          <span>|</span>
+          <span>Модуль: {moduleTitles[activeTab] || activeTab}</span>
+          <span>|</span>
+          <span>Heidelberg SM 74 B2 / Konica Minolta</span>
+        </div>
+        <div className="studio-status-group">
+          <span>В роботі: {activeOrdersCount} зам.</span>
+          <span>|</span>
+          <span>Одиниці: мм / грн</span>
+          <span>|</span>
+          <span style={{ color: isDbConnected ? 'var(--success)' : 'var(--text-medium)' }}>
+            DB: {isDbConnected ? 'Neon Online' : 'Local'}
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
