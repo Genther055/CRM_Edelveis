@@ -5,7 +5,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { Login } from './components/Login';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
-import { Calculator } from './components/Calculator';
+import { PrintStudioCalculator } from './components/PrintStudioCalculator';
 import { Clients } from './components/Clients';
 import { Production } from './components/Production';
 import { Warehouse } from './components/Warehouse';
@@ -170,8 +170,8 @@ function AppContent() {
         </header>
 
         {/* Full-Width Main Content */}
-        <main style={{ width: '100%', flex: 1, padding: '16px 24px', boxSizing: 'border-box' }}>
-          <Calculator />
+        <main style={{ width: '100%', flex: 1, padding: '0', boxSizing: 'border-box' }}>
+          <PrintStudioCalculator />
         </main>
 
         {/* Client Footer */}
@@ -249,12 +249,14 @@ function AppContent() {
 
   const activeOrdersCount = (orders || []).filter(o => o.status !== 'ready').length;
   const workspaceQuickTabs = [
-    { id: 'calculator', label: '1. Калькулятор' },
-    { id: 'deals', label: '2. Угоди' },
-    { id: 'production', label: '3. Виробництво' },
-    { id: 'warehouse', label: '4. Склад' },
-    { id: 'clients', label: '5. Замовники' },
-    { id: 'tenders', label: '6. Тендери' }
+    { id: 'tenders', label: '1. Тендери & CRM' },
+    { id: 'calculator', label: '2. Калькулятор' },
+    { id: 'warehouse', label: '3. Склад' },
+    { id: 'production', label: '4. Виробництво' },
+    { id: 'delivery', label: '5. Логістика' },
+    { id: 'finance', label: '6. Фінанси' },
+    { id: 'employees', label: '7. HR' },
+    { id: 'pm', label: '9. PM' }
   ];
 
   return (
@@ -262,8 +264,8 @@ function AppContent() {
       {/* Desktop Blender / Diffic.io Top Workstation Bar */}
       <header className="studio-topbar">
         <div className="studio-brand">
-          <span className="studio-brand-title">EDELVEIS PRINT STUDIO</span>
-          <span className="studio-brand-ver">CRM 2.4</span>
+          <span className="studio-brand-title">ЕДЕЛЬВЕЙС | АЛЬФА</span>
+          <span className="studio-brand-ver">ERP 2.5</span>
         </div>
 
         <nav className="studio-ws-tabs" aria-label="Робочі простори">
@@ -376,7 +378,7 @@ function AppContent() {
       )}
       
       {activeTab === 'calculator' && (
-        <Calculator />
+        <PrintStudioCalculator />
       )}
       
       {activeTab === 'warehouse' && (

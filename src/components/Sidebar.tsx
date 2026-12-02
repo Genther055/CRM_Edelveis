@@ -54,33 +54,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const menuGroups = [
     {
-      heading: 'Виробництво & Розрахунок',
+      heading: '1. Тендери & CRM',
       items: [
-        { id: 'calculator', name: 'Калькулятор', icon: Calculator, visible: true },
-        { id: 'production', name: 'Виробництво', icon: Layers, visible: true },
-        { id: 'warehouse', name: 'Склад матеріалів', icon: Archive, visible: true },
-        { id: 'designer', name: 'Дизайн макетів', icon: Palette, visible: true }
-      ]
-    },
-    {
-      heading: 'Комерція & CRM',
-      items: [
-        { id: 'dashboard', name: 'Огляд системи', icon: LayoutGrid, visible: true },
-        { id: 'deals', name: 'Угоди', icon: FolderKanban, visible: isManager },
-        { id: 'leads', name: 'Запити', icon: Sliders, visible: isManager },
-        { id: 'clients', name: 'Замовники', icon: Users, visible: isManager },
         { id: 'tenders', name: 'Тендери (Prozorro)', icon: Gavel, visible: isManager },
-        { id: 'delivery', name: 'Доставка', icon: Truck, visible: isManager }
+        { id: 'leads', name: 'Лід-інбокс (Запити)', icon: Sliders, visible: isManager },
+        { id: 'deals', name: 'Канбан угод', icon: FolderKanban, visible: isManager },
+        { id: 'clients', name: 'Контрагенти 360°', icon: Users, visible: isManager }
       ]
     },
     {
-      heading: 'Управління',
+      heading: '2. Калькулятор & Prepress',
       items: [
-        { id: 'tasks', name: 'Завдання', icon: CheckSquare, visible: true },
-        { id: 'documents', name: 'Документи', icon: FileSignature, visible: true },
-        { id: 'finance', name: 'BAS Бухгалтерія', icon: Coins, visible: true },
-        { id: 'employees', name: 'Співробітники', icon: UserIcon, visible: isManager },
-        { id: 'triggers', name: 'Автоматизація', icon: Zap, visible: isAdmin },
+        { id: 'calculator', name: 'Калькулятор (Studio)', icon: Calculator, visible: true },
+        { id: 'designer', name: 'Prepress & Макети', icon: Palette, visible: true }
+      ]
+    },
+    {
+      heading: '3–5. Операційний ланцюг',
+      items: [
+        { id: 'warehouse', name: '3. Склад і закупівлі', icon: Archive, visible: true },
+        { id: 'production', name: '4. Виробництво (Цех)', icon: Layers, visible: true },
+        { id: 'delivery', name: '5. Логістика & НП', icon: Truck, visible: isManager }
+      ]
+    },
+    {
+      heading: '6–9. Enterprise & PM',
+      items: [
+        { id: 'finance', name: '6. Фінанси & Собівартість', icon: Coins, visible: true },
+        { id: 'employees', name: '7. HR & Табель', icon: UserIcon, visible: isManager },
+        { id: 'triggers', name: '8. Автоматизація', icon: Zap, visible: isAdmin },
+        { id: 'pm', name: '9. PM & Ефективність', icon: LayoutGrid, visible: isManager },
+        { id: 'tasks', name: 'Задачі та дедлайни', icon: CheckSquare, visible: true },
+        { id: 'documents', name: 'Реєстр документів', icon: FileSignature, visible: true },
         { id: 'settings', name: 'Налаштування', icon: SettingsIcon, visible: isAdmin }
       ]
     }
