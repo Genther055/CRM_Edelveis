@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import {
   LayoutGrid,
@@ -20,7 +20,9 @@ import {
   Sun,
   X,
   Palette,
-  Gavel
+  Gavel,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -37,6 +39,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile
 }) => {
   const { currentUser, theme, toggleTheme, logout, tasks } = useApp();
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
   const rawRole = (currentUser?.role as string) || 'operator';
   const isAdmin = rawRole === 'admin' || rawRole === 'Директор' || currentUser?.username === 'admin';
   const isManager =
@@ -117,13 +120,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   type="button"
                   onClick={() => onPick(item.id)}
                   className={`studio-nav-item ${isActive ? 'active' : ''}`}
+                  title={item.name}
                 >
-                  <Icon size={14} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.78 }} />
-                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <Icon size={15} style={{ flexShrink: 0, opacity: isActive ? 1 : 0.8 }} />
+                  <span className="studio-nav-label" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {item.name}
                   </span>
                   {item.id === 'tasks' && (overdueTasksCount > 0 || todayTasksCount > 0) && (
                     <span
+                      className="studio-nav-badge"
                       style={{
                         marginLeft: 'auto',
                         fontFamily: 'var(--font-mono)',
@@ -214,7 +219,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       )}
 
       {/* 2. Desktop Blender / Diffic.io Workstation Sidebar */}
-      <aside className="sidebar-desktop-container studio-sidebar">
+      <aside className={`sidebar-desktop-container studio-sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+        <div style={{ display: 'flex', justifyContent: isCollapsed ? 'center' : 'flex-end', marginBottom: '2px' }}>
+          <button
+            type="button"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="studio-tool-btn"
+            style={{ height: '22px', padding: '0 6px' }}
+            title={isCollapsed ? 'Розгорнути меню' : 'Згорнути меню'}
+          >
+            {isCollapsed ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
+          </button>
+        </div>
+
         <div style={{ overflowY: 'auto', flex: 1 }}>
           {renderNavGroups(setActiveTab)}
         </div>
@@ -226,9 +243,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => setActiveTab('profile')}
             className={`studio-nav-item ${activeTab === 'profile' ? 'active' : ''}`}
             style={{ height: '32px' }}
+            title={`${currentUser?.name || 'Користувач'} (${roleLabel})`}
           >
             <UserIcon size={14} style={{ flexShrink: 0 }} />
-            <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', lineHeight: 1.2 }}>
+            <div className="studio-nav-label" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', lineHeight: 1.2 }}>
               <span style={{ fontSize: '11px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {currentUser?.name || 'Користувач'}
               </span>
@@ -236,16 +254,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           </button>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
-            <button type="button" onClick={toggleTheme} className="studio-tool-btn" style={{ justifyContent: 'center' }} title="Перемкнути тему">
-              {isDark ? <Sun size={12} /> : <Moon size={12} />}
-              <span>{isDark ? 'Світла' : 'Темна'}</span>
-            </button>
-            <button type="button" onClick={logout} className="studio-tool-btn" style={{ justifyContent: 'center', color: 'var(--danger)' }} title="Вийти">
-              <LogOut size={12} />
-              <span>Вийти</span>
-            </button>
-          </div>
+          {!isCollapsed && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
+              <button type="button" onClick={toggleTheme} className="studio-tool-btn" style={{ justifyContent: 'center' }} title="Перемкнути тему">
+                {isDark ? <Sun size={12} /> : <Moon size={12} />}
+                <span>{isDark ? 'Світла' : 'Темна'}</span>
+              </button>
+              <button type="button" onClick={logout} className="studio-tool-btn" style={{ justifyContent: 'center', color: 'var(--danger)' }} title="Вийти">
+                <LogOut size={12} />
+                <span>Вийти</span>
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>

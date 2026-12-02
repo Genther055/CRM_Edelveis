@@ -1122,7 +1122,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [notifications, setNotifications] = useState<string[]>([]);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('crm_theme') as 'light' | 'dark') || 'dark';
+    return (localStorage.getItem('crm_theme') as 'light' | 'dark') || 'light';
   });
 
   const toggleTheme = () => {

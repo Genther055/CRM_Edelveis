@@ -271,7 +271,7 @@ code, pre, .font-mono, [style*="font-mono"] {
    WORKSTATION SIDEBAR (EXACT DIFFIC.IO .hub-sidebar)
    ============================================================================ */
 .studio-sidebar {
-  width: 210px;
+  width: 204px;
   flex-shrink: 0;
   background-color: var(--bg-panel);
   border-right: 1px solid var(--border-light);
@@ -284,6 +284,23 @@ code, pre, .font-mono, [style*="font-mono"] {
   height: calc(100vh - 58px);
   position: sticky;
   top: 34px;
+  transition: width 0.15s ease;
+}
+
+.studio-sidebar.collapsed {
+  width: 48px;
+  padding: 10px 5px;
+}
+
+.studio-sidebar.collapsed .studio-side-heading,
+.studio-sidebar.collapsed .studio-nav-label,
+.studio-sidebar.collapsed .studio-nav-badge {
+  display: none;
+}
+
+.studio-sidebar.collapsed .studio-nav-item {
+  justify-content: center;
+  padding: 0;
 }
 
 .studio-side-group {
