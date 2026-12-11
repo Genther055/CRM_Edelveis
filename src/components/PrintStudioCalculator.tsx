@@ -74,7 +74,7 @@ const STUDIO_PRODUCTS: StudioProductDef[] = [
   { id: 'cal_grids', name: 'Календарні сітки (квартальні блоки)', group: 'Календарі', tech: 'B2', w: 297, h: 140, isMultipage: true, defaultPages: 24, defaultQty: 500, defaultPaper: 'off_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'none', defaultLam: 'none' },
 
   // 5. Етикетка та упаковка
-  { id: 'roll_label', name: 'Рулонна етикетка (на втулці)', group: 'Етикетка та упаковка', tech: 'FLEXO', w: 80, h: 50, isMultipage: false, defaultPages: 1, defaultQty: 5000, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'diecut', defaultLam: 'none' },
+  { id: 'roll_label', name: 'Рулонна етикетка (на втулці)', shortLabel: 'Рулонна етикетка', group: 'Етикетка та упаковка', tech: 'FLEXO', w: 80, h: 50, isMultipage: false, defaultPages: 1, defaultQty: 5000, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'diecut', defaultLam: 'none' },
   { id: 'sheet_label', name: 'Аркушева етикетка (Raflatac SRA3)', group: 'Етикетка та упаковка', tech: 'SRA3', w: 90, h: 50, isMultipage: false, defaultPages: 1, defaultQty: 1000, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'none', defaultLam: 'none' },
   { id: 'stickers', name: 'Стікери та наліпки поштучні', group: 'Етикетка та упаковка', tech: 'SRA3', w: 60, h: 60, isMultipage: false, defaultPages: 1, defaultQty: 500, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'diecut', defaultLam: 'matte_1' },
   { id: 'tags', name: 'Бирки та товарні ярлики', group: 'Етикетка та упаковка', tech: 'SRA3', w: 50, h: 90, isMultipage: false, defaultPages: 2, defaultQty: 1000, defaultPaper: 'coat_350', defaultCoverPaper: 'none', defaultColor: '4+4', defaultBinding: 'diecut', defaultLam: 'matte_2' },
@@ -89,7 +89,7 @@ const STUDIO_PRODUCTS: StudioProductDef[] = [
   { id: 'workbooks', name: 'Воркбуки, щоденники, трекери, МАК', group: 'Mental Health', tech: 'B2', w: 148, h: 210, isMultipage: true, defaultPages: 64, defaultQty: 500, defaultPaper: 'off_100', defaultCoverPaper: 'coat_300', defaultColor: '4+4', defaultBinding: 'spring', defaultLam: 'softtouch_2' }
 ];
 
-const QUICK_PRODUCT_IDS = ['magazines', 'catalogs', 'books', 'flyers', 'booklets', 'bizcards', 'blanks'];
+const QUICK_PRODUCT_IDS = ['magazines', 'catalogs', 'books', 'flyers', 'booklets', 'bizcards', 'blanks', 'roll_label'];
 
 interface PaperSpec {
   id: string;
