@@ -4,7 +4,40 @@ let currentPreviewUrl = null;
 let currentLayout = null;
 let currentUploadedFile = null;
 
+function applyRollTheme(mode) {
+  const htmlEl = document.documentElement;
+  const isLight = mode !== 'dark';
+  if (isLight) {
+    htmlEl.classList.add('roll-light');
+    htmlEl.classList.remove('dark');
+  } else {
+    htmlEl.classList.remove('roll-light');
+    htmlEl.classList.add('dark');
+  }
+  const iconEl = document.getElementById('rollThemeIcon');
+  const labelEl = document.getElementById('rollThemeLabel');
+  if (iconEl) iconEl.textContent = isLight ? '☾' : '☀';
+  if (labelEl) labelEl.textContent = isLight ? 'Темна тема' : 'Світла тема';
+  try {
+    localStorage.setItem('roll_cad_theme', isLight ? 'light' : 'dark');
+  } catch (_) {}
+  if (rollCanvas) rollCanvas.render();
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  const savedTheme = (() => {
+    try { return localStorage.getItem('roll_cad_theme') || 'light'; } catch (_) { return 'light'; }
+  })();
+  applyRollTheme(savedTheme);
+
+  const themeBtn = document.getElementById('btnRollThemeToggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const isCurrentlyLight = document.documentElement.classList.contains('roll-light');
+      applyRollTheme(isCurrentlyLight ? 'dark' : 'light');
+    });
+  }
+
   rollCanvas = new RollCanvas('rollCanvas', 'canvasContainer');
   initUIEvents();
   renderSchemes();

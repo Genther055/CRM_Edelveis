@@ -853,12 +853,16 @@ class RollCanvas {
     ctx.save();
     ctx.lineWidth = 0.8 / this.scale;
 
+    const isLight = document.documentElement.classList.contains('roll-light');
+    const rulerAccent = isLight ? '#0369a1' : '#38bdf8';
+    const rulerSub = isLight ? '#475569' : '#94a3b8';
+
     if (isHoriz) {
       // 1. TOP MILLIMETER RULER & DIMENSION CALLOUT
       const topY = -2;
 
       // Base line for ruler
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = rulerAccent;
       ctx.beginPath();
       ctx.moveTo(0, topY);
       ctx.lineTo(webLength, topY);
@@ -871,10 +875,10 @@ class RollCanvas {
 
         if (mm % 100 === 0) {
           tLen = 7.5;
-          strokeCol = '#38bdf8';
+          strokeCol = rulerAccent;
         } else if (mm % 50 === 0) {
           tLen = 5.0;
-          strokeCol = '#38bdf8';
+          strokeCol = rulerAccent;
         }
 
         ctx.strokeStyle = strokeCol;
@@ -885,13 +889,13 @@ class RollCanvas {
 
         // Numerals
         if (mm % 100 === 0) {
-          ctx.fillStyle = '#38bdf8';
+          ctx.fillStyle = rulerAccent;
           ctx.font = 'bold 4.5px JetBrains Mono, monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
           ctx.fillText(`${mm}`, mm, topY - tLen - 1.2);
         } else if (mm % 50 === 0 && this.scale > 0.6) {
-          ctx.fillStyle = '#94a3b8';
+          ctx.fillStyle = rulerSub;
           ctx.font = '3.8px JetBrains Mono, monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
@@ -945,7 +949,7 @@ class RollCanvas {
 
         if (mm % 50 === 0) {
           tLen = 5.0;
-          strokeCol = '#38bdf8';
+          strokeCol = rulerAccent;
         }
 
         ctx.strokeStyle = strokeCol;
@@ -955,7 +959,7 @@ class RollCanvas {
         ctx.stroke();
 
         if (mm % 50 === 0) {
-          ctx.fillStyle = '#94a3b8';
+          ctx.fillStyle = rulerSub;
           ctx.font = '4.0px JetBrains Mono, monospace';
           ctx.textAlign = 'right';
           ctx.textBaseline = 'middle';
@@ -965,7 +969,7 @@ class RollCanvas {
 
       // Highlights for 12.5 mm and 317.5 mm (Printable zone margins)
       const pMargin = (webWidth - 305) / 2; // 12.5 mm
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = rulerAccent;
       ctx.font = 'bold 3.8px JetBrains Mono, monospace';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';

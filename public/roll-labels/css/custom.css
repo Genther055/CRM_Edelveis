@@ -324,3 +324,286 @@ code, .font-mono {
     display: none !important;
   }
 }
+
+
+/* ============================================================================
+   CLEAN LIGHT THEME (DEFAULT) — FULL AUDIT OF ALL PANELS, POPUPS & MODALS
+   ============================================================================ */
+html.roll-light {
+  --blender-bg: #ffffff;
+  --blender-header: #ffffff;
+  --blender-subbar: #fafafa;
+  --blender-panel: #fafafa;
+  --blender-card: #ffffff;
+  --blender-card-hover: #f4f4f6;
+  --blender-input: #ffffff;
+  --blender-btn: #ffffff;
+  --blender-btn-hover: #f4f4f6;
+  --blender-btn-active: #ededf0;
+  --blender-blue: #111113;
+  --blender-blue-hover: #27272a;
+  --blender-border: #ececf0;
+  --blender-border-light: #dcdce2;
+  --blender-text: #111113;
+  --blender-text-muted: #6b6b76;
+}
+
+html.roll-light,
+html.roll-light body {
+  background-color: #ffffff !important;
+  color: #111113 !important;
+}
+
+/* Scrollbars (Light) */
+html.roll-light ::-webkit-scrollbar-track {
+  background: #fafafa;
+}
+html.roll-light ::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+}
+html.roll-light ::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
+
+/* Surface Overrides (Header, Subbar, Sidebar, Cards, Modals, Popups) */
+html.roll-light .bg-\[\#181818\],
+html.roll-light .bg-\[\#141414\] {
+  background-color: #f4f4f6 !important;
+}
+html.roll-light .bg-\[\#232323\],
+html.roll-light .bg-\[\#202020\],
+html.roll-light .bg-\[\#242424\],
+html.roll-light .bg-\[\#2b2b2b\],
+html.roll-light .bg-\[\#2c2c2c\] {
+  background-color: #ffffff !important;
+}
+html.roll-light .bg-\[\#262626\],
+html.roll-light .bg-\[\#282828\],
+html.roll-light .bg-\[\#1c1c1c\],
+html.roll-light .bg-\[\#1e1e1e\],
+html.roll-light .bg-\[\#222222\],
+html.roll-light .bg-\[\#2e3440\],
+html.roll-light .bg-\[\#333333\],
+html.roll-light .bg-\[\#383838\],
+html.roll-light .bg-\[\#283149\] {
+  background-color: #f4f4f6 !important;
+}
+html.roll-light .bg-\[\#2a3649\] {
+  background-color: #ffffff !important;
+  border-color: #dcdce2 !important;
+  color: #111113 !important;
+}
+html.roll-light .bg-\[\#2a3649\]:hover {
+  background-color: #f4f4f6 !important;
+}
+
+/* Modal Backdrops (Light, Soft & Airy) */
+html.roll-light .bg-black\/80 {
+  background-color: rgba(17, 17, 19, 0.35) !important;
+}
+
+/* Borders (Light Hairlines) */
+html.roll-light .border-\[\#1c1c1c\],
+html.roll-light .border-\[\#202020\],
+html.roll-light .border-\[\#262626\],
+html.roll-light .border-\[\#2a2a2a\],
+html.roll-light .border-\[\#2b2b2b\],
+html.roll-light .border-\[\#2c2c2c\],
+html.roll-light .border-\[\#2e2e2e\],
+html.roll-light .border-\[\#2f2f2f\],
+html.roll-light .border-\[\#303030\],
+html.roll-light .border-\[\#333333\],
+html.roll-light .border-\[\#383838\],
+html.roll-light .border-\[\#3a3a3a\],
+html.roll-light .border-\[\#3e4968\],
+html.roll-light .border-\[\#444444\] {
+  border-color: #e4e4e7 !important;
+}
+
+/* Text Colors (High-Contrast Dark Ink on Light Surfaces) */
+html.roll-light .text-white,
+html.roll-light .text-\[\#dedede\],
+html.roll-light .text-\[\#e0e0e0\],
+html.roll-light .text-\[\#cccccc\] {
+  color: #111113 !important;
+}
+html.roll-light .text-\[\#aaaaaa\],
+html.roll-light .text-\[\#969696\],
+html.roll-light .text-\[\#888888\],
+html.roll-light .text-slate-400 {
+  color: #6b6b76 !important;
+}
+html.roll-light .text-\[\#93c5fd\],
+html.roll-light .text-\[\#81a1c1\],
+html.roll-light .text-\[\#5684c9\],
+html.roll-light .text-\[\#38bdf8\],
+html.roll-light .text-\[\#00e5ff\] {
+  color: #1d4ed8 !important;
+}
+html.roll-light .text-\[\#73c991\] {
+  color: #18181b !important;
+}
+html.roll-light .text-\[\#e5c07b\] {
+  color: #b45309 !important;
+}
+
+/* Hover States in Popups, Dropdowns & Menus */
+html.roll-light .hover\:bg-\[\#323232\]:hover,
+html.roll-light .hover\:bg-\[\#2a3749\]:hover,
+html.roll-light .hover\:bg-\[\#383838\]:hover {
+  background-color: #f4f4f6 !important;
+}
+html.roll-light .hover\:text-white:hover,
+html.roll-light .group:hover .group-hover\:text-white {
+  color: #111113 !important;
+}
+
+/* Buttons (Light Minimalist Monochrome) */
+html.roll-light .cad-btn,
+html.roll-light .blender-btn {
+  background: #ffffff !important;
+  border: 1px solid #dcdce2 !important;
+  color: #111113 !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 19, 0.04) !important;
+}
+html.roll-light .cad-btn:hover,
+html.roll-light .blender-btn:hover {
+  background: #f4f4f6 !important;
+  border-color: #c4c4cc !important;
+  color: #111113 !important;
+}
+html.roll-light .cad-btn:active,
+html.roll-light .cad-btn.active {
+  background: #ededf0 !important;
+  border-color: #a1a1aa !important;
+  color: #111113 !important;
+  box-shadow: none !important;
+}
+
+/* Primary Action Button (Obsidian Black with Crisp White Text) */
+html.roll-light .cad-btn-primary,
+html.roll-light .blender-btn-primary {
+  background: #111113 !important;
+  border: 1px solid #111113 !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 19, 0.08) !important;
+}
+html.roll-light .cad-btn-primary *,
+html.roll-light .blender-btn-primary * {
+  color: #ffffff !important;
+}
+html.roll-light .cad-btn-primary:hover,
+html.roll-light .blender-btn-primary:hover {
+  background: #27272a !important;
+  border-color: #27272a !important;
+  color: #ffffff !important;
+}
+
+/* Segmented Control Tray (Light) */
+html.roll-light .cad-segment-tray,
+html.roll-light .blender-segment-tray {
+  background: #f4f4f6 !important;
+  border: 1px solid #e4e4e7 !important;
+}
+html.roll-light .cad-segment-btn,
+html.roll-light .blender-segment-btn {
+  color: #6b6b76 !important;
+}
+html.roll-light .cad-segment-btn:hover {
+  color: #111113 !important;
+  background: #ededf0 !important;
+}
+html.roll-light .cad-segment-btn.active,
+html.roll-light .blender-segment-btn.active {
+  background: #111113 !important;
+  border-color: #111113 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html.roll-light .cad-segment-btn.active * {
+  color: #ffffff !important;
+}
+
+/* Radio Pills (Light) */
+html.roll-light .cad-radio-pill {
+  color: #6b6b76 !important;
+}
+html.roll-light .cad-radio-pill:hover {
+  color: #111113 !important;
+}
+html.roll-light .peer:checked + .cad-radio-pill {
+  background: #111113 !important;
+  border-color: #111113 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* Orientation Option Cards & Sample Buttons & FINAT Scheme Cards (Light) */
+html.roll-light .cad-opt-card,
+html.roll-light .sample-btn,
+html.roll-light .scheme-card {
+  background: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+}
+html.roll-light .cad-opt-card:hover,
+html.roll-light .sample-btn:hover,
+html.roll-light .scheme-card:hover {
+  background: #f7f7f9 !important;
+  border-color: #c4c4cc !important;
+}
+html.roll-light .peer:checked + .cad-opt-card,
+html.roll-light .sample-btn.active,
+html.roll-light .scheme-card.active {
+  background: #f4f4f6 !important;
+  border-color: #111113 !important;
+  border-left-color: #111113 !important;
+  box-shadow: inset 0 0 0 1px #111113 !important;
+}
+
+/* Card Containers & Inputs (Light) */
+html.roll-light .studio-card,
+html.roll-light .cad-card {
+  background-color: #ffffff !important;
+  border: 1px solid #e4e4e7 !important;
+}
+html.roll-light .studio-input,
+html.roll-light .cad-input {
+  background-color: #ffffff !important;
+  border: 1px solid #d4d4d8 !important;
+  color: #111113 !important;
+}
+html.roll-light .studio-input:focus,
+html.roll-light .cad-input:focus {
+  border-color: #111113 !important;
+  box-shadow: 0 0 0 2px rgba(17, 17, 19, 0.08) !important;
+}
+
+/* Canvas Viewport (Clean Architectural Light Blueprint Grid) */
+html.roll-light #canvasContainer {
+  background-color: #f3f4f6 !important;
+  background-image:
+    radial-gradient(#d4d4d8 1px, transparent 1px),
+    radial-gradient(#d4d4d8 1px, #f3f4f6 1px) !important;
+  background-size: 24px 24px !important;
+  background-position: 0 0, 12px 12px !important;
+}
+
+/* Hover HUD Tooltip & Dropdowns (Light) */
+html.roll-light .hover-hud,
+html.roll-light #canvasHud {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid #dcdce2 !important;
+  color: #111113 !important;
+  box-shadow: 0 8px 24px rgba(17, 17, 19, 0.08) !important;
+}
+html.roll-light #layersDropdownMenu,
+html.roll-light #approvalMaterialMenu {
+  background-color: #ffffff !important;
+  border: 1px solid #dcdce2 !important;
+  box-shadow: 0 12px 32px rgba(17, 17, 19, 0.12) !important;
+}
+html.roll-light #layersCountBadge {
+  background-color: #111113 !important;
+  color: #ffffff !important;
+  border-color: #111113 !important;
+}

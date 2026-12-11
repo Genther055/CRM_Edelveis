@@ -15,7 +15,7 @@ export const RollLabels: React.FC<RollLabelsProps> = ({ embedded = false }) => {
         width: '100%',
         height: embedded ? 'calc(100vh - 150px)' : '100%',
         minHeight: embedded ? '680px' : '0',
-        backgroundColor: '#181818',
+        backgroundColor: 'var(--bg-system)',
         position: 'relative',
         overflow: 'hidden',
         borderRadius: embedded ? '8px' : '0',
@@ -39,11 +39,12 @@ export const RollLabels: React.FC<RollLabelsProps> = ({ embedded = false }) => {
           fontSize: '11px',
           fontWeight: 500,
           borderRadius: '6px',
-          backgroundColor: 'rgba(24, 24, 24, 0.88)',
-          color: '#d4d4d8',
-          border: '1px solid #333333',
+          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+          color: '#111113',
+          border: '1px solid #dcdce2',
           textDecoration: 'none',
-          backdropFilter: 'blur(4px)'
+          backdropFilter: 'blur(4px)',
+          boxShadow: '0 2px 8px rgba(17, 17, 19, 0.08)'
         }}
       >
         <Maximize2 size={12} />
@@ -57,7 +58,7 @@ export const RollLabels: React.FC<RollLabelsProps> = ({ embedded = false }) => {
           height: '100%',
           border: 'none',
           display: 'block',
-          backgroundColor: '#181818'
+          backgroundColor: 'var(--bg-system)'
         }}
       />
     </div>
