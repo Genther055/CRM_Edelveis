@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import html2pdf from 'html2pdf.js';
+import { RollLabels } from './RollLabels';
 import {
   Search,
   RotateCcw,
@@ -832,8 +833,11 @@ export const PrintStudioCalculator: React.FC = () => {
       </div>
 
       {/* ================================================================= */}
-      {/* CLEAN 2-COLUMN WORKSPACE (MAIN STAGE + STICKY SUMMARY INSPECTOR)  */}
+      {/* CLEAN 2-COLUMN WORKSPACE (OR FULL ROLL-PRINT CAD FOR ROLL LABELS) */}
       {/* ================================================================= */}
+      {activeProduct.id === 'roll_label' ? (
+        <RollLabels embedded />
+      ) : (
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: '16px', alignItems: 'start' }}>
         {/* LEFT COLUMN: BREATHABLE PARAMETER CARDS + B2/SRA3 + MATRIX + LEDGER */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
@@ -1462,6 +1466,7 @@ export const PrintStudioCalculator: React.FC = () => {
           </div>
         </aside>
       </div>
+      )}
     </div>
   );
 };

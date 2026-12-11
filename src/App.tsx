@@ -23,6 +23,7 @@ import { Employees } from './components/Employees';
 import { PM } from './components/PM';
 import { Designer } from './components/Designer';
 import { Tenders } from './components/Tenders';
+import { RollLabels } from './components/RollLabels';
 import './App.css';
 import './mobile.css';
 import './blender-studio.css';
@@ -237,6 +238,7 @@ function AppContent() {
     deals: 'Угоди',
     delivery: 'Логістика',
     calculator: 'Калькулятор',
+    roll_labels: 'Рулонна етикетка',
     warehouse: 'Склад',
     production: 'Виробництво',
     tasks: 'Задачі',
@@ -357,6 +359,10 @@ function AppContent() {
       
       {activeTab === 'calculator' && (
         <PrintStudioCalculator />
+      )}
+
+      {activeTab === 'roll_labels' && (
+        <RollLabels />
       )}
       
       {activeTab === 'warehouse' && (

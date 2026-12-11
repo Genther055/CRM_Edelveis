@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="uk" class="dark h-full w-full overflow-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ROLL-PRINT CAD</title>
+    <!-- PDF.js for client-side processing & high-res print rasterization -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      try {
+        const workerBlob = new Blob([
+          "importScripts('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');"
+        ], { type: 'application/javascript' });
+        pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(workerBlob);
+      } catch (e) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/roll-labels/css/custom.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            blender: {
+              bg: '#181818',
+              header: '#232323',
+              subbar: '#262626',
+              panel: '#282828',
+              card: '#2b2b2b',
+              input: '#181818',
+              btn: '#3a3a3a',
+              btnHover: '#474747',
+              blue: '#4772b3',
+              blueHover: '#5684c9',
+              border: '#1c1c1c',
+              borderLight: '#333333',
+              text: '#dedede',
+              textMuted: '#969696'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#181818] text-[#dedede] h-full w-full flex flex-col overflow-hidden antialiased select-none font-sans">
+
+  <!-- Header -->
+  <header class="h-9 px-2 sm:px-3 border-b border-[#1c1c1c] bg-[#232323] flex items-center justify-between shrink-0 z-30">
+    
+    <!-- Brand -->
+    <div class="flex items-center gap-2">
+      <span class="font-bold text-xs tracking-wider text-[#dedede] uppercase font-mono">ROLL-PRINT</span>
+      <span class="px-1.5 py-0.2 rounded-[3px] text-[9.5px] font-mono font-semibold bg-[#333333] text-[#dedede] border border-[#444444]">CAD</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-1.5">
+            <button id="btnApprovalSheet" class="cad-btn h-7 px-2.5 py-1 text-xs active:scale-95 transition bg-[#2a3649] hover:bg-[#3b4c68] text-[#93c5fd] border border-[#3b82f6]/40 flex items-center gap-1 font-semibold" title="Сформувати бланк погодження замовлення для клієнта">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <span>Бланк погодження</span>
+      </button>
+      <button id="btnTechPassport" class="cad-btn h-7 px-2.5 py-1 text-xs active:scale-95 transition">
+        Паспорт
+      </button>
+      <button id="btnExportPdf" class="cad-btn-primary h-6 px-2.5 py-0.5 text-[11px] active:scale-95 transition">
+        Експорт PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Sub-Toolbar -->
+  <div class="h-8.5 px-2 sm:px-3 border-b border-[#1c1c1c] bg-[#262626] flex items-center justify-between shrink-0 z-30 gap-1.5 overflow-x-auto no-scrollbar relative">
+    
+    <!-- Mode Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      
+      <!-- Orientation Switcher -->
+      <div class="cad-segment-tray">
+        <button id="toggleWebHoriz" class="cad-segment-btn active flex items-center gap-1 whitespace-nowrap active:scale-95">
+          <span>↔</span> Горизонтально
+        </button>
+        <button id="toggleWebVert" class="cad-segment-btn flex items-center gap-1 whitespace-nowrap active:scale-95">
+          <span>↕</span> Вертикально
+        </button>
+      </div>
+
+      <!-- Layers Dropdown -->
+      <div class="relative shrink-0" id="layersDropdownContainer">
+        <button id="btnLayersDropdown" type="button" class="cad-btn h-5.5 px-2 text-[10.5px] flex items-center gap-1 active:scale-95 whitespace-nowrap">
+          <span>Шари</span>
+          <span id="layersCountBadge" class="px-1 rounded-full text-[9px] font-bold bg-[#283149] text-white border border-[#3e4968]">6</span>
+          <svg id="dropdownArrow" class="w-2.5 h-2.5 text-[#969696] transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <!-- Layers Menu -->
+        <div id="layersDropdownMenu" class="hidden absolute left-0 top-full mt-1.5 w-60 bg-[#242424] border border-[#383838] rounded-[4px] shadow-2xl p-2 z-50">
+          <div class="text-[9.5px] font-semibold text-[#969696] uppercase tracking-wider px-2 py-1 mb-1 border-b border-[#2e2e2e] flex items-center justify-between">
+            <span>Шари розкладки</span>
+          </div>
+
+          <div class="space-y-0.5">
+            <!-- 1. Cut Contour -->
+            <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Лінія висічки</span>
+              </div>
+              <input type="checkbox" id="chkCutContour" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-pink-500 focus:ring-0 cursor-pointer">
+            </label>
+
+            <!-- 1.1. Bleeds (Вильоти під обріз) -->
+            <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Вильоти під обріз (Bleed)</span>
+              </div>
+              <input type="checkbox" id="chkBleed" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-cyan-500 focus:ring-0 cursor-pointer">
+            </label>
+
+            <!-- 2. Printable Zone 305mm -->
+            <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Зона друку 305 мм</span>
+              </div>
+              <input type="checkbox" id="chkPrintableZone" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-sky-500 focus:ring-0 cursor-pointer">
+            </label>
+
+            <!-- 3. Eye Marks -->
+            <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-white"></span>
+                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Фотометки</span>
+              </div>
+              <input type="checkbox" id="chkEyeMarks" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-blue-500 focus:ring-0 cursor-pointer">
+            </label>
+
+            <!-- 4. Print Direction -->
+            <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Напрямок друку</span>
+              </div>
+              <input type="checkbox" id="chkPrintDirection" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-red-500 focus:ring-0 cursor-pointer">
+            </label>
+
+            <!-- 5. CMYK Color Scale -->
+            <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Шкала CMYK</span>
+              </div>
+              <input type="checkbox" id="chkRulers" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-amber-500 focus:ring-0 cursor-pointer">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Guide Button -->
+      <button id="btnUserGuide" type="button" class="cad-btn h-5.5 px-2 text-[10.5px] flex items-center gap-1 active:scale-95 whitespace-nowrap" title="Інструкція з використання">
+        <svg class="w-3 h-3 text-[#969696]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Як користуватись</span>
+      </button>
+
+    </div>
+
+    <!-- Telemetry Metrics -->
+    <div class="hidden xl:flex items-center gap-2 font-mono text-[11px] text-[#dedede]">
+      <span class="font-semibold text-white">Полотно: 330 мм</span>
+      <span class="text-[#3a3a3a]">│</span>
+      <span>Друк: <b id="telemetryLayoutW" class="text-white font-bold">292 мм</b> <span class="text-[9px] text-[#969696]">(≤305)</span></span>
+      <span class="text-[#3a3a3a]">│</span>
+      <span>Вихід: <b id="telemetryYield" class="text-[#5684c9] font-bold">266 шт/м</b></span>
+      <span class="text-[#3a3a3a]">│</span>
+      <span id="telemetryLanesRepeats" class="text-[#a0a0a0]">7 струмків × 38 рядів</span>
+      <span class="text-[#3a3a3a]">│</span>
+      <span>Корисна площа: <b id="telemetryEfficiency" class="text-[#73c991] font-bold">77.38%</b></span>
+    </div>
+
+    <!-- Navigation & Direction Indicator -->
+    <div class="flex items-center gap-1 shrink-0">
+      
+      <!-- Direction Pill -->
+      <div id="printDirectionPill" class="h-5.5 px-2 rounded-[3px] text-[10px] font-mono font-medium bg-[#222222] text-red-400 border border-red-500/25 whitespace-nowrap flex items-center gap-1"><span class="text-red-500 font-bold">►</span> 1000 мм (хід)</div>
+
+      <div class="w-px h-3.5 bg-[#333333] mx-0.5"></div>
+
+      <!-- Viewport Zoom Controls -->
+      <div class="cad-segment-tray">
+        <button id="btnZoomOut" title="Зменшити (-)" class="cad-segment-btn w-5 h-5 flex items-center justify-center font-mono text-xs active:scale-95">−</button>
+        <div class="w-px h-3 bg-[#2c2c2c]"></div>
+        <button id="btnZoomIn" title="Збільшити (+)" class="cad-segment-btn w-5 h-5 flex items-center justify-center font-mono text-xs active:scale-95">+</button>
+      </div>
+
+      <button id="btnFitMeter" title="Вмістити 1000 мм" class="cad-btn h-5.5 px-2 text-[10.5px] active:scale-95 whitespace-nowrap">
+        ⤢ 1000 мм
+      </button>
+
+      <button id="btnResetView" title="По центру" class="cad-btn h-5.5 px-2 text-[10.5px] active:scale-95 whitespace-nowrap">
+        Центр
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Mobile Segmented Tab Switcher (Visible on screens < 1024px) -->
+  <div class="lg:hidden flex items-center bg-[#202020] border-b border-[#1c1c1c] p-1 gap-1 shrink-0 z-20">
+    <button id="mobileTabParams" type="button" class="flex-1 py-1.5 px-2 rounded-[3px] text-xs font-semibold bg-[#3a3a3a] text-white flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+      <span>Параметри</span>
+    </button>
+    <button id="mobileTabCanvas" type="button" class="flex-1 py-1.5 px-2 rounded-[3px] text-xs font-medium text-[#969696] hover:text-white flex items-center justify-center gap-1.5 active:scale-95 transition">
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" /></svg>
+      <span>Полотно</span>
+      <span id="mobileYieldPill" class="ml-1 px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-[#1e293b] text-[#38bdf8] border border-[#0284c7]/40">...</span>
+    </button>
+  </div>
+
+  <!-- Workspace: Sidebar & Canvas -->
+  <div class="flex-1 min-h-0 w-full flex flex-col lg:flex-row overflow-hidden bg-[#181818]">
+    
+    <!-- Left Sidebar: Controls & Inspector -->
+    <aside id="sidebarPanel" class="w-full lg:w-[350px] border-r border-[#1c1c1c] bg-[#282828] overflow-y-auto p-2.5 sm:p-3 flex flex-col gap-2.5 shrink-0 h-full">
+      
+      <!-- Section 1: Label File Selection & Dropzone -->
+      <div class="studio-card rounded-[4px] p-2.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-bold text-white flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-[3px] bg-[#383838] text-[#dedede] font-mono text-[10px] flex items-center justify-center font-bold">1</span>
+            <span>Макет або розміри</span>
+          </div>
+          <span class="text-[10px] text-[#969696] font-mono">PDF / Контур</span>
+        </div>
+
+        <!-- Button: Dimension-Only Layout (No artwork file needed) -->
+        <button id="btnDimensionOnly" type="button" class="cad-btn w-full mb-1.5 py-1 px-2 text-[#dedede] hover:text-white border-[#383838] text-[11px] font-medium active:scale-98 shadow-sm">
+          <span>Розкладка за розмірами (без макету)</span>
+        </button>
+
+        <div class="flex items-center gap-2 mb-2 text-[#555555]">
+          <div class="h-px bg-[#202020] flex-1"></div>
+          <span class="text-[9.5px] uppercase font-mono tracking-wider">або файл макету</span>
+          <div class="h-px bg-[#202020] flex-1"></div>
+        </div>
+
+        <!-- Dropzone File Upload -->
+        <label for="fileInput" id="dropzone" class="block border border-dashed border-[#383838] hover:border-[#4772b3] rounded-[4px] p-2 text-center cursor-pointer transition bg-[#202020] hover:bg-[#252525] mb-2 select-none group">
+          <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp" class="sr-only">
+          <div id="dropzoneContent">
+            <div class="text-[#4772b3] mb-1 flex justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            </div>
+            <div class="text-[11px] font-semibold text-white group-hover:text-[#5684c9] transition-colors">Завантажити етикетку</div>
+            <div class="text-[9.5px] text-[#969696]">PDF / PNG</div>
+          </div>
+          <div id="dropzoneLoading" class="hidden py-1">
+            <div class="inline-block animate-spin w-4 h-4 border-2 border-[#4772b3] border-t-transparent rounded-full mb-1"></div>
+            <div class="text-[11px] font-bold text-[#4772b3]">Обробка файлу...</div>
+          </div>
+        </label>
+
+        <!-- Selected File Info -->
+        <div id="currentFileInfoPanel" class="hidden mb-2 p-2 rounded-[4px] bg-[#202020] border border-[#2b2b2b] flex items-center gap-2.5">
+          <div class="w-10 h-12 rounded-[3px] bg-[#181818] border border-[#333333] overflow-hidden flex items-center justify-center shrink-0">
+            <img id="currentFilePreview" class="w-full h-full object-contain" />
+          </div>
+          <div class="overflow-hidden flex-1 min-w-0">
+            <div id="currentFileName" class="text-xs font-bold text-[#5684c9] truncate font-mono">label.pdf</div>
+            <div id="currentFileDims" class="text-[11px] text-[#dedede] font-mono mt-0.5">24.0 × 40.0 мм</div>
+          </div>
+        </div>
+
+        <!-- Samples -->
+        <div>
+          <div class="text-[10px] font-semibold text-[#969696] mb-1">Зразки етикеток:</div>
+          <div id="samplesList" class="grid grid-cols-2 gap-1 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Section 2: Application Method & Optimization -->
+      <div class="studio-card rounded-[4px] p-2.5">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-xs font-bold text-white flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-[3px] bg-[#383838] text-[#dedede] font-mono text-[10px] flex items-center justify-center font-bold">2</span>
+            <span>Тип нанесення</span>
+          </div>
+          <span class="text-[10px] text-[#969696]">Орієнтація</span>
+        </div>
+
+        <!-- Segmented Mode Control -->
+        <div class="grid grid-cols-2 gap-1 p-0.5 bg-[#181818] rounded-[4px] border border-[#282828] mb-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="appType" value="manual" checked class="peer hidden">
+            <div class="cad-radio-pill">
+              Ручне
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="appType" value="auto" class="peer hidden">
+            <div class="cad-radio-pill">
+              Аплікатор
+            </div>
+          </label>
+        </div>
+
+        <!-- Manual Application: Best Yield Comparison -->
+        <div id="manualOrientationSection" class="space-y-1.5">
+          <div class="p-2 rounded-[4px] bg-[#202020] border border-[#2b2b2b]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-semibold text-[#969696]">Вихід на 1000 мм:</span>
+              <span id="recommendationBadge" class="px-1.5 py-0.2 rounded-[3px] text-[9.5px] font-semibold bg-[#2a3749] text-[#5684c9] border border-[#3b5982]">
+                Альбомна
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 text-center mb-1">
+              <label class="cursor-pointer">
+                <input type="radio" name="orientationMode" value="portrait" class="peer hidden">
+                <div class="cad-opt-card p-1">
+                  <div class="text-[9px] text-[#969696]">Книжкова (0°)</div>
+                  <div id="portraitYield" class="text-xs font-bold text-white font-mono">253 шт/м</div>
+                  <div id="portraitDetails" class="text-[9px] text-[#969696]">11 стр. × 23 ряд.</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="orientationMode" value="landscape" class="peer hidden">
+                <div class="cad-opt-card p-1">
+                  <div class="text-[9px] text-[#969696]">Альбомна (90°)</div>
+                  <div id="landscapeYield" class="text-xs font-bold text-[#73c991] font-mono">266 шт/м</div>
+                  <div id="landscapeDetails" class="text-[9px] text-[#969696]">7 стр. × 38 ряд.</div>
+                </div>
+              </label>
+            </div>
+
+            <label class="flex items-center gap-1.5 p-1 rounded-[3px] bg-[#181818] hover:bg-[#232323] border border-[#2e2e2e] cursor-pointer transition text-[10px]">
+              <input type="radio" name="orientationMode" value="auto_max" checked class="accent-[#4772b3] focus:ring-0">
+              <span class="font-medium text-white">Автоматичний вибір</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Automatic Application: FINAT Schemes 1-4 -->
+        <div id="autoSchemesSection" class="hidden space-y-1">
+          <input type="hidden" id="windingSchemeInput" value="1">
+          <div class="text-[10px] text-[#dedede] font-medium flex items-center justify-between">
+            <span>Схема намотки (FINAT 1–4):</span>
+          </div>
+          <div id="schemesGrid" class="grid grid-cols-4 gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Section 3: Technical Parameters -->
+      <div class="studio-card rounded-[4px] p-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="text-xs font-bold text-white flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-[3px] bg-[#383838] text-[#dedede] font-mono text-[10px] flex items-center justify-center font-bold">3</span>
+            <span>Параметри спуску (мм)</span>
+          </div>
+        </div>
+
+        
+
+        <!-- Форма висічки: прямокутна або кругла (без іконок і без емоджі) -->
+        <div class="grid grid-cols-2 gap-1 p-0.5 bg-[#181818] rounded-[4px] border border-[#282828] mb-2">
+          <label class="cursor-pointer">
+            <input type="radio" name="labelShape" value="rect" checked class="peer hidden">
+            <div class="cad-radio-pill py-1 text-center font-medium">
+              Прямокутна
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="labelShape" value="circle" class="peer hidden">
+            <div class="cad-radio-pill py-1 text-center font-medium">
+              Кругла
+            </div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <!-- Для круглої висічки: єдине чисте поле діаметра -->
+          <div id="circleDimBlock" class="col-span-2 hidden">
+            <label class="block text-[10px] text-[#969696] mb-0.5">Діаметр висічки (мм):</label>
+            <input type="number" id="labelDiameterInput" step="0.5" value="40" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+          <!-- Для прямокутної висічки: ширина та висота -->
+          <div id="rectDimBlockW">
+            <label id="labelWidthText" class="block text-[10px] text-[#969696] mb-0.5">Ширина висічки (W):</label>
+            <input type="number" id="labelWidthInput" step="0.5" value="24" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+          <div id="rectDimBlockH">
+            <label id="labelHeightText" class="block text-[10px] text-[#969696] mb-0.5">Висота висічки (H):</label>
+            <input type="number" id="labelHeightInput" step="0.5" value="40" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#5684c9] font-medium mb-0.5">Вильоти (бліди):</label>
+            <div class="relative">
+              <input type="number" id="bleedInput" step="0.5" value="2" min="0" max="10" class="studio-input w-full px-2 py-1 text-xs font-bold text-white border-[#383838] focus:border-[#4772b3]">
+              <span class="absolute right-2 top-1 text-[10px] text-[#969696] pointer-events-none">мм</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#969696] mb-0.5">Полотно рулону:</label>
+            <input type="number" id="rollWidthInput" step="1" value="330" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#969696] mb-0.5">Пропуск вбік (X):</label>
+            <input type="number" id="gapXInput" step="0.5" value="2" min="0" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+          <div>
+            <label class="block text-[10px] text-[#969696] mb-0.5">Пропуск по висоті (Y):</label>
+            <input type="number" id="gapYInput" step="0.5" value="2" min="0" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] text-[#969696] mb-0.5">Макс. ширина друку (ліміт):</label>
+            <input type="number" id="printableWidthInput" step="1" value="305" class="studio-input w-full px-2 py-1 text-xs">
+          </div>
+        </div>
+        <input type="hidden" id="meterLengthInput" value="1000">
+      </div>
+
+    </aside>
+
+    <!-- Canvas Viewport -->
+    <main class="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-[#181818] relative">
+      
+      <!-- Canvas Container -->
+      <div id="canvasContainer" class="flex-1 min-h-0 w-full relative overflow-hidden">
+        <canvas id="rollCanvas"></canvas>
+
+        <!-- Viewport Tools -->
+        <div class="absolute left-2.5 top-2.5 z-20 flex flex-col gap-1 bg-[#242424]/95 border border-[#333333] p-1 rounded-[4px] shadow-2xl">
+          <!-- Selection Tool -->
+          <button class="w-6.5 h-6.5 rounded-[3px] bg-[#4772b3] text-white flex items-center justify-center text-xs shadow-sm font-bold active:scale-95 transition" title="Інструмент вибору">
+            ↖
+          </button>
+          
+          <!-- Axis Indicator -->
+          <div class="text-[8.5px] font-mono text-center text-[#969696] py-0.5 border-t border-b border-[#303030] select-none leading-tight">
+            Z<br><span class="text-[#dedede] font-bold">+85</span>
+          </div>
+
+          <button onclick="rollCanvas.zoomIn()" class="w-6.5 h-6.5 rounded-[3px] bg-[#333333] hover:bg-[#404040] text-[#dedede] hover:text-white flex items-center justify-center font-mono text-xs active:scale-95 transition" title="Збільшити">+</button>
+          <button onclick="rollCanvas.zoomOut()" class="w-6.5 h-6.5 rounded-[3px] bg-[#333333] hover:bg-[#404040] text-[#dedede] hover:text-white flex items-center justify-center font-mono text-xs active:scale-95 transition" title="Зменшити">−</button>
+          <button onclick="rollCanvas.fitMeter()" class="w-6.5 h-6.5 rounded-[3px] bg-[#333333] hover:bg-[#404040] text-[#dedede] hover:text-white flex items-center justify-center text-xs active:scale-95 transition" title="Вмістити 1000 мм">⤢</button>
+        </div>
+
+        <!-- Hover HUD Tooltip -->
+        <div id="canvasHud" class="hover-hud opacity-0 absolute top-3 right-3 p-2 rounded-[4px] bg-[#1c1c1c]/95 border border-[#333333] shadow-xl pointer-events-none text-xs font-mono backdrop-blur z-20"></div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="h-10 border-t border-[#1c1c1c] bg-[#232323] px-3 flex items-center justify-between shrink-0 z-20 text-xs font-mono gap-2 overflow-hidden select-none">
+        
+        <!-- Primary Metric -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="text-[9px] text-[#969696] uppercase font-bold tracking-wider font-sans">Вихід:</span>
+          <span id="kpiYield" class="text-sm font-black text-[#5684c9] font-mono tracking-tight whitespace-nowrap">266 шт/м</span>
+        </div>
+
+        <div class="h-4 w-px bg-[#303030] shrink-0"></div>
+
+        <!-- Circulation Calculator -->
+        <div id="circulationCalculator" class="flex items-center gap-2 bg-[#1c1c1c] px-2.5 py-0.5 rounded-[4px] border border-[#2e2e2e] shrink-0 shadow-inner">
+          
+          <!-- Box 1: Circulation Input -->
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] uppercase font-bold text-[#969696] tracking-wider font-sans">Тираж:</span>
+            <div class="flex items-center">
+              <input type="number" id="calcCirculationInput" value="10000" step="500" min="1" 
+                     class="w-[66px] bg-[#141414] border border-[#333333] hover:border-[#4772b3]/50 focus:border-[#4772b3] text-white font-mono font-bold text-[11px] rounded-[3px] px-1.5 py-0.5 text-right outline-none transition"
+                     title="Введіть необхідну кількість етикеток">
+              <span class="ml-1 text-[9px] text-[#969696]">шт</span>
+            </div>
+          </div>
+
+          <div class="h-3.5 w-px bg-[#2a2a2a]"></div>
+
+          <!-- Box 2: Calculated Web Meters (Чистий метраж) -->
+          <div class="flex items-center gap-1" title="Орієнтовна чиста довжина рулону без відходів">
+            <span class="text-[9px] uppercase font-bold text-[#969696] tracking-wider font-sans">Полотно:</span>
+            <span id="calcMetersNet" class="text-xs font-black text-[#e5c07b] font-mono whitespace-nowrap">~37.2 м</span>
+            <span id="calcRowsCount" class="text-[9px] text-[#969696] font-mono whitespace-nowrap">(1 429 ряд.)</span>
+          </div>
+
+          <div class="h-3.5 w-px bg-[#2a2a2a]"></div>
+
+          <!-- Box 3: With Waste / Setup Allowance (З приладкою) -->
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] uppercase font-bold text-[#969696] tracking-wider font-sans">+Запас:</span>
+            <select id="calcWastePercent" class="bg-[#141414] border border-[#333333] text-[10px] text-[#5684c9] font-bold rounded-[3px] px-1 py-0.5 outline-none cursor-pointer hover:border-[#4772b3]" title="Технічний відхід на приладку">
+              <option value="0">0%</option>
+              <option value="3">+3%</option>
+              <option value="5" selected>+5%</option>
+              <option value="10">+10%</option>
+              <option value="50m">+50м</option>
+            </select>
+            <span id="calcMetersGross" class="text-xs font-black text-[#73c991] font-mono whitespace-nowrap" title="Метраж з урахуванням технічного запасу">~39.1 м</span>
+            <span id="calcSquareMeters" class="text-[9px] text-[#969696] font-mono hidden 2xl:inline whitespace-nowrap">(12.9 м²)</span>
+          </div>
+
+        </div>
+
+        <div class="h-4 w-px bg-[#303030] shrink-0"></div>
+
+        <!-- Production Metrics -->
+        <div class="flex items-center gap-2 text-[#dedede] shrink-0 text-[11px] font-mono">
+          <div class="flex items-center gap-1 whitespace-nowrap">
+            <span class="text-[8.5px] text-[#969696] uppercase font-bold">Струмки:</span>
+            <span id="kpiLanes" class="font-bold text-white">7</span>
+          </div>
+          <span class="text-[#444444]">×</span>
+          <div class="flex items-center gap-1 whitespace-nowrap">
+            <span class="text-[8.5px] text-[#969696] uppercase font-bold">Ряди:</span>
+            <span id="kpiRepeats" class="font-bold text-white">38</span>
+          </div>
+          <div class="h-3.5 w-px bg-[#303030]"></div>
+          <div class="flex items-center gap-1 whitespace-nowrap">
+            <span class="text-[8.5px] text-[#969696] uppercase font-bold">Друк:</span>
+            <span id="kpiLayoutW" class="font-bold text-white">292 мм</span>
+          </div>
+          <div class="h-3.5 w-px bg-[#303030]"></div>
+          <div class="flex items-center gap-1 whitespace-nowrap">
+            <span class="text-[8.5px] text-[#969696] uppercase font-bold">Поля:</span>
+            <span id="kpiMargins" class="font-bold text-white">19 мм</span>
+          </div>
+          <div class="h-3.5 w-px bg-[#303030]"></div>
+          <div class="flex items-center gap-1 whitespace-nowrap">
+            <span class="text-[8.5px] text-[#969696] uppercase font-bold">Рапорт:</span>
+            <span id="kpiStep" class="font-bold text-white">26 мм</span>
+          </div>
+          <div class="h-3.5 w-px bg-[#303030]"></div>
+          <div class="flex items-center gap-1 whitespace-nowrap">
+            <span class="text-[8.5px] text-[#969696] uppercase font-bold">Площа:</span>
+            <span id="kpiEfficiency" class="font-bold text-[#73c991]">77.38%</span>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Technical Passport Modal -->
+  <div id="techPassportModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#242424] border border-[#383838] rounded-[4px] max-w-xl w-full p-5 shadow-2xl overflow-y-auto max-h-[90vh]" id="techPassportContent">
+    </div>
+  </div>
+
+  
+  <!-- Approval Sheet Modal (Бланк погодження замовлення) -->
+  <div id="approvalModal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+    <!-- Backdrop -->
+    <div id="btnApprovalModalBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    
+    <!-- Modal Dialog -->
+    <div class="relative bg-[#202020] border border-[#383838] rounded-[6px] max-w-6xl w-full h-[92vh] flex flex-col shadow-2xl overflow-hidden z-10">
+      <!-- Modal Header -->
+      <div class="h-11 px-4 border-b border-[#303030] bg-[#262626] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#00aeef]"></span>
+          <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono">Бланк погодження</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnExportApprovalPdf" class="cad-btn-primary h-7 px-3 py-1 text-xs active:scale-95 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Зберегти PDF</span>
+          </button>
+          <button id="btnExportApprovalPng" class="cad-btn h-7 px-3 py-1 text-xs active:scale-95 transition flex items-center gap-1.5 bg-[#2c2c2c] hover:bg-[#383838] text-white">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>Зберегти PNG</span>
+          </button>
+          <button id="btnCloseApprovalModal" type="button" class="text-[#888888] hover:text-white p-1 text-lg leading-none transition ml-2" title="Закрити (Esc)">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 flex flex-col lg:flex-row overflow-hidden bg-[#181818] p-3 gap-3">
+        <!-- Live Preview Canvas -->
+        <div class="flex-1 bg-[#141414] rounded border border-[#2c2c2c] p-2 flex items-center justify-center overflow-auto shadow-inner relative">
+          <canvas id="approvalCanvas" class="max-w-full max-h-full object-contain shadow-2xl border border-[#333333] rounded-[2px] bg-white"></canvas>
+        </div>
+
+        <!-- Settings Sidebar -->
+        <div class="w-full lg:w-96 bg-[#232323] border border-[#2f2f2f] rounded p-3 overflow-y-auto space-y-3.5 shrink-0 text-xs custom-scrollbar">
+          <!-- File info -->
+          <div>
+            <div class="text-[10px] uppercase font-bold text-[#888888] mb-1.5 flex items-center gap-1 font-mono">
+              <span class="w-1.5 h-1.5 bg-[#00aeef] rounded-full"></span> 1. Інформація про макет
+            </div>
+            <div class="space-y-1.5">
+              <div>
+                <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Назва файлу / макета</label>
+                <input type="text" id="approvalFileName" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono">
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Дата бланку</label>
+                  <input type="text" id="approvalDate" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Тираж, шт</label>
+                  <input type="text" id="approvalCirculation" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Ширина висічки (W), мм</label>
+                  <input type="number" id="approvalLabelW" step="0.1" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Висота висічки (H), мм</label>
+                  <input type="number" id="approvalLabelH" step="0.1" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono">
+                </div>
+              </div>
+              <div id="approvalBleedContainer" class="p-1.5 rounded bg-[#1e1e1e] border border-[#2e2e2e] text-[10px] space-y-0.5">
+                <div class="flex items-center justify-between text-[#888888]">
+                  <span>Розмір файлу макета:</span>
+                  <span id="approvalTotalFileSize" class="font-mono text-[#cccccc] font-semibold">—</span>
+                </div>
+                <div class="flex items-center justify-between text-[#888888]">
+                  <span>Припуски (виліт під обріз):</span>
+                  <span id="approvalBleedBadge" class="font-mono text-[#00e5ff] font-semibold">0.0 мм</span>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] text-[#cccccc] cursor-pointer pt-0.5 select-none">
+                <input type="checkbox" id="approvalShowCutContour" checked class="accent-[#ec008c] w-3.5 h-3.5 rounded">
+                <span>Показувати контур висічки (пунктир)</span>
+              </label>
+              <div class="pt-0.5">
+                <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Форма контуру висічки</label>
+                <select id="approvalContourMode" class="cad-input w-full h-6.5 text-[11px] px-1.5 text-white">
+                  <option value="auto" selected>Авто (по контуру етикетки + фігурні вильоти)</option>
+                  <option value="rect">Прямокутний / Круглий (стандарт)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Material & Glue -->
+          <div class="border-t border-[#2e2e2e] pt-2.5">
+            <div class="text-[10px] uppercase font-bold text-[#888888] mb-1.5 flex items-center gap-1 font-mono">
+              <span class="w-1.5 h-1.5 bg-[#fff200] rounded-full"></span> 2. Матеріал та клей
+            </div>
+            <div class="space-y-1.5">
+              <div class="relative">
+                <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Матеріал основи</label>
+                <div class="relative flex items-center">
+                  <input type="text" id="approvalMaterial" class="cad-input w-full h-6.5 text-[11px] px-2 pr-6 text-white" value="білий глянцевий поліпропілен" placeholder="Оберіть або впишіть матеріал">
+                  <button type="button" id="btnMaterialDropdown" class="absolute right-0.5 top-0 bottom-0 px-1.5 text-[#969696] hover:text-white flex items-center justify-center" title="Обрати зі списку">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
+                <div id="approvalMaterialMenu" class="hidden absolute left-0 right-0 top-full mt-0.5 z-50 bg-[#1e1e1e] border border-[#3a3a3a] rounded shadow-xl overflow-hidden">
+                  <button type="button" class="approval-mat-opt w-full text-left px-2 py-1.5 text-[11px] text-[#dedede] hover:bg-[#2a3749] hover:text-white block border-b border-[#2a2a2a]" data-val="білий глянцевий поліпропілен">білий глянцевий поліпропілен</button>
+                  <button type="button" class="approval-mat-opt w-full text-left px-2 py-1.5 text-[11px] text-[#dedede] hover:bg-[#2a3749] hover:text-white block border-b border-[#2a2a2a]" data-val="білий матовий поліпропілен">білий матовий поліпропілен</button>
+                  <button type="button" class="approval-mat-opt w-full text-left px-2 py-1.5 text-[11px] text-[#dedede] hover:bg-[#2a3749] hover:text-white block border-b border-[#2a2a2a]" data-val="білий глянцевий крейдований папір">білий глянцевий крейдований папір</button>
+                  <button type="button" class="approval-mat-opt w-full text-left px-2 py-1.5 text-[11px] text-[#dedede] hover:bg-[#2a3749] hover:text-white block" data-val="білий матовий крейдований папір">білий матовий крейдований папір</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-1">Клей</label>
+                  <div class="flex gap-2">
+                    <label class="flex items-center gap-1 cursor-pointer text-[11px]">
+                      <input type="radio" name="approvalGlue" value="acrylic" checked class="text-[#00aeef] focus:ring-0">
+                      <span>Акрил</span>
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer text-[11px]">
+                      <input type="radio" name="approvalGlue" value="rubber" class="text-[#00aeef] focus:ring-0">
+                      <span>Каучук</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-1">Поклейка</label>
+                  <div class="flex gap-2">
+                    <label class="flex items-center gap-1 cursor-pointer text-[11px]">
+                      <input type="radio" name="approvalApplicator" value="auto" checked class="text-[#00aeef] focus:ring-0">
+                      <span>Автм.</span>
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer text-[11px]">
+                      <input type="radio" name="approvalApplicator" value="manual" class="text-[#00aeef] focus:ring-0">
+                      <span>Ручна</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Roll Parameters -->
+          <div class="border-t border-[#2e2e2e] pt-2.5">
+            <div class="text-[10px] uppercase font-bold text-[#888888] mb-1.5 flex items-center gap-1 font-mono">
+              <span class="w-1.5 h-1.5 bg-[#ec008c] rounded-full"></span> 3. Параметри рулону
+            </div>
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Ширина полотна, мм</label>
+                  <input type="text" id="approvalRollWidth" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono" value="330">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Втулка (діаметр)</label>
+                  <select id="approvalCore" class="cad-input w-full h-6.5 text-[11px] px-1 text-white font-mono">
+                    <option value="76" selected>76 мм (стандарт)</option>
+                    <option value="40">40 мм</option>
+                    <option value="25">25 мм</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Етикеток у рулоні</label>
+                  <input type="text" id="approvalLabelsPerRoll" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono" value="" placeholder="—">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Відстань між етикетками</label>
+                  <input type="text" id="approvalGap" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono" value="4 мм (стандарт)">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Рядів у рулоні</label>
+                  <input type="text" id="approvalLanes" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono" value="1 шт">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Вихід (мм)</label>
+                  <input type="text" id="approvalExitWidth" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono" placeholder="—">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Ніж</label>
+                  <input type="text" id="approvalKnife" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-mono" placeholder="—">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Напрямок на виході рулону</label>
+                <select id="approvalRollRotation" class="cad-input w-full h-6.5 text-[11px] px-2 text-white bg-[#1a1a1a]">
+                  <option value="0">0° — Головою вперед</option>
+                  <option value="90">90° — Правим боком</option>
+                  <option value="180">180° — Ногами вперед</option>
+                  <option value="270">270° — Лівим боком</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colors & Pantone -->
+          <div class="border-t border-[#2e2e2e] pt-2.5">
+            <div class="text-[10px] uppercase font-bold text-[#888888] mb-1.5 flex items-center gap-1 font-mono">
+              <span class="w-1.5 h-1.5 bg-[#4772b3] rounded-full"></span> 4. Кольори та брендування
+            </div>
+            <div class="space-y-1.5">
+              <div>
+                <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Додаткові кольори (Pantone)</label>
+                <input type="text" id="approvalPantone" class="cad-input w-full h-6.5 text-[11px] px-2 text-white" value="відсутні">
+              </div>
+              <label class="flex items-center gap-1.5 cursor-pointer pt-0.5">
+                <input type="checkbox" id="approvalNoBranding" class="rounded text-[#00aeef] focus:ring-0">
+                <span class="text-[11px] text-[#cccccc]">Без брендування (анонімна упаковка)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Signatures -->
+          <div class="border-t border-[#2e2e2e] pt-2.5">
+            <div class="text-[10px] uppercase font-bold text-[#888888] mb-1.5 flex items-center gap-1 font-mono">
+              <span class="w-1.5 h-1.5 bg-[#a3be8c] rounded-full"></span> 5. Підписи та затвердження
+            </div>
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Менеджер</label>
+                  <input type="text" id="approvalManager" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-sans" placeholder="Прізвище...">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Дизайнер</label>
+                  <input type="text" id="approvalDesigner" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-sans" placeholder="Прізвище...">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Затвердив (Замовник)</label>
+                  <input type="text" id="approvalApprovedBy" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-sans" value="" placeholder="Замовник">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-[#aaaaaa] mb-0.5">Дата затвердження</label>
+                  <input type="text" id="approvalApprovalDate" class="cad-input w-full h-6.5 text-[11px] px-2 text-white font-sans" placeholder="ДД.ММ.РРРР">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Guide Modal -->
+  <div id="userGuideModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-[#242424] border border-[#383838] rounded-[4px] max-w-2xl w-full p-5 shadow-2xl overflow-y-auto max-h-[90vh] flex flex-col" id="userGuideContent">
+      <div class="flex items-start justify-between pb-3 border-b border-[#333333] mb-4">
+        <div>
+          <h3 class="text-sm font-bold text-white tracking-wide uppercase flex items-center gap-2">
+            <span>Інструкція користувача</span>
+            <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-[#2e3440] text-[#81a1c1] font-mono font-normal">ROLL-PRINT CAD</span>
+          </h3>
+          <p class="text-[11px] text-[#888888] mt-0.5">Порядок роботи з розрахунком та спуском рулонної етикетки</p>
+        </div>
+        <button id="btnCloseUserGuide" type="button" class="text-[#888888] hover:text-white p-1 text-base leading-none transition" title="Закрити (Esc)">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs text-[#cccccc] leading-relaxed pr-1">
+        <!-- 1 -->
+        <div class="p-2.5 rounded bg-[#1e1e1e] border border-[#2e2e2e]">
+          <div class="font-semibold text-white text-[12px] mb-1 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#383838] text-[10px] flex items-center justify-center font-mono text-white">1</span>
+            <span>Завантаження макету або вибір висічки</span>
+          </div>
+          <p class="text-[#aaaaaa] text-[11px]">
+            Перетягніть файл етикетки (PDF, PNG, JPG, TIFF) у ліву панель або виберіть готовий приклад зі списку зразків. Також можна працювати без макету — достатньо просто вказати розміри для формування чистого спуску контурів висічки.
+          </p>
+        </div>
+
+        <!-- 2 -->
+        <div class="p-2.5 rounded bg-[#1e1e1e] border border-[#2e2e2e]">
+          <div class="font-semibold text-white text-[12px] mb-1 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#383838] text-[10px] flex items-center justify-center font-mono text-white">2</span>
+            <span>Параметри етикетки та полотна</span>
+          </div>
+          <p class="text-[#aaaaaa] text-[11px]">
+            Задайте ширину та висоту висічки у міліметрах (для круглих або квадратних етикеток ширина дорівнює висоті). Вкажіть вильоти під обріз (бліди). У параметрах полотна можна перевірити чи скоригувати ширину рулону (330 мм), робочу зону друку (305 мм) та зазори між етикетками (X / Y).
+          </p>
+        </div>
+
+        <!-- 3 -->
+        <div class="p-2.5 rounded bg-[#1e1e1e] border border-[#2e2e2e]">
+          <div class="font-semibold text-white text-[12px] mb-1 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#383838] text-[10px] flex items-center justify-center font-mono text-white">3</span>
+            <span>Орієнтація та спосіб нанесення</span>
+          </div>
+          <p class="text-[#aaaaaa] text-[11px]">
+            <b>Ручне нанесення:</b> режим «Максимум (авто)» автоматично повертає етикетку на 0° або 90°, знаходячи варіант із найбільшим виходом штук на 1 метр. <b>Автоматичне нанесення:</b> оберіть потрібну схему намотки FINAT (№1–8) для маркувального автомата.
+          </p>
+        </div>
+
+        <!-- 4 -->
+        <div class="p-2.5 rounded bg-[#1e1e1e] border border-[#2e2e2e]">
+          <div class="font-semibold text-white text-[12px] mb-1 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#383838] text-[10px] flex items-center justify-center font-mono text-white">4</span>
+            <span>Калькулятор тиражу та метражу</span>
+          </div>
+          <p class="text-[#aaaaaa] text-[11px]">
+            Введіть плановий тираж замовлення та відсоток приладки (наприклад, 5% або фіксовані метри). Програма автоматично підрахує чистий метраж, загальний метраж із приладкою, кількість рядів на рулоні та площу матеріалу в м².
+          </p>
+        </div>
+
+        <!-- 5 -->
+        <div class="p-2.5 rounded bg-[#1e1e1e] border border-[#2e2e2e]">
+          <div class="font-semibold text-white text-[12px] mb-1 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#383838] text-[10px] flex items-center justify-center font-mono text-white">5</span>
+            <span>Контроль на полотні та шари</span>
+          </div>
+          <p class="text-[#aaaaaa] text-[11px]">
+            Використовуйте кнопки «Горизонтально» / «Вертикально» та масштабування (+ / - / «1 пог. м»). У випадаючому меню <b>«Шари»</b> можна перевіряти суміщення: контури різу, бліди, межі робочої зони 305 мм, фотометки датчика висічки та шкалу контролю фарб CMYK.
+          </p>
+        </div>
+
+        <!-- 6 -->
+        <div class="p-2.5 rounded bg-[#1e1e1e] border border-[#2e2e2e]">
+          <div class="font-semibold text-white text-[12px] mb-1 flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-full bg-[#383838] text-[10px] flex items-center justify-center font-mono text-white">6</span>
+            <span>Експорт готового PDF та техпаспорт</span>
+          </div>
+          <p class="text-[#aaaaaa] text-[11px]">
+            Натисніть <b>«Експорт PDF»</b> — браузер миттєво збереже 2-сторінковий виробничий PDF (Стор. 1: точний спуск на 1 пог. метр для RIP/друку; Стор. 2: технічний паспорт замовлення). Кнопка <b>«Техпаспорт»</b> відкриває специфікацію для перегляду та швидкого друку на принтері.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-3 mt-4 border-t border-[#333333]">
+        <button id="btnConfirmUserGuide" type="button" class="cad-btn-primary px-4 py-1.5 text-xs font-semibold active:scale-95 transition">
+          Зрозуміло
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/roll-labels/js/schemes.js"></script>
+  <script src="/roll-labels/js/canvas.js"></script>
+    <script src="/roll-labels/js/approval_sheet.js"></script>
+  <script src="/roll-labels/js/app.js"></script>
+</body>
+</html>

@@ -21,6 +21,7 @@ import {
   X,
   Palette,
   Gavel,
+  Disc,
   PanelLeftClose,
   PanelLeftOpen
 } from 'lucide-react';
@@ -68,6 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       heading: 'Виробництво',
       items: [
         { id: 'calculator', name: 'Калькулятор', icon: Calculator, visible: true },
+        { id: 'roll_labels', name: 'Рулонна етикетка', icon: Disc, visible: true },
         { id: 'designer', name: 'Макети', icon: Palette, visible: true },
         { id: 'warehouse', name: 'Склад', icon: Archive, visible: true },
         { id: 'production', name: 'Цех', icon: Layers, visible: true },
