@@ -1,91 +1,89 @@
 /* ============================================================================
-   EDELVEIS PRINT STUDIO — BLENDER / DIFFIC.IO CAD WORKSTATION DESIGN SYSTEM
-   Precision monochrome engineering UI. Zero iOS/KeepinCRM bubbles, zero AI fluff.
-   Supports both Dark Studio (#121214) and Light Technical Studio (#f4f4f5).
+   EDELVEIS | ALFA — COMMERCIAL B2B & PRINT WORKSTATION DESIGN SYSTEM
+   Clean harmony of b2b.vn.ua commercial clarity + Diffic.io precision.
    ============================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* Light Technical Studio (Diffic.io fig_3_9 / fig_3_11) */
-  --primary: #18181b;
-  --primary-hover: #27272a;
-  --accent: #18181b;
-  --success: #15803d;
-  --danger: #b91c1c;
-  --warning: #b45309;
-  --indigo: #3f3f46;
+  /* Commercial Light Workstation */
+  --primary: #0f766e;
+  --primary-hover: #0d9488;
+  --accent: #0f766e;
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --indigo: #475569;
   --teal: #0f766e;
 
-  --bg-system: #f0f0f2;
-  --bg-workspace: #f4f4f5;
+  --bg-system: #f5f5f7;
+  --bg-workspace: #f5f5f7;
   --bg-panel: #fafafa;
   --bg-card: #ffffff;
-  --bg-card-subtle: #f4f4f5;
+  --bg-card-subtle: #f8fafc;
   --bg-control: #ffffff;
-  --bg-control-hover: #e4e4e7;
-  --bg-active: #111113;
+  --bg-control-hover: #f1f5f9;
+  --bg-active: #18181b;
   --text-on-active: #ffffff;
 
-  --border-light: #d4d4d8;
-  --border-heavy: #a1a1aa;
-  --border-subtle: #e4e4e7;
+  --border-light: #e4e4e7;
+  --border-heavy: #cbd5e1;
+  --border-subtle: #f1f5f9;
 
-  --text-dark: #111113;
-  --text-medium: #52525b;
-  --text-light: #71717a;
-  --text-muted: #a1a1aa;
+  --text-dark: #0f172a;
+  --text-medium: #475569;
+  --text-light: #64748b;
+  --text-muted: #94a3b8;
 
-  /* Crisp Blender / CAD radii */
-  --radius-xl: 3px;
-  --radius-lg: 3px;
-  --radius-md: 2px;
-  --radius-sm: 2px;
+  /* Balanced commercial radii */
+  --radius-xl: 8px;
+  --radius-lg: 6px;
+  --radius-md: 5px;
+  --radius-sm: 4px;
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --shadow-flat: none;
-  --shadow-hover: none;
+  --shadow-flat: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 body.dark-theme {
-  /* Blender / Diffic.io Dark CAD Workstation */
-  --primary: #e4e4e7;
-  --primary-hover: #ffffff;
-  --accent: #e58024;
-  --success: #4ade80;
+  /* Studio Dark Workstation */
+  --primary: #14b8a6;
+  --primary-hover: #2dd4bf;
+  --accent: #14b8a6;
+  --success: #34d399;
   --danger: #f87171;
   --warning: #fbbf24;
-  --indigo: #a1a1aa;
+  --indigo: #94a3b8;
 
-  --bg-system: #121214;
-  --bg-workspace: #121214;
-  --bg-panel: #161619;
-  --bg-card: #1a1a1f;
+  --bg-system: #111114;
+  --bg-workspace: #111114;
+  --bg-panel: #16161a;
+  --bg-card: #1b1b20;
   --bg-card-subtle: #141418;
-  --bg-control: #222228;
-  --bg-control-hover: #2c2c34;
-  --bg-active: #36363e;
+  --bg-control: #222229;
+  --bg-control-hover: #2b2b34;
+  --bg-active: #0f766e;
   --text-on-active: #ffffff;
 
-  --border-light: #26262f;
-  --border-heavy: #3a3a46;
+  --border-light: #272730;
+  --border-heavy: #3b3b48;
   --border-subtle: #202028;
 
-  --text-dark: #e4e4e7;
-  --text-medium: #9898a4;
-  --text-light: #7c7c88;
-  --text-muted: #5c5c68;
+  --text-dark: #f1f5f9;
+  --text-medium: #a1a1aa;
+  --text-light: #71717a;
+  --text-muted: #52525b;
 }
 
-/* Precision Typography & Reset */
 body {
   background-color: var(--bg-system) !important;
   color: var(--text-dark) !important;
   font-family: var(--font-sans) !important;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 code, pre, .font-mono, [style*="font-mono"] {
@@ -93,29 +91,29 @@ code, pre, .font-mono, [style*="font-mono"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* Precision CAD Scrollbars (Exact Diffic.io) */
+/* Clean Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-panel);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-heavy);
-  border-radius: 2px;
+  border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-light);
 }
 
 /* ============================================================================
-   WORKSTATION CHROME: TOP BAR + WORKSPACE TABS + STATUS BAR (BLENDER STYLE)
+   WORKSTATION CHROME: TOP BAR + SIDEBAR + STATUS BAR
    ============================================================================ */
 .studio-shell {
   display: flex;
   flex-direction: column;
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
   background-color: var(--bg-system);
   color: var(--text-dark);
@@ -125,15 +123,15 @@ code, pre, .font-mono, [style*="font-mono"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 34px;
-  background-color: var(--bg-panel);
+  height: 44px;
+  background-color: var(--bg-card);
   border-bottom: 1px solid var(--border-light);
-  padding: 0 10px;
+  padding: 0 16px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
   z-index: 60;
-  gap: 10px;
+  gap: 12px;
 }
 
 .studio-brand {
@@ -144,32 +142,32 @@ code, pre, .font-mono, [style*="font-mono"] {
 }
 
 .studio-brand-title {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
   color: var(--text-dark);
 }
 
 .studio-brand-ver {
   font-family: var(--font-mono) !important;
-  font-size: 9.5px;
-  color: var(--text-medium);
-  background: var(--bg-control);
-  border: 1px solid var(--border-light);
-  padding: 1px 5px;
-  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--primary);
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  padding: 1px 6px;
+  border-radius: 4px;
 }
 
 .studio-ws-tabs {
   display: flex;
   align-items: center;
-  gap: 2px;
-  background: var(--bg-system);
-  padding: 2px;
-  border-radius: 2px;
+  gap: 3px;
+  background: var(--bg-panel);
+  padding: 3px;
+  border-radius: 6px;
   border: 1px solid var(--border-light);
-  height: 26px;
   overflow-x: auto;
 }
 
@@ -177,12 +175,10 @@ code, pre, .font-mono, [style*="font-mono"] {
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-medium);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
-  padding: 0 9px;
-  height: 20px;
-  line-height: 20px;
-  border-radius: 2px;
+  padding: 4px 10px;
+  border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
   display: inline-flex;
@@ -192,38 +188,38 @@ code, pre, .font-mono, [style*="font-mono"] {
 }
 
 .studio-ws-tab:hover {
-  background: var(--bg-control);
+  background: var(--bg-control-hover);
   color: var(--text-dark);
 }
 
 .studio-ws-tab.active {
   background: var(--bg-active);
   color: var(--text-on-active);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .studio-topbar-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .studio-tool-btn {
-  height: 24px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 11px;
   background: var(--bg-control);
   border: 1px solid var(--border-light);
-  border-radius: 2px;
+  border-radius: 5px;
   color: var(--text-dark);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   white-space: nowrap;
-  transition: background 0.12s, border-color 0.12s;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
 }
 
 .studio-tool-btn:hover {
@@ -232,9 +228,14 @@ code, pre, .font-mono, [style*="font-mono"] {
 }
 
 .studio-tool-btn.primary {
-  background: var(--bg-active);
-  border-color: var(--border-heavy);
-  color: var(--text-on-active);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.studio-tool-btn.primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .studio-body {
@@ -242,54 +243,52 @@ code, pre, .font-mono, [style*="font-mono"] {
   flex: 1;
   min-height: 0;
   width: 100%;
+  align-items: flex-start;
 }
 
 .studio-statusbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 24px;
-  background-color: var(--bg-panel);
+  height: 26px;
+  background-color: var(--bg-card);
   border-top: 1px solid var(--border-light);
-  padding: 0 12px;
+  padding: 0 16px;
   font-family: var(--font-mono) !important;
-  font-size: 10px;
-  color: var(--text-medium);
+  font-size: 10.5px;
+  color: var(--text-light);
   flex-shrink: 0;
-  position: sticky;
-  bottom: 0;
-  z-index: 50;
 }
 
 .studio-status-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 /* ============================================================================
-   WORKSTATION SIDEBAR (EXACT DIFFIC.IO .hub-sidebar)
+   SIDEBAR
    ============================================================================ */
 .studio-sidebar {
-  width: 204px;
+  width: 216px;
   flex-shrink: 0;
-  background-color: var(--bg-panel);
+  background-color: var(--bg-card);
   border-right: 1px solid var(--border-light);
-  padding: 10px 8px;
+  padding: 12px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
   overflow-y: auto;
-  height: calc(100vh - 58px);
+  height: calc(100vh - 44px);
   position: sticky;
-  top: 34px;
+  top: 44px;
   transition: width 0.15s ease;
 }
 
 .studio-sidebar.collapsed {
-  width: 48px;
-  padding: 10px 5px;
+  width: 54px;
+  padding: 12px 6px;
 }
 
 .studio-sidebar.collapsed .studio-side-heading,
@@ -307,88 +306,86 @@ code, pre, .font-mono, [style*="font-mono"] {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .studio-side-heading {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: var(--text-light);
-  padding: 0 6px 4px;
-  border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 4px;
+  color: var(--text-muted);
+  padding: 0 8px 5px;
+  margin-bottom: 2px;
 }
 
 .studio-nav-item {
   width: 100%;
-  height: 27px;
-  padding: 0 8px;
+  height: 32px;
+  padding: 0 10px;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: 5px;
   color: var(--text-medium);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   cursor: pointer;
   text-align: left;
-  transition: background 0.1s, color 0.1s, border-color 0.1s;
+  transition: background 0.12s, color 0.12s;
 }
 
 .studio-nav-item:hover {
-  background: var(--bg-control);
+  background: var(--bg-control-hover);
   color: var(--text-dark);
 }
 
 .studio-nav-item.active {
-  background: var(--bg-active);
-  border-color: var(--border-heavy);
-  color: var(--text-on-active);
+  background: var(--primary);
+  color: #ffffff;
   font-weight: 600;
 }
 
 /* ============================================================================
-   GLOBAL OVERRIDES: CONVERT ALL LEGACY iOS / KEEPINCRM CARDS TO CAD PANELS
+   UNIFIED CARDS, BUTTONS, INPUTS, TABLES (FIXES BROKEN LEGACY OVERRIDES)
    ============================================================================ */
 .main-content {
-  padding: 14px 18px 36px 18px !important;
+  padding: 18px 22px 40px 22px !important;
   background-color: var(--bg-workspace) !important;
+  height: auto !important;
+  overflow-y: visible !important;
+  min-width: 0;
 }
 
 .ios-card {
   background-color: var(--bg-card) !important;
-  border-radius: 3px !important;
+  border-radius: 6px !important;
   border: 1px solid var(--border-light) !important;
-  box-shadow: none !important;
-  padding: 14px !important;
+  box-shadow: var(--shadow-flat) !important;
 }
 
 .ios-card:hover {
-  box-shadow: none !important;
+  box-shadow: var(--shadow-flat) !important;
 }
 
-/* Buttons: Sharp utilitarian CAD controls */
 .ios-btn {
-  border-radius: 2px !important;
-  font-size: 11.5px !important;
+  border-radius: 5px !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
-  padding: 6px 12px !important;
+  padding: 7px 14px !important;
   box-shadow: none !important;
-  letter-spacing: 0.1px;
 }
 
 .ios-btn-primary {
-  background-color: var(--bg-active) !important;
-  color: var(--text-on-active) !important;
-  border: 1px solid var(--border-heavy) !important;
+  background-color: var(--primary) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--primary) !important;
 }
 
 .ios-btn-primary:hover {
-  opacity: 0.9;
+  background-color: var(--primary-hover) !important;
 }
 
 .ios-btn-secondary {
@@ -402,82 +399,85 @@ code, pre, .font-mono, [style*="font-mono"] {
   border-color: var(--border-heavy) !important;
 }
 
-/* Badges: Monochrome technical tags */
 .ios-badge {
-  border-radius: 2px !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  padding: 2px 6px !important;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  border: 1px solid var(--border-light);
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 2px 7px !important;
 }
 
-body.dark-theme .ios-badge-blue,
-body.dark-theme .ios-badge-green,
-body.dark-theme .ios-badge-orange,
-body.dark-theme .ios-badge-purple,
-body.dark-theme .ios-badge-red {
-  background-color: #22222a !important;
-  color: #d4d4d8 !important;
-  border-color: #343440 !important;
-}
-
-/* Inputs & Selects: Precision CAD numeric fields */
+/* Fix broken select/input stretching from legacy index.css */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-select,
 textarea {
-  border-radius: 2px !important;
+  border-radius: 5px !important;
   background-color: var(--bg-control) !important;
   border: 1px solid var(--border-light) !important;
   color: var(--text-dark) !important;
-  font-size: 12px !important;
-  padding: 5px 8px !important;
-  min-height: 28px !important;
+  font-size: 12.5px !important;
+  padding: 6px 10px !important;
+  min-height: 32px !important;
+  box-sizing: border-box !important;
+}
+
+select {
+  display: block !important;
+  border-radius: 5px !important;
+  background-color: var(--bg-control) !important;
+  border: 1px solid var(--border-light) !important;
+  color: var(--text-dark) !important;
+  font-size: 12.5px !important;
+  padding: 5px 10px !important;
+  min-height: 32px !important;
+  height: auto !important;
+  box-sizing: border-box !important;
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
 select:focus,
 textarea:focus {
-  border-color: var(--text-dark) !important;
-  box-shadow: none !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.15) !important;
   outline: none !important;
 }
 
-/* Range sliders: Blender / CAD precision track */
 input[type="range"] {
-  accent-color: var(--text-dark);
-  height: 4px;
+  accent-color: var(--primary);
+  height: 5px;
   cursor: pointer;
 }
 
-/* Tables: Dense engineering ledger */
+/* Clean Commercial Tables */
 .ios-table-container {
-  border-radius: 2px !important;
+  border-radius: 6px !important;
   border: 1px solid var(--border-light) !important;
+  background-color: var(--bg-card) !important;
 }
 
 .ios-table th {
-  font-size: 10px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.4px !important;
-  padding: 7px 10px !important;
+  padding: 9px 12px !important;
   background-color: var(--bg-panel) !important;
   border-bottom: 1px solid var(--border-light) !important;
+  color: var(--text-light) !important;
   opacity: 1 !important;
 }
 
 .ios-table td {
-  padding: 7px 10px !important;
-  font-size: 11.5px !important;
+  padding: 9px 12px !important;
+  font-size: 12.5px !important;
   border-bottom: 1px solid var(--border-subtle) !important;
+  color: var(--text-dark) !important;
 }
 
-/* Dark theme rescue for hardcoded inline light backgrounds in legacy views */
-body.dark-theme .bg-white,
-body.dark-theme [style*="background-color: rgb(255, 255, 255)"],
-body.dark-theme [style*="background-color: #ffffff"],
-body.dark-theme [style*="backgroundColor: '#ffffff'"] {
+.ios-table tr:hover td {
+  background-color: var(--bg-panel) !important;
+}
+
+/* Dark theme fixes */
+body.dark-theme .bg-white {
   background-color: var(--bg-card) !important;
   color: var(--text-dark) !important;
 }
@@ -503,33 +503,15 @@ body.dark-theme .border-slate-300 {
   border-color: var(--border-light) !important;
 }
 
-body.dark-theme .math-book-card {
-  background: var(--bg-card) !important;
-  border-color: var(--border-light) !important;
-  border-radius: 3px !important;
-}
-
-body.dark-theme .math-equation-box {
-  background: var(--bg-panel) !important;
-  border-color: var(--border-light) !important;
-  border-radius: 2px !important;
-  color: var(--text-dark) !important;
-}
-
-/* Hide desktop topbar workspace tabs on small mobile */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .studio-ws-tabs {
     display: none !important;
   }
 }
 
 @media (max-width: 768px) {
-  .studio-sidebar {
-    display: none !important;
-  }
-  .studio-topbar {
-    display: none !important;
-  }
+  .studio-sidebar,
+  .studio-topbar,
   .studio-statusbar {
     display: none !important;
   }

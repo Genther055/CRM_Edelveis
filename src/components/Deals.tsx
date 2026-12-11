@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import html2pdf from 'html2pdf.js';
 import { useApp } from '../context/AppContext';
 import { 
   Plus, 
@@ -13,7 +14,18 @@ import {
   AlertTriangle,
   Star,
   Copy,
-  Info
+  Info,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  PackageCheck,
+  Truck,
+  ShieldAlert,
+  LayoutList,
+  Kanban,
+  Building2,
+  CheckCircle2,
+  Receipt
 } from 'lucide-react';
 import type { Order, TaskItem } from '../types';
 import { NotesSection } from './NotesSection';
@@ -39,6 +51,10 @@ export const Deals: React.FC = () => {
   } = useApp();
 
   const [activePipeline, setActivePipeline] = useState<'b2b' | 'pos'>('b2b');
+  const [b2bViewMode, setB2bViewMode] = useState<'commercial' | 'kanban'>('commercial');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null);
+  const [claimDrafts, setClaimDrafts] = useState<Record<string, string>>({});
+  const [endClientDrafts, setEndClientDrafts] = useState<Record<string, string>>({});
   const [search, setSearch] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [showFunnelGuideModal, setShowFunnelGuideModal] = useState(false);
@@ -46,6 +62,7 @@ export const Deals: React.FC = () => {
   // Create Deal Modal State
   const [showAddDealModal, setShowAddDealModal] = useState(false);
   const [dealName, setDealName] = useState('');
+  const [dealEndClientName, setDealEndClientName] = useState('');
   const [dealCategory, setDealCategory] = useState('Листова продукція');
   const [dealPaperType, setDealPaperType] = useState<'offset' | 'gazetka' | 'coated'>('coated');
   const [dealFormat, setDealFormat] = useState('A4');
@@ -134,7 +151,17 @@ export const Deals: React.FC = () => {
       paymentStatus: paymentStatus,
       prepayment: prepayNum,
       notes: dealNotes.trim(),
-      isImportant: dealIsImportant
+      isImportant: dealIsImportant,
+      endClientName: dealEndClientName.trim() || undefined,
+      paperReserved: false,
+      shippedQuantity: 0,
+      timeline: [
+        {
+          id: `tl-${Date.now()}`,
+          date: new Date().toISOString(),
+          text: `Замовлення створено (${dealQuantity} шт, ${priceNum.toLocaleString()} ₴)`
+        }
+      ]
     });
 
     // Create linked task if checked
@@ -163,6 +190,7 @@ export const Deals: React.FC = () => {
 
     // Reset Form
     setDealName('');
+    setDealEndClientName('');
     setDealQuantity(1000);
     setDealFinalPrice(1250);
     setDealPrepayment(625);
@@ -333,9 +361,183 @@ export const Deals: React.FC = () => {
     };
     updateOrder(updated);
     setSelectedOrder(updated);
-    addSystemNotification(`📋 Дублювання: Подвоєно кількість товару в замовленні ${order.id}`);
+    addSystemNotification(`Дублювання: Подвоєно кількість товару в замовленні ${order.id}`);
     alert('Товар успішно продубльовано! Кількість та вартість оновлено.');
   };
+
+  // --- B2B Commercial Automations (b2b.vn.ua patterns) ---
+  const STAGES_ORDER: Order['status'][] = ['design', 'print_queue', 'printing', 'post_press', 'ready'];
+
+  const formatTimelineDate = (iso: string) => {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso.slice(0, 16).replace('T', ' ');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}.${mm} ${hh}:${min}`;
+  };
+
+  const appendOrderEvent = (order: Order, text: string, patch: Partial<Order> = {}) => {
+    const existing = order.timeline || [
+      { id: `tl-init-${order.id}`, date: order.createdAt, text: 'Замовлення створено у системі' }
+    ];
+    const updated: Order = {
+      ...order,
+      ...patch,
+      timeline: [{ id: `tl-${Date.now()}`, date: new Date().toISOString(), text }, ...existing]
+    };
+    updateOrder(updated);
+    if (selectedOrder?.id === order.id) setSelectedOrder(updated);
+    return updated;
+  };
+
+  const handleTogglePaperReserve = (order: Order) => {
+    const nextState = !order.paperReserved;
+    appendOrderEvent(
+      order,
+      nextState
+        ? `Зарезервовано папір (${order.paperName || order.paperType}, ${order.physicalSheets} арк.)`
+        : 'Знято резерв паперу під замовлення',
+      { paperReserved: nextState }
+    );
+    addSystemNotification(
+      nextState
+        ? `Резерв паперу активовано для ${order.id} (${order.physicalSheets} арк.)`
+        : `Резерв паперу знято для ${order.id}`
+    );
+  };
+
+  const handlePartialShipment = (order: Order, mode: 'quarter' | 'full') => {
+    const current = order.shippedQuantity || 0;
+    const step = Math.max(1, Math.ceil(order.quantity * 0.25));
+    const nextQty = mode === 'full' ? order.quantity : Math.min(order.quantity, current + step);
+    if (nextQty === current) return;
+    const delta = nextQty - current;
+    appendOrderEvent(
+      order,
+      `Відвантажено партію +${delta.toLocaleString()} шт (разом ${nextQty.toLocaleString()} з ${order.quantity.toLocaleString()} шт)`,
+      { shippedQuantity: nextQty }
+    );
+    addSystemNotification(`Відвантаження ${order.id}: ${nextQty.toLocaleString()} / ${order.quantity.toLocaleString()} шт`);
+  };
+
+  const handleSaveEndClient = (order: Order) => {
+    const val = (endClientDrafts[order.id] ?? order.endClientName ?? '').trim();
+    appendOrderEvent(
+      order,
+      val ? `Оновлено кінцевого отримувача: ${val}` : 'Очищено поле кінцевого отримувача',
+      { endClientName: val || undefined }
+    );
+  };
+
+  const handleSaveClaim = (order: Order) => {
+    const val = (claimDrafts[order.id] ?? '').trim();
+    if (!val) return;
+    appendOrderEvent(order, `Зафіксовано рекламацію / додрук: ${val}`, { claimNote: val });
+    setClaimDrafts(prev => ({ ...prev, [order.id]: '' }));
+    addSystemNotification(`Рекламація по ${order.id}: ${val}`);
+  };
+
+  const handleAdvanceStage = (order: Order) => {
+    const idx = STAGES_ORDER.indexOf(order.status);
+    if (idx < 0 || idx >= STAGES_ORDER.length - 1) return;
+    const nextStage = STAGES_ORDER[idx + 1];
+    updateOrderStatus(order.id, nextStage);
+    appendOrderEvent(order, `Переведено на етап «${getStageLabel(nextStage)}»`, { status: nextStage });
+  };
+
+  const handleGenerateOrderPdf = (order: Order, docType: 'invoice' | 'delivery') => {
+    const client = clients.find(c => c.id === order.clientId);
+    const today = new Date().toLocaleDateString('uk-UA');
+    const isInvoice = docType === 'invoice';
+    const docNum = `${isInvoice ? 'РФ' : 'ВН'}-${order.id.replace(/[^0-9A-Za-z]/g, '')}`;
+    const qtyForDoc = isInvoice ? order.quantity : (order.shippedQuantity && order.shippedQuantity > 0 ? order.shippedQuantity : order.quantity);
+    const totalForDoc = isInvoice ? order.finalPrice : Number((order.unitPrice * qtyForDoc).toFixed(2));
+
+    const container = document.createElement('div');
+    container.style.padding = '28px';
+    container.style.fontFamily = 'Inter, Arial, sans-serif';
+    container.style.color = '#18181b';
+    container.style.fontSize = '12px';
+    container.innerHTML = `
+      <div style="border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div style="font-size: 16px; font-weight: 800; color: #0f766e;">ТОВ «ЕДЕЛЬВЕЙС І К»</div>
+          <div style="font-size: 11px; color: #52525b; margin-top: 3px;">ЄДРПОУ 31548920 • м. Вінниця, вул. Поліграфічна, 14</div>
+          <div style="font-size: 11px; color: #52525b;">IBAN UA453052990000026004016109842 в АТ КБ «ПриватБанк»</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 14px; font-weight: 800;">${isInvoice ? 'РАХУНОК НА ОПЛАТУ' : 'ВИДАТКОВА НАКЛАДНА'} № ${docNum}</div>
+          <div style="font-size: 11px; color: #52525b; margin-top: 3px;">від ${today} • Замовлення ${order.id}</div>
+        </div>
+      </div>
+      <div style="margin-bottom: 16px; line-height: 1.6;">
+        <div><strong>Платник / Замовник:</strong> ${client?.name || 'Покупець'} ${client?.phone ? `(${client.phone})` : ''}</div>
+        ${order.endClientName ? `<div><strong>Кінцевий отримувач:</strong> ${order.endClientName}</div>` : ''}
+        <div><strong>Специфікація:</strong> ${order.format}, ${order.paperName || order.paperType}, кольоровість ${order.colors}</div>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+        <thead>
+          <tr style="background: #f4f4f5; border-top: 1px solid #d4d4d8; border-bottom: 1px solid #d4d4d8;">
+            <th style="padding: 8px; text-align: left; font-size: 11px;">№</th>
+            <th style="padding: 8px; text-align: left; font-size: 11px;">Найменування продукції</th>
+            <th style="padding: 8px; text-align: right; font-size: 11px;">Кількість</th>
+            <th style="padding: 8px; text-align: right; font-size: 11px;">Ціна, грн</th>
+            <th style="padding: 8px; text-align: right; font-size: 11px;">Сума, грн</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid #e4e4e7;">
+            <td style="padding: 8px;">1</td>
+            <td style="padding: 8px;"><strong>${order.name}</strong> (${order.category})</td>
+            <td style="padding: 8px; text-align: right;">${qtyForDoc.toLocaleString()} шт</td>
+            <td style="padding: 8px; text-align: right;">${order.unitPrice.toFixed(2)}</td>
+            <td style="padding: 8px; text-align: right; font-weight: 700;">${totalForDoc.toLocaleString('uk-UA', { minimumFractionDigits: 2 })}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="text-align: right; font-size: 14px; font-weight: 800; margin-bottom: 24px;">
+        Разом до ${isInvoice ? 'сплати' : 'відвантаження'}: ${totalForDoc.toLocaleString('uk-UA', { minimumFractionDigits: 2 })} грн (без ПДВ)
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-top: 32px; font-size: 11px; color: #52525b;">
+        <div>Від постачальника: ___________________</div>
+        <div>${isInvoice ? 'Термін дії рахунку: 3 банківські дні' : 'Отримав: ___________________'}</div>
+      </div>
+    `;
+
+    html2pdf()
+      .from(container)
+      .set({
+        margin: 8,
+        filename: `${docNum}_${order.id}.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      })
+      .save();
+
+    appendOrderEvent(
+      order,
+      isInvoice
+        ? `Згенеровано Рахунок на оплату PDF (${docNum}, ${totalForDoc.toLocaleString()} ₴)`
+        : `Згенеровано Видаткову накладну PDF (${docNum}, ${qtyForDoc.toLocaleString()} шт)`
+    );
+    addSystemNotification(`PDF документ ${docNum} збережено для замовлення ${order.id}`);
+  };
+
+  // Urgent Action-First metrics
+  const urgentUnpaidOrders = useMemo(
+    () => orders.filter(o => o.paymentStatus !== 'paid'),
+    [orders]
+  );
+  const urgentUnreservedOrders = useMemo(
+    () => orders.filter(o => !o.paperReserved && (o.status === 'design' || o.status === 'print_queue')),
+    [orders]
+  );
+  const urgentOverdueOrders = useMemo(
+    () => orders.filter(o => checkIsOverdue(o)),
+    [orders, stageDurations]
+  );
 
   return (
     <div className="main-content" style={{ backgroundColor: 'var(--bg-system)' }}>
@@ -409,23 +611,23 @@ export const Deals: React.FC = () => {
               </div>
 
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12px' }}>
-                <span style={{ fontWeight: '750', color: 'var(--text-medium)' }}>Важливість:</span>
+                <span style={{ fontWeight: '700', color: 'var(--text-medium)' }}>Важливість:</span>
                 <select 
                   value={importantFilter} 
                   onChange={(e) => setImportantFilter(e.target.value as any)}
-                  style={{ height: '32px', fontSize: '11px', width: '120px', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-dark)', border: '1px solid var(--border-light)' }}
+                  style={{ height: '32px', fontSize: '12px', width: '130px', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-dark)', border: '1px solid var(--border-light)' }}
                 >
                   <option value="all">Всі угоди</option>
-                  <option value="important">⭐ Важливі (VIP)</option>
+                  <option value="important">Важливі (VIP)</option>
                 </select>
               </div>
 
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12px' }}>
-                <span style={{ fontWeight: '750', color: 'var(--text-medium)' }}>Статус оплати:</span>
+                <span style={{ fontWeight: '700', color: 'var(--text-medium)' }}>Статус оплати:</span>
                 <select 
                   value={paymentFilter} 
                   onChange={(e) => setPaymentFilter(e.target.value as any)}
-                  style={{ height: '32px', fontSize: '11px', width: '130px', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-dark)', border: '1px solid var(--border-light)' }}
+                  style={{ height: '32px', fontSize: '12px', width: '140px', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-dark)', border: '1px solid var(--border-light)' }}
                 >
                   <option value="all">Всі оплати</option>
                   <option value="unpaid">Неоплачені</option>
@@ -433,30 +635,525 @@ export const Deals: React.FC = () => {
                   <option value="paid">Оплачені</option>
                 </select>
               </div>
+
+              {/* View Mode Switcher: Commercial B2B List vs Kanban */}
+              <div style={{ marginLeft: 'auto', display: 'flex', gap: '4px', backgroundColor: 'var(--bg-card-subtle)', border: '1px solid var(--border-light)', padding: '3px', borderRadius: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => setB2bViewMode('commercial')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 11px',
+                    fontSize: '12px',
+                    fontWeight: b2bViewMode === 'commercial' ? 600 : 500,
+                    borderRadius: '4px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    backgroundColor: b2bViewMode === 'commercial' ? '#18181b' : 'transparent',
+                    color: b2bViewMode === 'commercial' ? '#ffffff' : 'var(--text-medium)'
+                  }}
+                >
+                  <LayoutList size={14} />
+                  Комерційний список (B2B)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setB2bViewMode('kanban')}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 11px',
+                    fontSize: '12px',
+                    fontWeight: b2bViewMode === 'kanban' ? 600 : 500,
+                    borderRadius: '4px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    backgroundColor: b2bViewMode === 'kanban' ? '#18181b' : 'transparent',
+                    color: b2bViewMode === 'kanban' ? '#ffffff' : 'var(--text-medium)'
+                  }}
+                >
+                  <Kanban size={14} />
+                  Канбан-дошка
+                </button>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', fontSize: '11px', borderTop: '1px solid var(--border-light)', paddingTop: '10px', color: 'var(--text-medium)' }}>
-              <span style={{ fontWeight: '700', color: 'var(--text-medium)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Sliders size={12} />
-                Поля картки:
-              </span>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: 'var(--text-dark)' }}>
-                <input type="checkbox" checked={showProductCol} onChange={(e) => setShowProductCol(e.target.checked)} />
-                Папір
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: 'var(--text-dark)' }}>
-                <input type="checkbox" checked={showTtnNumberCol} onChange={(e) => setShowTtnNumberCol(e.target.checked)} />
-                ТТН
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: 'var(--text-dark)' }}>
-                <input type="checkbox" checked={showTtnStatusCol} onChange={(e) => setShowTtnStatusCol(e.target.checked)} />
-                Статус ТТН
-              </label>
-            </div>
+            {b2bViewMode === 'kanban' && (
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', fontSize: '11px', borderTop: '1px solid var(--border-light)', paddingTop: '10px', color: 'var(--text-medium)' }}>
+                <span style={{ fontWeight: '700', color: 'var(--text-medium)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <Sliders size={12} />
+                  Поля картки:
+                </span>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: 'var(--text-dark)' }}>
+                  <input type="checkbox" checked={showProductCol} onChange={(e) => setShowProductCol(e.target.checked)} />
+                  Папір
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: 'var(--text-dark)' }}>
+                  <input type="checkbox" checked={showTtnNumberCol} onChange={(e) => setShowTtnNumberCol(e.target.checked)} />
+                  ТТН
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer', color: 'var(--text-dark)' }}>
+                  <input type="checkbox" checked={showTtnStatusCol} onChange={(e) => setShowTtnStatusCol(e.target.checked)} />
+                  Статус ТТН
+                </label>
+              </div>
+            )}
           </div>
 
-          {/* Grid Layout of Pipeline Stages */}
-          <div style={{ display: 'grid', gridTemplateColumns: selectedOrder ? '1fr 370px' : '1fr', gap: '20px', alignItems: 'start' }}>
+          {/* Grid Layout of Pipeline / Commercial List */}
+          <div style={{ display: 'grid', gridTemplateColumns: selectedOrder ? '1fr 370px' : '1fr', gap: '18px', alignItems: 'start' }}>
+            {b2bViewMode === 'commercial' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
+                {/* Action-First Strip ("Потребує вашої дії") */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
+                  <div
+                    className="ios-card"
+                    style={{
+                      padding: '12px 14px',
+                      borderLeft: urgentUnpaidOrders.length > 0 ? '3px solid #d97706' : '3px solid #0f766e',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '10px'
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                        Потребує оплати
+                      </div>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
+                        {urgentUnpaidOrders.length} замовлень • {urgentUnpaidOrders.reduce((s, o) => s + Math.max(0, o.finalPrice - (o.prepayment || 0)), 0).toLocaleString()} ₴
+                      </div>
+                    </div>
+                    {urgentUnpaidOrders[0] && (
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateOrderPdf(urgentUnpaidOrders[0], 'invoice')}
+                        className="ios-btn ios-btn-secondary"
+                        style={{ padding: '6px 10px', fontSize: '11.5px', whiteSpace: 'nowrap' }}
+                      >
+                        <Receipt size={13} />
+                        Рахунок PDF
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    className="ios-card"
+                    style={{
+                      padding: '12px 14px',
+                      borderLeft: urgentUnreservedOrders.length > 0 ? '3px solid #0f766e' : '3px solid #15803d',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '10px'
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                        Без резерву паперу
+                      </div>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
+                        {urgentUnreservedOrders.length} у черзі запуску
+                      </div>
+                    </div>
+                    {urgentUnreservedOrders[0] && (
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePaperReserve(urgentUnreservedOrders[0])}
+                        className="ios-btn ios-btn-primary"
+                        style={{ padding: '6px 10px', fontSize: '11.5px', whiteSpace: 'nowrap' }}
+                      >
+                        <PackageCheck size={13} />
+                        Резерв ({urgentUnreservedOrders[0].id})
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    className="ios-card"
+                    style={{
+                      padding: '12px 14px',
+                      borderLeft: urgentOverdueOrders.length > 0 ? '3px solid #dc2626' : '3px solid #15803d',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '10px'
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                        Контроль SLA етапів
+                      </div>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: urgentOverdueOrders.length > 0 ? '#dc2626' : 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
+                        {urgentOverdueOrders.length > 0 ? `${urgentOverdueOrders.length} прострочено` : 'Усі в межах SLA'}
+                      </div>
+                    </div>
+                    {urgentOverdueOrders[0] ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpandedOrderId(urgentOverdueOrders[0].id);
+                          setSelectedOrder(urgentOverdueOrders[0]);
+                        }}
+                        className="ios-btn ios-btn-secondary"
+                        style={{ padding: '6px 10px', fontSize: '11.5px', color: '#dc2626', borderColor: '#fca5a5' }}
+                      >
+                        <Clock size={13} />
+                        Перевірити
+                      </button>
+                    ) : (
+                      <CheckCircle2 size={18} style={{ color: '#15803d' }} />
+                    )}
+                  </div>
+                </div>
+
+                {/* Commercial B2B Expandable Order Rows */}
+                <div className="ios-card" style={{ padding: 0, overflow: 'hidden' }}>
+                  {/* Table Header */}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'minmax(220px, 2.1fr) minmax(170px, 1.3fr) minmax(130px, 1fr) minmax(140px, 1fr) 115px 86px',
+                      gap: '12px',
+                      padding: '10px 16px',
+                      backgroundColor: 'var(--bg-card-subtle)',
+                      borderBottom: '1px solid var(--border-light)',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      color: 'var(--text-medium)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em'
+                    }}
+                  >
+                    <div>Замовлення / Отримувач</div>
+                    <div>Прогрес (5 етапів)</div>
+                    <div>Відвантаження</div>
+                    <div>Папір / Оплата</div>
+                    <div style={{ textAlign: 'right' }}>Сума</div>
+                    <div style={{ textAlign: 'right' }}>Дії</div>
+                  </div>
+
+                  {filteredOrders.length === 0 ? (
+                    <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-medium)', fontSize: '13px' }}>
+                      Замовлень за вибраними фільтрами не знайдено.
+                    </div>
+                  ) : (
+                    filteredOrders.map(order => {
+                      const isExpanded = expandedOrderId === order.id;
+                      const stageIdx = Math.max(0, STAGES_ORDER.indexOf(order.status));
+                      const shipped = order.shippedQuantity || 0;
+                      const shipPct = order.quantity > 0 ? Math.min(100, Math.round((shipped / order.quantity) * 100)) : 0;
+                      const isOverdue = checkIsOverdue(order);
+                      const timelineItems = order.timeline && order.timeline.length > 0
+                        ? order.timeline
+                        : [{ id: `init-${order.id}`, date: order.createdAt, text: 'Замовлення створено у системі' }];
+
+                      return (
+                        <div key={order.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                          {/* Collapsed Summary Row */}
+                          <div
+                            onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: 'minmax(220px, 2.1fr) minmax(170px, 1.3fr) minmax(130px, 1fr) minmax(140px, 1fr) 115px 86px',
+                              gap: '12px',
+                              padding: '12px 16px',
+                              alignItems: 'center',
+                              cursor: 'pointer',
+                              backgroundColor: isExpanded ? 'var(--bg-card-subtle)' : 'var(--bg-card)',
+                              transition: 'background-color 0.12s ease'
+                            }}
+                          >
+                            {/* Col 1: Order + Client + End Client */}
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700, color: 'var(--primary)' }}>
+                                  {order.id}
+                                </span>
+                                {order.isImportant && <Star size={12} style={{ fill: '#d97706', color: '#d97706' }} />}
+                                {isOverdue && (
+                                  <span style={{ fontSize: '10px', fontWeight: 700, color: '#dc2626', background: 'rgba(220,38,38,0.1)', padding: '1px 5px', borderRadius: '4px' }}>
+                                    SLA +{getHoursOnStage(order)}г
+                                  </span>
+                                )}
+                                {order.claimNote && (
+                                  <span style={{ fontSize: '10px', fontWeight: 700, color: '#b45309', background: 'rgba(217,119,6,0.12)', padding: '1px 5px', borderRadius: '4px' }}>
+                                    Рекламація
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {order.name}
+                              </div>
+                              <div style={{ fontSize: '11.5px', color: 'var(--text-medium)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginTop: '2px' }}>
+                                <span>{getClientName(order.clientId)}</span>
+                                {order.endClientName && (
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', color: '#0f766e', backgroundColor: 'rgba(15,118,110,0.08)', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                    <Building2 size={10} />
+                                    Отримувач: {order.endClientName}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Col 2: 5-Segment Progress Bar */}
+                            <div>
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '3px', marginBottom: '5px' }}>
+                                {STAGES_ORDER.map((st, idx) => (
+                                  <div
+                                    key={st}
+                                    title={getStageLabel(st)}
+                                    style={{
+                                      height: '6px',
+                                      borderRadius: '2px',
+                                      backgroundColor: idx <= stageIdx ? (stageIdx === 4 ? '#15803d' : '#0f766e') : 'var(--border-light)'
+                                    }}
+                                  />
+                                ))}
+                              </div>
+                              <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                                {stageIdx + 1}/5 • {getStageLabel(order.status)}
+                              </div>
+                            </div>
+
+                            {/* Col 3: Partial Shipment */}
+                            <div>
+                              <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums' }}>
+                                {shipped.toLocaleString()} / {order.quantity.toLocaleString()} шт
+                              </div>
+                              <div style={{ height: '5px', backgroundColor: 'var(--border-light)', borderRadius: '3px', marginTop: '5px', overflow: 'hidden' }}>
+                                <div style={{ width: `${shipPct}%`, height: '100%', backgroundColor: shipPct === 100 ? '#15803d' : '#0f766e' }} />
+                              </div>
+                            </div>
+
+                            {/* Col 4: Paper Reserve & Payment */}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                              <span
+                                style={{
+                                  fontSize: '10.5px',
+                                  fontWeight: 600,
+                                  padding: '2px 7px',
+                                  borderRadius: '4px',
+                                  backgroundColor: order.paperReserved ? 'rgba(15,118,110,0.1)' : 'rgba(217,119,6,0.1)',
+                                  color: order.paperReserved ? '#0f766e' : '#b45309'
+                                }}
+                              >
+                                {order.paperReserved ? 'Папір у резерві' : 'Без резерву паперу'}
+                              </span>
+                              <span
+                                style={{
+                                  fontSize: '10.5px',
+                                  fontWeight: 600,
+                                  padding: '2px 7px',
+                                  borderRadius: '4px',
+                                  backgroundColor:
+                                    order.paymentStatus === 'paid'
+                                      ? 'rgba(21,128,61,0.1)'
+                                      : order.paymentStatus === 'partial'
+                                      ? 'rgba(217,119,6,0.1)'
+                                      : 'rgba(220,38,38,0.1)',
+                                  color:
+                                    order.paymentStatus === 'paid'
+                                      ? '#15803d'
+                                      : order.paymentStatus === 'partial'
+                                      ? '#b45309'
+                                      : '#dc2626'
+                                }}
+                              >
+                                {order.paymentStatus === 'paid' ? 'Оплачено' : order.paymentStatus === 'partial' ? `Частково (${order.prepayment.toLocaleString()} ₴)` : 'Не оплачено'}
+                              </span>
+                            </div>
+
+                            {/* Col 5: Price */}
+                            <div style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                              <div style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-dark)' }}>
+                                {order.finalPrice.toLocaleString()} ₴
+                              </div>
+                              <div style={{ fontSize: '11px', color: 'var(--text-medium)' }}>
+                                {order.unitPrice.toFixed(2)} ₴/шт
+                              </div>
+                            </div>
+
+                            {/* Col 6: Expand + Details */}
+                            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '4px' }}>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedOrder(selectedOrder?.id === order.id ? null : order);
+                                }}
+                                className="ios-btn ios-btn-secondary"
+                                style={{ padding: '4px 8px', fontSize: '11px' }}
+                                title="Відкрити бічну картку угоди"
+                              >
+                                Картка
+                              </button>
+                              <span style={{ color: 'var(--text-medium)', display: 'inline-flex', padding: '4px' }}>
+                                {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Expanded Inline Commercial Drawer */}
+                          {isExpanded && (
+                            <div
+                              style={{
+                                padding: '16px',
+                                backgroundColor: 'var(--bg-system)',
+                                borderTop: '1px solid var(--border-light)',
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                                gap: '14px'
+                              }}
+                            >
+                              {/* Panel 1: 1-Click Docs, Paper Reserve & Stage */}
+                              <div className="ios-card" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                  Документи та резерв (1 клік)
+                                </div>
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleGenerateOrderPdf(order, 'invoice')}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ justifyContent: 'center', fontSize: '11.5px', padding: '7px 10px' }}
+                                  >
+                                    <Download size={13} />
+                                    Рахунок PDF
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleGenerateOrderPdf(order, 'delivery')}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ justifyContent: 'center', fontSize: '11.5px', padding: '7px 10px' }}
+                                  >
+                                    <FileText size={13} />
+                                    Видаткова PDF
+                                  </button>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePaperReserve(order)}
+                                  className={order.paperReserved ? 'ios-btn ios-btn-secondary' : 'ios-btn ios-btn-primary'}
+                                  style={{ justifyContent: 'center', fontSize: '12px', padding: '7px 10px' }}
+                                >
+                                  <PackageCheck size={14} />
+                                  {order.paperReserved
+                                    ? `Резерв активний (${order.physicalSheets} арк.) — Зняти`
+                                    : `Зарезервувати папір (${order.physicalSheets} арк.)`}
+                                </button>
+                                {stageIdx < STAGES_ORDER.length - 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleAdvanceStage(order)}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ justifyContent: 'center', fontSize: '12px', padding: '7px 10px' }}
+                                  >
+                                    Перевести на «{getStageLabel(STAGES_ORDER[stageIdx + 1])}»
+                                    <ArrowRight size={13} />
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Panel 2: Partial Shipments, End-Client & Claims */}
+                              <div className="ios-card" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                  Часткове відвантаження та отримувач
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handlePartialShipment(order, 'quarter')}
+                                    disabled={shipped >= order.quantity}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ flex: 1, justifyContent: 'center', fontSize: '11.5px', padding: '6px 8px' }}
+                                  >
+                                    <Truck size={13} />
+                                    +25% партія
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handlePartialShipment(order, 'full')}
+                                    disabled={shipped >= order.quantity}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ flex: 1, justifyContent: 'center', fontSize: '11.5px', padding: '6px 8px' }}
+                                  >
+                                    Відвантажити 100%
+                                  </button>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                  <input
+                                    type="text"
+                                    placeholder="Кінцевий отримувач (якщо агентство)"
+                                    value={endClientDrafts[order.id] ?? order.endClientName ?? ''}
+                                    onChange={(e) => setEndClientDrafts(prev => ({ ...prev, [order.id]: e.target.value }))}
+                                    style={{ flex: 1, height: '30px', fontSize: '11.5px' }}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveEndClient(order)}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ padding: '4px 10px', fontSize: '11.5px' }}
+                                  >
+                                    Зберегти
+                                  </button>
+                                </div>
+
+                                <div style={{ display: 'flex', gap: '6px' }}>
+                                  <input
+                                    type="text"
+                                    placeholder="Рекламація / додрук (опис дефекту)"
+                                    value={claimDrafts[order.id] ?? ''}
+                                    onChange={(e) => setClaimDrafts(prev => ({ ...prev, [order.id]: e.target.value }))}
+                                    style={{ flex: 1, height: '30px', fontSize: '11.5px' }}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveClaim(order)}
+                                    className="ios-btn ios-btn-secondary"
+                                    style={{ padding: '4px 10px', fontSize: '11.5px', color: '#b45309' }}
+                                  >
+                                    <ShieldAlert size={13} />
+                                    Фіксувати
+                                  </button>
+                                </div>
+                                {order.claimNote && (
+                                  <div style={{ fontSize: '11px', color: '#b45309', backgroundColor: 'rgba(217,119,6,0.08)', padding: '6px 8px', borderRadius: '4px' }}>
+                                    Активна рекламація: {order.claimNote}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Panel 3: Minute-level Timeline */}
+                              <div className="ios-card" style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                  Хронологія подій ({timelineItems.length})
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '150px', overflowY: 'auto' }}>
+                                  {timelineItems.map(ev => (
+                                    <div key={ev.id} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '11.5px', lineHeight: 1.35 }}>
+                                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--text-medium)', whiteSpace: 'nowrap', marginTop: '1px' }}>
+                                        {formatTimelineDate(ev.date)}
+                                      </span>
+                                      <span style={{ color: 'var(--text-dark)' }}>{ev.text}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            ) : (
             <div style={{ display: 'flex', gap: '12px', overflowX: 'auto', paddingBottom: '10px', alignItems: 'flex-start' }}>
               {(['design', 'print_queue', 'printing', 'post_press', 'ready'] as Order['status'][]).map(stage => {
                 const stageDeals = filteredOrders.filter(d => d.status === stage);
@@ -604,6 +1301,7 @@ export const Deals: React.FC = () => {
                 );
               })}
             </div>
+            )}
 
             {/* Selected Deal Side Details Panel */}
             {selectedOrder && (
@@ -1435,6 +2133,16 @@ export const Deals: React.FC = () => {
                     </div>
                   </div>
                 )}
+                <div className="ios-input-group" style={{ marginBottom: 0 }}>
+                  <label className="ios-label" style={{ color: 'var(--text-medium)' }}>Кінцевий отримувач (якщо замовник — агентство/дилер)</label>
+                  <input
+                    type="text"
+                    value={dealEndClientName}
+                    onChange={(e) => setDealEndClientName(e.target.value)}
+                    placeholder="Наприклад: Мережа аптек «Здоров'я» (необов'язково)"
+                    style={{ backgroundColor: 'var(--bg-card)', color: 'var(--text-dark)', border: '1px solid var(--border-light)' }}
+                  />
+                </div>
               </div>
 
               {/* SECTION 3: INLINE TASK CREATION */}

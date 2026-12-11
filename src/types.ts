@@ -143,6 +143,12 @@ export interface Order {
   totalMarkupPercent?: number; // Націнка на загальну суму замовлення
   isImportant?: boolean; // Відмітка для важливих угод (VIP)
   materialId?: string; // Прив'язка до конкретного матеріалу складу
+  // B2B Комерційні поля (b2b.vn.ua патерни)
+  endClientName?: string; // Кінцевий отримувач окремо від платника (агентства / дилери)
+  paperReserved?: boolean; // Статус резерву паперу під замовлення
+  shippedQuantity?: number; // Фактично відвантажено (часткові відвантаження)
+  claimNote?: string; // Рекламація або нотатка на додрук
+  timeline?: Array<{ id: string; date: string; text: string }>; // Хронологія подій замовлення до хвилини
 }
 
 export interface Norms {
