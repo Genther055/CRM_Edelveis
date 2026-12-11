@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Menu, Printer, MapPin, Phone, Send, Lock, Clock, Sun, Moon } from 'lucide-react';
 import { isOffsetMagazinesRoute } from './utils/seoIntegration';
 import { AppProvider, useApp } from './context/AppContext';
@@ -35,6 +35,13 @@ function AppContent() {
     return 'calculator';
   });
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const viewportRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (viewportRef.current) {
+      viewportRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -320,7 +327,11 @@ function AppContent() {
         isOpenOnMobile={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
       />
-      
+
+      <main
+        ref={viewportRef}
+        className={activeTab === 'roll_labels' ? 'studio-viewport-full' : 'studio-viewport'}
+      >
       {activeTab === 'dashboard' && (
         <Dashboard setActiveTab={setActiveTab} />
       )}
@@ -400,6 +411,7 @@ function AppContent() {
       {activeTab === 'profile' && (
         <Profile />
       )}
+      </main>
       </div>
     </div>
   );
