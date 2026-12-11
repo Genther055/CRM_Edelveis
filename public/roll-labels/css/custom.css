@@ -499,43 +499,47 @@ html.roll-light .blender-btn-primary:hover {
   color: #ffffff !important;
 }
 
-/* Segmented Control Tray (Light) */
+/* Segmented Control Tray (Light — calm elevated white pill, no harsh black) */
 html.roll-light .cad-segment-tray,
 html.roll-light .blender-segment-tray {
-  background: #f4f4f6 !important;
-  border: 1px solid #e4e4e7 !important;
+  background: #ebedf0 !important;
+  border: 1px solid #e2e4e9 !important;
 }
 html.roll-light .cad-segment-btn,
 html.roll-light .blender-segment-btn {
-  color: #6b6b76 !important;
+  color: #52525b !important;
+  font-weight: 500 !important;
 }
 html.roll-light .cad-segment-btn:hover {
   color: #111113 !important;
-  background: #ededf0 !important;
+  background: rgba(255, 255, 255, 0.6) !important;
 }
 html.roll-light .cad-segment-btn.active,
 html.roll-light .blender-segment-btn.active {
-  background: #111113 !important;
-  border-color: #111113 !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
+  background: #ffffff !important;
+  border-color: #d4d4d8 !important;
+  color: #111113 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(17, 17, 19, 0.08) !important;
 }
 html.roll-light .cad-segment-btn.active * {
-  color: #ffffff !important;
+  color: #111113 !important;
 }
 
-/* Radio Pills (Light) */
+/* Radio Pills (Light — calm elevated white pill inside soft gray tray) */
 html.roll-light .cad-radio-pill {
-  color: #6b6b76 !important;
+  color: #52525b !important;
+  font-weight: 500 !important;
 }
 html.roll-light .cad-radio-pill:hover {
   color: #111113 !important;
 }
 html.roll-light .peer:checked + .cad-radio-pill {
-  background: #111113 !important;
-  border-color: #111113 !important;
-  color: #ffffff !important;
-  box-shadow: none !important;
+  background: #ffffff !important;
+  border-color: #d4d4d8 !important;
+  color: #111113 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(17, 17, 19, 0.09) !important;
 }
 
 /* Orientation Option Cards & Sample Buttons & FINAT Scheme Cards (Light) */
@@ -603,7 +607,58 @@ html.roll-light #approvalMaterialMenu {
   box-shadow: 0 12px 32px rgba(17, 17, 19, 0.12) !important;
 }
 html.roll-light #layersCountBadge {
-  background-color: #111113 !important;
-  color: #ffffff !important;
-  border-color: #111113 !important;
+  background-color: #e4e4e7 !important;
+  color: #111113 !important;
+  border-color: #d4d4d8 !important;
+}
+
+/* Floating Left Canvas Tools Bar (Light) */
+html.roll-light #viewportToolsBar {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid #dcdce2 !important;
+  box-shadow: 0 4px 16px rgba(17, 17, 19, 0.08) !important;
+}
+html.roll-light #viewportToolsBar button {
+  background-color: #f4f4f6 !important;
+  color: #111113 !important;
+  border: 1px solid #e4e4e7 !important;
+  font-weight: 700 !important;
+}
+html.roll-light #viewportToolsBar button:first-child {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+html.roll-light #viewportToolsBar button:hover {
+  background-color: #e8e9ed !important;
+}
+
+/* Crisp Telemetry & Recommendation Badge (Light) */
+html.roll-light #telemetryLanesRepeats {
+  color: #18181b !important;
+  font-weight: 600 !important;
+}
+html.roll-light #recommendationBadge {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+
+/* Bolder Print Direction Pill & Zoom Buttons (Light) */
+html.roll-light #printDirectionPill {
+  background-color: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  color: #b91c1c !important;
+  font-weight: 700 !important;
+  font-size: 11px !important;
+}
+html.roll-light #btnZoomOut,
+html.roll-light #btnZoomIn {
+  color: #111113 !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+}
+html.roll-light #layersDropdownMenu .bg-white {
+  border: 1px solid #94a3b8 !important;
 }

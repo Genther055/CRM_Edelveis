@@ -38,6 +38,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
+  const fsBtn = document.getElementById('btnOpenFullscreen');
+  if (fsBtn && window.self === window.top) {
+    fsBtn.style.display = 'none';
+  }
+
   rollCanvas = new RollCanvas('rollCanvas', 'canvasContainer');
   initUIEvents();
   renderSchemes();

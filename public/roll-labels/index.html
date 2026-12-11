@@ -61,6 +61,10 @@
 
     <!-- Actions -->
     <div class="flex items-center gap-1.5">
+      <a id="btnOpenFullscreen" href="/roll-labels/index.html" target="_blank" rel="noreferrer" class="cad-btn h-7 px-2.5 py-1 text-xs active:scale-95 transition flex items-center gap-1.5" style="text-decoration: none;" title="Відкрити на весь екран у новій вкладці">
+        <span>⤢</span>
+        <span>На весь екран</span>
+      </a>
       <button id="btnRollThemeToggle" type="button" class="cad-btn h-7 px-2.5 py-1 text-xs active:scale-95 transition flex items-center gap-1.5" title="Перемкнути світлу / темну тему">
         <span id="rollThemeIcon">☾</span>
         <span id="rollThemeLabel">Темна тема</span>
@@ -78,8 +82,8 @@
     </div>
   </header>
 
-  <!-- Sub-Toolbar -->
-  <div class="h-8.5 px-2 sm:px-3 border-b border-[#1c1c1c] bg-[#262626] flex items-center justify-between shrink-0 z-30 gap-1.5 overflow-x-auto no-scrollbar relative">
+  <!-- Sub-Toolbar (overflow-visible so Layers dropdown is never clipped) -->
+  <div class="h-8.5 px-2 sm:px-3 border-b border-[#1c1c1c] bg-[#262626] flex items-center justify-between shrink-0 z-40 gap-1.5 overflow-visible relative">
     
     <!-- Mode Controls -->
     <div class="flex items-center gap-1.5 shrink-0">
@@ -444,7 +448,7 @@
         <canvas id="rollCanvas"></canvas>
 
         <!-- Viewport Tools -->
-        <div class="absolute left-2.5 top-2.5 z-20 flex flex-col gap-1 bg-[#242424]/95 border border-[#333333] p-1 rounded-[4px] shadow-2xl">
+        <div id="viewportToolsBar" class="absolute left-2.5 top-2.5 z-20 flex flex-col gap-1 bg-[#242424]/95 border border-[#333333] p-1 rounded-[4px] shadow-2xl">
           <!-- Selection Tool -->
           <button class="w-6.5 h-6.5 rounded-[3px] bg-[#4772b3] text-white flex items-center justify-center text-xs shadow-sm font-bold active:scale-95 transition" title="Інструмент вибору">
             ↖
