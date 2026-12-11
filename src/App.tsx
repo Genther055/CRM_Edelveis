@@ -28,7 +28,7 @@ import './mobile.css';
 import './blender-studio.css';
 
 function AppContent() {
-  const { currentUser, theme, toggleTheme, orders, isDbConnected } = useApp();
+  const { currentUser, theme, toggleTheme } = useApp();
   const [activeTab, setActiveTab] = useState(() => {
     if (isOffsetMagazinesRoute()) return 'calculator';
     return 'calculator';
@@ -227,69 +227,47 @@ function AppContent() {
   }
 
   const moduleTitles: Record<string, string> = {
-    dashboard: 'Робочий стіл',
-    tenders: 'Тендери (Prozorro & Zakupivli.Pro)',
+    dashboard: 'Огляд',
+    tenders: 'Тендери',
     leads: 'Запити',
-    clients: 'Замовники',
-    employees: 'Співробітники',
-    pm: 'Дизайн макетів',
+    clients: 'Клієнти',
+    employees: 'Команда',
+    pm: 'PM та ефективність',
+    designer: 'Макети',
     deals: 'Угоди',
-    delivery: 'Доставка',
+    delivery: 'Логістика',
     calculator: 'Калькулятор',
     warehouse: 'Склад',
     production: 'Виробництво',
-    tasks: 'Завдання',
+    tasks: 'Задачі',
     chats: 'Чати',
     documents: 'Документи',
-    finance: 'BAS Бухгалтерія',
+    finance: 'Фінанси',
     triggers: 'Автоматизація',
     settings: 'Налаштування',
     profile: 'Профіль'
   };
 
-  const activeOrdersCount = (orders || []).filter(o => o.status !== 'ready').length;
-  const workspaceQuickTabs = [
-    { id: 'tenders', label: '1. Тендери & CRM' },
-    { id: 'calculator', label: '2. Калькулятор' },
-    { id: 'warehouse', label: '3. Склад' },
-    { id: 'production', label: '4. Виробництво' },
-    { id: 'delivery', label: '5. Логістика' },
-    { id: 'finance', label: '6. Фінанси' },
-    { id: 'employees', label: '7. HR' },
-    { id: 'pm', label: '9. PM' }
-  ];
-
   return (
     <div className="studio-shell">
-      {/* Desktop Blender / Diffic.io Top Workstation Bar */}
+      {/* Minimal Top Bar — NO duplicate module tabs */}
       <header className="studio-topbar">
-        <div className="studio-brand">
-          <span className="studio-brand-title">ЕДЕЛЬВЕЙС | АЛЬФА</span>
-          <span className="studio-brand-ver">ERP 2.5</span>
+        <div className="studio-topbar-left">
+          <div className="studio-brand">
+            <span className="studio-brand-title">Едельвейс</span>
+          </div>
+          <span className="studio-topbar-divider">/</span>
+          <span className="studio-current-section">{moduleTitles[activeTab] || activeTab}</span>
         </div>
-
-        <nav className="studio-ws-tabs" aria-label="Робочі простори">
-          {workspaceQuickTabs.map(ws => (
-            <button
-              key={ws.id}
-              type="button"
-              onClick={() => setActiveTab(ws.id)}
-              className={`studio-ws-tab ${activeTab === ws.id ? 'active' : ''}`}
-            >
-              {ws.label}
-            </button>
-          ))}
-        </nav>
 
         <div className="studio-topbar-right">
           <button
             type="button"
             onClick={toggleTheme}
             className="studio-tool-btn"
-            title="Перемкнути тему інтерфейсу"
+            title={theme === 'dark' ? 'Світла тема' : 'Темна тема'}
           >
-            {theme === 'dark' ? <Sun size={12} /> : <Moon size={12} />}
-            <span>{theme === 'dark' ? 'Світла тема' : 'Темна тема'}</span>
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
           </button>
           <button
             type="button"
@@ -417,26 +395,6 @@ function AppContent() {
         <Profile />
       )}
       </div>
-
-      {/* Desktop Blender / Diffic.io Bottom Status Bar */}
-      <footer className="studio-statusbar">
-        <div className="studio-status-group">
-          <span>EDELVEIS PRINT STUDIO</span>
-          <span>|</span>
-          <span>Модуль: {moduleTitles[activeTab] || activeTab}</span>
-          <span>|</span>
-          <span>Heidelberg SM 74 B2 / Konica Minolta</span>
-        </div>
-        <div className="studio-status-group">
-          <span>В роботі: {activeOrdersCount} зам.</span>
-          <span>|</span>
-          <span>Одиниці: мм / грн</span>
-          <span>|</span>
-          <span style={{ color: isDbConnected ? 'var(--success)' : 'var(--text-medium)' }}>
-            DB: {isDbConnected ? 'Neon Online' : 'Local'}
-          </span>
-        </div>
-      </footer>
     </div>
   );
 }

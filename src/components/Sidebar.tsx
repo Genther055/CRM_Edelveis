@@ -49,7 +49,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     rawRole.toLowerCase().includes('менеджер') ||
     currentUser?.username === 'manager' ||
     currentUser?.username === 'technolog';
-  const roleLabel = isAdmin ? 'Директор' : isManager ? 'Менеджер' : rawRole === 'client' ? 'Клієнт' : 'Оператор';
 
   const todayStr = new Date().toISOString().split('T')[0];
   const overdueTasksCount = (tasks || []).filter(t => t.status !== 'done' && t.deadline && t.deadline < todayStr).length;
@@ -57,38 +56,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const menuGroups = [
     {
-      heading: '1. Тендери & CRM',
+      heading: 'Комерція',
       items: [
-        { id: 'tenders', name: 'Тендери (Prozorro)', icon: Gavel, visible: isManager },
-        { id: 'leads', name: 'Лід-інбокс (Запити)', icon: Sliders, visible: isManager },
-        { id: 'deals', name: 'Канбан угод', icon: FolderKanban, visible: isManager },
-        { id: 'clients', name: 'Контрагенти 360°', icon: Users, visible: isManager }
+        { id: 'tenders', name: 'Тендери', icon: Gavel, visible: isManager },
+        { id: 'leads', name: 'Запити', icon: Sliders, visible: isManager },
+        { id: 'deals', name: 'Угоди', icon: FolderKanban, visible: isManager },
+        { id: 'clients', name: 'Клієнти', icon: Users, visible: isManager }
       ]
     },
     {
-      heading: '2. Калькулятор & Prepress',
+      heading: 'Виробництво',
       items: [
-        { id: 'calculator', name: 'Калькулятор (Studio)', icon: Calculator, visible: true },
-        { id: 'designer', name: 'Prepress & Макети', icon: Palette, visible: true }
+        { id: 'calculator', name: 'Калькулятор', icon: Calculator, visible: true },
+        { id: 'designer', name: 'Макети', icon: Palette, visible: true },
+        { id: 'warehouse', name: 'Склад', icon: Archive, visible: true },
+        { id: 'production', name: 'Цех', icon: Layers, visible: true },
+        { id: 'delivery', name: 'Логістика', icon: Truck, visible: isManager }
       ]
     },
     {
-      heading: '3–5. Операційний ланцюг',
+      heading: 'Управління',
       items: [
-        { id: 'warehouse', name: '3. Склад і закупівлі', icon: Archive, visible: true },
-        { id: 'production', name: '4. Виробництво (Цех)', icon: Layers, visible: true },
-        { id: 'delivery', name: '5. Логістика & НП', icon: Truck, visible: isManager }
-      ]
-    },
-    {
-      heading: '6–9. Enterprise & PM',
-      items: [
-        { id: 'finance', name: '6. Фінанси & Собівартість', icon: Coins, visible: true },
-        { id: 'employees', name: '7. HR & Табель', icon: UserIcon, visible: isManager },
-        { id: 'triggers', name: '8. Автоматизація', icon: Zap, visible: isAdmin },
-        { id: 'pm', name: '9. PM & Ефективність', icon: LayoutGrid, visible: isManager },
-        { id: 'tasks', name: 'Задачі та дедлайни', icon: CheckSquare, visible: true },
-        { id: 'documents', name: 'Реєстр документів', icon: FileSignature, visible: true },
+        { id: 'finance', name: 'Фінанси', icon: Coins, visible: true },
+        { id: 'tasks', name: 'Задачі', icon: CheckSquare, visible: true },
+        { id: 'documents', name: 'Документи', icon: FileSignature, visible: true },
+        { id: 'employees', name: 'Команда', icon: UserIcon, visible: isManager },
+        { id: 'pm', name: 'PM', icon: LayoutGrid, visible: isManager },
+        { id: 'triggers', name: 'Автоматизація', icon: Zap, visible: isAdmin },
         { id: 'settings', name: 'Налаштування', icon: SettingsIcon, visible: isAdmin }
       ]
     }
@@ -218,54 +212,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      {/* 2. Desktop Blender / Diffic.io Workstation Sidebar */}
+      {/* 2. Desktop Minimalist Sidebar */}
       <aside className={`sidebar-desktop-container studio-sidebar ${isCollapsed ? 'collapsed' : ''}`}>
-        <div style={{ display: 'flex', justifyContent: isCollapsed ? 'center' : 'flex-end', marginBottom: '2px' }}>
-          <button
-            type="button"
-            onClick={() => setIsCollapsed(!isCollapsed)}
-            className="studio-tool-btn"
-            style={{ height: '22px', padding: '0 6px' }}
-            title={isCollapsed ? 'Розгорнути меню' : 'Згорнути меню'}
-          >
-            {isCollapsed ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
-          </button>
-        </div>
-
         <div style={{ overflowY: 'auto', flex: 1 }}>
           {renderNavGroups(setActiveTab)}
         </div>
 
-        {/* Bottom Compact Account & Controls */}
-        <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+        {/* Minimal Footer: single collapse + logout */}
+        <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '8px', display: 'flex', alignItems: 'center', justifyContent: isCollapsed ? 'center' : 'space-between', gap: '4px' }}>
+          {!isCollapsed && (
+            <button
+              type="button"
+              onClick={logout}
+              className="studio-tool-btn"
+              style={{ color: 'var(--text-medium)', fontSize: '12px' }}
+              title="Вийти з акаунта"
+            >
+              <LogOut size={13} />
+              <span>Вийти</span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setActiveTab('profile')}
-            className={`studio-nav-item ${activeTab === 'profile' ? 'active' : ''}`}
-            style={{ height: '32px' }}
-            title={`${currentUser?.name || 'Користувач'} (${roleLabel})`}
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="studio-tool-btn"
+            style={{ padding: '0 7px' }}
+            title={isCollapsed ? 'Розгорнути меню' : 'Згорнути меню'}
           >
-            <UserIcon size={14} style={{ flexShrink: 0 }} />
-            <div className="studio-nav-label" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', lineHeight: 1.2 }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {currentUser?.name || 'Користувач'}
-              </span>
-              <span style={{ fontSize: '9.5px', color: 'var(--text-light)' }}>{roleLabel}</span>
-            </div>
+            {isCollapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
           </button>
-
-          {!isCollapsed && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
-              <button type="button" onClick={toggleTheme} className="studio-tool-btn" style={{ justifyContent: 'center' }} title="Перемкнути тему">
-                {isDark ? <Sun size={12} /> : <Moon size={12} />}
-                <span>{isDark ? 'Світла' : 'Темна'}</span>
-              </button>
-              <button type="button" onClick={logout} className="studio-tool-btn" style={{ justifyContent: 'center', color: 'var(--danger)' }} title="Вийти">
-                <LogOut size={12} />
-                <span>Вийти</span>
-              </button>
-            </div>
-          )}
         </div>
       </aside>
     </>

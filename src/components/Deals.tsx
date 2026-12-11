@@ -461,9 +461,9 @@ export const Deals: React.FC = () => {
     container.style.color = '#18181b';
     container.style.fontSize = '12px';
     container.innerHTML = `
-      <div style="border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start;">
+      <div style="border-bottom: 2px solid #111113; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start;">
         <div>
-          <div style="font-size: 16px; font-weight: 800; color: #0f766e;">ТОВ «ЕДЕЛЬВЕЙС І К»</div>
+          <div style="font-size: 16px; font-weight: 800; color: #111113;">ТОВ «ЕДЕЛЬВЕЙС І К»</div>
           <div style="font-size: 11px; color: #52525b; margin-top: 3px;">ЄДРПОУ 31548920 • м. Вінниця, вул. Поліграфічна, 14</div>
           <div style="font-size: 11px; color: #52525b;">IBAN UA453052990000026004016109842 в АТ КБ «ПриватБанк»</div>
         </div>
@@ -600,13 +600,12 @@ export const Deals: React.FC = () => {
           {/* Filters Panel */}
           <div className="ios-card" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ position: 'relative', width: '280px' }}>
-                <Search style={{ position: 'absolute', left: '10px', top: '9px', color: 'var(--text-medium)' }} size={14} />
+              <div className="minimal-search-box" style={{ width: '280px' }}>
+                <Search style={{ color: 'var(--text-muted)', flexShrink: 0 }} size={14} />
                 <input 
                   placeholder="Пошук угоди..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  style={{ paddingLeft: '32px', height: '32px', fontSize: '12px', width: '100%', backgroundColor: 'var(--bg-card-subtle)', color: 'var(--text-dark)', border: '1px solid var(--border-light)' }}
                 />
               </div>
 
@@ -707,13 +706,12 @@ export const Deals: React.FC = () => {
           <div style={{ display: 'grid', gridTemplateColumns: selectedOrder ? '1fr 370px' : '1fr', gap: '18px', alignItems: 'start' }}>
             {b2bViewMode === 'commercial' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
-                {/* Action-First Strip ("Потребує вашої дії") */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
+                {/* Minimalist Action Summary Strip */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
                   <div
                     className="ios-card"
                     style={{
-                      padding: '12px 14px',
-                      borderLeft: urgentUnpaidOrders.length > 0 ? '3px solid #d97706' : '3px solid #0f766e',
+                      padding: '14px 16px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -721,19 +719,18 @@ export const Deals: React.FC = () => {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      <div style={{ fontSize: '11.5px', fontWeight: 500, color: 'var(--text-medium)' }}>
                         Потребує оплати
                       </div>
-                      <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
-                        {urgentUnpaidOrders.length} замовлень • {urgentUnpaidOrders.reduce((s, o) => s + Math.max(0, o.finalPrice - (o.prepayment || 0)), 0).toLocaleString()} ₴
+                      <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
+                        {urgentUnpaidOrders.length} · {urgentUnpaidOrders.reduce((s, o) => s + Math.max(0, o.finalPrice - (o.prepayment || 0)), 0).toLocaleString()} ₴
                       </div>
                     </div>
                     {urgentUnpaidOrders[0] && (
                       <button
                         type="button"
                         onClick={() => handleGenerateOrderPdf(urgentUnpaidOrders[0], 'invoice')}
-                        className="ios-btn ios-btn-secondary"
-                        style={{ padding: '6px 10px', fontSize: '11.5px', whiteSpace: 'nowrap' }}
+                        className="ios-btn ios-btn-secondary ios-btn-small"
                       >
                         <Receipt size={13} />
                         Рахунок PDF
@@ -744,8 +741,7 @@ export const Deals: React.FC = () => {
                   <div
                     className="ios-card"
                     style={{
-                      padding: '12px 14px',
-                      borderLeft: urgentUnreservedOrders.length > 0 ? '3px solid #0f766e' : '3px solid #15803d',
+                      padding: '14px 16px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -753,10 +749,10 @@ export const Deals: React.FC = () => {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      <div style={{ fontSize: '11.5px', fontWeight: 500, color: 'var(--text-medium)' }}>
                         Без резерву паперу
                       </div>
-                      <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
                         {urgentUnreservedOrders.length} у черзі запуску
                       </div>
                     </div>
@@ -764,11 +760,10 @@ export const Deals: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleTogglePaperReserve(urgentUnreservedOrders[0])}
-                        className="ios-btn ios-btn-primary"
-                        style={{ padding: '6px 10px', fontSize: '11.5px', whiteSpace: 'nowrap' }}
+                        className="ios-btn ios-btn-primary ios-btn-small"
                       >
                         <PackageCheck size={13} />
-                        Резерв ({urgentUnreservedOrders[0].id})
+                        Резерв
                       </button>
                     )}
                   </div>
@@ -776,8 +771,7 @@ export const Deals: React.FC = () => {
                   <div
                     className="ios-card"
                     style={{
-                      padding: '12px 14px',
-                      borderLeft: urgentOverdueOrders.length > 0 ? '3px solid #dc2626' : '3px solid #15803d',
+                      padding: '14px 16px',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
@@ -785,10 +779,10 @@ export const Deals: React.FC = () => {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      <div style={{ fontSize: '11.5px', fontWeight: 500, color: 'var(--text-medium)' }}>
                         Контроль SLA етапів
                       </div>
-                      <div style={{ fontSize: '16px', fontWeight: 700, color: urgentOverdueOrders.length > 0 ? '#dc2626' : 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 600, color: urgentOverdueOrders.length > 0 ? 'var(--danger)' : 'var(--text-dark)', fontVariantNumeric: 'tabular-nums', marginTop: '2px' }}>
                         {urgentOverdueOrders.length > 0 ? `${urgentOverdueOrders.length} прострочено` : 'Усі в межах SLA'}
                       </div>
                     </div>
@@ -799,14 +793,14 @@ export const Deals: React.FC = () => {
                           setExpandedOrderId(urgentOverdueOrders[0].id);
                           setSelectedOrder(urgentOverdueOrders[0]);
                         }}
-                        className="ios-btn ios-btn-secondary"
-                        style={{ padding: '6px 10px', fontSize: '11.5px', color: '#dc2626', borderColor: '#fca5a5' }}
+                        className="ios-btn ios-btn-secondary ios-btn-small"
+                        style={{ color: 'var(--danger)' }}
                       >
                         <Clock size={13} />
                         Перевірити
                       </button>
                     ) : (
-                      <CheckCircle2 size={18} style={{ color: '#15803d' }} />
+                      <CheckCircle2 size={17} style={{ color: 'var(--text-muted)' }} />
                     )}
                   </div>
                 </div>
@@ -892,7 +886,7 @@ export const Deals: React.FC = () => {
                               <div style={{ fontSize: '11.5px', color: 'var(--text-medium)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginTop: '2px' }}>
                                 <span>{getClientName(order.clientId)}</span>
                                 {order.endClientName && (
-                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', color: '#0f766e', backgroundColor: 'rgba(15,118,110,0.08)', padding: '1px 6px', borderRadius: '4px', fontWeight: 600 }}>
+                                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '10.5px', color: 'var(--text-dark)', backgroundColor: 'var(--bg-active)', padding: '1px 6px', borderRadius: '4px', fontWeight: 500 }}>
                                     <Building2 size={10} />
                                     Отримувач: {order.endClientName}
                                   </span>
@@ -908,25 +902,25 @@ export const Deals: React.FC = () => {
                                     key={st}
                                     title={getStageLabel(st)}
                                     style={{
-                                      height: '6px',
+                                      height: '5px',
                                       borderRadius: '2px',
-                                      backgroundColor: idx <= stageIdx ? (stageIdx === 4 ? '#15803d' : '#0f766e') : 'var(--border-light)'
+                                      backgroundColor: idx <= stageIdx ? 'var(--text-dark)' : 'var(--border-light)'
                                     }}
                                   />
                                 ))}
                               </div>
-                              <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-dark)' }}>
-                                {stageIdx + 1}/5 • {getStageLabel(order.status)}
+                              <div style={{ fontSize: '11.5px', fontWeight: 500, color: 'var(--text-dark)' }}>
+                                {stageIdx + 1}/5 · {getStageLabel(order.status)}
                               </div>
                             </div>
 
                             {/* Col 3: Partial Shipment */}
                             <div>
-                              <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums' }}>
+                              <div style={{ fontSize: '11.5px', fontWeight: 500, color: 'var(--text-dark)', fontVariantNumeric: 'tabular-nums' }}>
                                 {shipped.toLocaleString()} / {order.quantity.toLocaleString()} шт
                               </div>
-                              <div style={{ height: '5px', backgroundColor: 'var(--border-light)', borderRadius: '3px', marginTop: '5px', overflow: 'hidden' }}>
-                                <div style={{ width: `${shipPct}%`, height: '100%', backgroundColor: shipPct === 100 ? '#15803d' : '#0f766e' }} />
+                              <div style={{ height: '4px', backgroundColor: 'var(--border-light)', borderRadius: '3px', marginTop: '5px', overflow: 'hidden' }}>
+                                <div style={{ width: `${shipPct}%`, height: '100%', backgroundColor: 'var(--text-dark)' }} />
                               </div>
                             </div>
 
@@ -935,11 +929,11 @@ export const Deals: React.FC = () => {
                               <span
                                 style={{
                                   fontSize: '10.5px',
-                                  fontWeight: 600,
+                                  fontWeight: 500,
                                   padding: '2px 7px',
                                   borderRadius: '4px',
-                                  backgroundColor: order.paperReserved ? 'rgba(15,118,110,0.1)' : 'rgba(217,119,6,0.1)',
-                                  color: order.paperReserved ? '#0f766e' : '#b45309'
+                                  backgroundColor: order.paperReserved ? 'var(--bg-active)' : 'rgba(180,83,9,0.08)',
+                                  color: order.paperReserved ? 'var(--text-dark)' : 'var(--warning)'
                                 }}
                               >
                                 {order.paperReserved ? 'Папір у резерві' : 'Без резерву паперу'}
@@ -947,21 +941,21 @@ export const Deals: React.FC = () => {
                               <span
                                 style={{
                                   fontSize: '10.5px',
-                                  fontWeight: 600,
+                                  fontWeight: 500,
                                   padding: '2px 7px',
                                   borderRadius: '4px',
                                   backgroundColor:
                                     order.paymentStatus === 'paid'
-                                      ? 'rgba(21,128,61,0.1)'
+                                      ? 'var(--bg-card-subtle)'
                                       : order.paymentStatus === 'partial'
-                                      ? 'rgba(217,119,6,0.1)'
-                                      : 'rgba(220,38,38,0.1)',
+                                      ? 'rgba(180,83,9,0.08)'
+                                      : 'rgba(220,38,38,0.08)',
                                   color:
                                     order.paymentStatus === 'paid'
-                                      ? '#15803d'
+                                      ? 'var(--text-dark)'
                                       : order.paymentStatus === 'partial'
-                                      ? '#b45309'
-                                      : '#dc2626'
+                                      ? 'var(--warning)'
+                                      : 'var(--danger)'
                                 }}
                               >
                                 {order.paymentStatus === 'paid' ? 'Оплачено' : order.paymentStatus === 'partial' ? `Частково (${order.prepayment.toLocaleString()} ₴)` : 'Не оплачено'}

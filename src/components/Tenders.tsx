@@ -44,7 +44,7 @@ import {
   getProzorroPlatformFee
 } from '../data/tendersData';
 
-type TenderTab = 'register' | 'tz_matcher' | 'floor' | 'docs' | 'guarantees';
+type TenderTab = 'register' | 'tz_matcher' | 'floor' | 'docs' | 'guarantees' | 'activity';
 
 const STATUS_META: Record<TenderStatus, { label: string; step: number }> = {
   new: { label: 'Новий лот (оцінка ТЗ)', step: 1 },
@@ -643,70 +643,92 @@ export const Tenders: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setActiveSubTab('tz_matcher')}
-            className="studio-tool-btn"
-            style={{ height: '28px' }}
+            className="ios-btn ios-btn-secondary"
           >
-            <Upload size={12} />
+            <Upload size={14} />
             <span>Підбір за ТЗ</span>
           </button>
           <button
             type="button"
             onClick={() => setShowAddTenderModal(true)}
-            className="studio-tool-btn primary"
-            style={{ height: '28px' }}
+            className="ios-btn ios-btn-primary"
           >
-            <Plus size={13} />
+            <Plus size={14} />
             <span>Додати тендер</span>
           </button>
         </div>
       </div>
 
-      {/* ACTION-FIRST BLOCK ("ПОТРЕБУЄ ВАШОЇ ДІЇ" — EXACT B2B.VN.UA PATTERN) */}
+      {/* MINIMALIST ACTION NOTICE BAR */}
       {urgentActions.length > 0 && (
-        <div style={{ marginBottom: '16px' }}>
-          <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-light)', marginBottom: '7px' }}>
-            Потребує вашої дії · {urgentActions.length}
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))', gap: '10px' }}>
-            {urgentActions.map(act => (
-              <div
-                key={act.id}
-                style={{
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--border-light)',
-                  borderTop: `3px solid ${act.accent === 'danger' ? 'var(--danger)' : 'var(--warning)'}`,
-                  borderRadius: '3px',
-                  padding: '11px 14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '5px'
-                }}
-              >
-                <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-dark)' }}>{act.title}</div>
-                <div style={{ fontSize: '11px', color: 'var(--text-medium)' }}>{act.subtitle}</div>
-                <div style={{ marginTop: '4px' }}>
-                  <button type="button" onClick={act.onAction} className="studio-tool-btn primary" style={{ height: '24px', fontSize: '11px' }}>
-                    {act.btnLabel}
-                  </button>
-                </div>
+        <div
+          style={{
+            marginBottom: '20px',
+            border: '1px solid var(--border-light)',
+            borderRadius: '8px',
+            backgroundColor: 'var(--bg-card-subtle)',
+            overflow: 'hidden'
+          }}
+        >
+          {urgentActions.map((act, idx) => (
+            <div
+              key={act.id}
+              style={{
+                padding: '10px 16px',
+                borderTop: idx > 0 ? '1px solid var(--border-light)' : 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                flexWrap: 'wrap'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                <span
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    backgroundColor: act.accent === 'danger' ? 'var(--danger)' : 'var(--warning)'
+                  }}
+                />
+                <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-dark)' }}>{act.title}</span>
+                <span style={{ fontSize: '12.5px', color: 'var(--text-medium)' }}>{act.subtitle}</span>
               </div>
-            ))}
-          </div>
+              <button
+                type="button"
+                onClick={act.onAction}
+                className="ios-btn ios-btn-secondary ios-btn-small"
+              >
+                {act.btnLabel}
+              </button>
+            </div>
+          ))}
         </div>
       )}
 
-      {/* MONOCHROME SEGMENTED MODULE TABS */}
-      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', padding: '4px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', marginBottom: '14px' }}>
+      {/* CLEAN UNDERLINE TABS (NO BOXED CLUTTER) */}
+      <div
+        style={{
+          display: 'flex',
+          gap: '4px',
+          flexWrap: 'wrap',
+          borderBottom: '1px solid var(--border-light)',
+          marginBottom: '20px'
+        }}
+      >
         {[
-          { id: 'register', label: `Реєстр тендерів (${tenders.length})` },
-          { id: 'tz_matcher', label: 'Підбір за ТЗ (Додаток 2)' },
-          { id: 'floor', label: 'Цінове дно (Аукціон)' },
-          { id: 'docs', label: `Пакет документів (${docsReadinessPct}%)` },
-          { id: 'guarantees', label: `Гарантії та депозити (${guarantees.length})` }
+          { id: 'register', label: `Реєстр (${tenders.length})` },
+          { id: 'tz_matcher', label: 'Підбір за ТЗ' },
+          { id: 'floor', label: 'Цінове дно' },
+          { id: 'docs', label: `Документи (${docsReadinessPct}%)` },
+          { id: 'guarantees', label: `Гарантії (${guarantees.length})` },
+          { id: 'activity', label: 'Журнал і CPV' }
         ].map(tab => {
           const act = activeSubTab === tab.id;
           return (
@@ -715,15 +737,17 @@ export const Tenders: React.FC = () => {
               type="button"
               onClick={() => setActiveSubTab(tab.id as TenderTab)}
               style={{
-                height: '28px',
-                padding: '0 12px',
-                borderRadius: '2px',
-                border: act ? '1px solid var(--border-heavy)' : '1px solid transparent',
-                backgroundColor: act ? 'var(--bg-active)' : 'transparent',
-                color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
-                fontSize: '11.5px',
-                fontWeight: act ? 700 : 500,
-                cursor: 'pointer'
+                height: '36px',
+                padding: '0 14px',
+                border: 'none',
+                borderBottom: act ? '2px solid var(--text-dark)' : '2px solid transparent',
+                marginBottom: '-1px',
+                backgroundColor: 'transparent',
+                color: act ? 'var(--text-dark)' : 'var(--text-medium)',
+                fontSize: '13px',
+                fontWeight: act ? 600 : 500,
+                cursor: 'pointer',
+                transition: 'color 0.14s ease'
               }}
             >
               {tab.label}
@@ -732,33 +756,31 @@ export const Tenders: React.FC = () => {
         })}
       </div>
 
-      {/* MAIN 2-COLUMN COMMERCIAL WORKSPACE (1.65fr MAIN + 330px RIGHT ACTIVITY RAIL) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.65fr) 320px', gap: '16px', alignItems: 'start' }}>
-        {/* LEFT MAIN STAGE */}
-        <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {/* FULL-WIDTH SINGLE-COLUMN WORKSPACE (AIRY & UNCLUTTERED) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '1280px' }}>
+        <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* =============================================================== */}
           {/* TAB 1: COMMERCIAL REGISTER WITH 5-SEGMENT EXPANDABLE ROWS       */}
           {/* =============================================================== */}
           {activeSubTab === 'register' && (
             <>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <div style={{ position: 'relative', flex: '1 1 240px' }}>
-                  <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-light)' }} />
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <div className="minimal-search-box" style={{ flex: '1 1 280px' }}>
+                  <Search size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                   <input
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     placeholder="Пошук за UA-ID, замовником, CPV або назвою..."
-                    style={{ width: '100%', paddingLeft: '30px', height: '30px' }}
                   />
                 </div>
-                <select value={platformFilter} onChange={e => setPlatformFilter(e.target.value as any)} style={{ width: '150px', height: '30px' }}>
+                <select value={platformFilter} onChange={e => setPlatformFilter(e.target.value as any)} style={{ width: '160px' }}>
                   <option value="all">Усі майданчики</option>
                   <option value="Prozorro">Prozorro</option>
                   <option value="Zakupivli.Pro">Zakupivli.Pro</option>
                   <option value="SmartTender">SmartTender</option>
                   <option value="E-Tender">E-Tender</option>
                 </select>
-                <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)} style={{ width: '180px', height: '30px' }}>
+                <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)} style={{ width: '190px' }}>
                   <option value="all">Усі статуси</option>
                   {Object.entries(STATUS_META).map(([k, v]) => (
                     <option key={k} value={k}>{v.label}</option>
@@ -766,7 +788,7 @@ export const Tenders: React.FC = () => {
                 </select>
               </div>
 
-              <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', overflow: 'hidden' }}>
+              <div className="ios-card" style={{ overflow: 'hidden' }}>
                 {filteredTenders.map((tender, idx) => {
                   const isExp = expandedTenderId === tender.id;
                   const meta = STATUS_META[tender.status];
@@ -930,8 +952,8 @@ export const Tenders: React.FC = () => {
                             </div>
                           )}
 
-                          {/* Go / No-Go Checklist */}
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                          {/* Go / No-Go Checklist — quiet minimalist chips */}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                             {[
                               { key: 'paperInStock', label: 'Папір у наявності' },
                               { key: 'formatFitsEquipment', label: 'Формат під Heidelberg B2' },
@@ -946,21 +968,21 @@ export const Tenders: React.FC = () => {
                                   type="button"
                                   onClick={() => handleToggleChecklist(tender.id, c.key as keyof TenderItem['checklist'])}
                                   style={{
-                                    height: '24px',
-                                    padding: '0 8px',
-                                    fontSize: '10.5px',
-                                    fontWeight: ok ? 700 : 500,
-                                    borderRadius: '2px',
-                                    border: ok ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                                    height: '26px',
+                                    padding: '0 10px',
+                                    fontSize: '12px',
+                                    fontWeight: ok ? 500 : 400,
+                                    borderRadius: '6px',
+                                    border: ok ? '1px solid var(--border-strong)' : '1px solid var(--border-light)',
                                     backgroundColor: ok ? 'var(--bg-active)' : 'var(--bg-card)',
-                                    color: ok ? 'var(--text-on-active)' : 'var(--text-medium)',
+                                    color: ok ? 'var(--text-dark)' : 'var(--text-muted)',
                                     cursor: 'pointer',
                                     display: 'inline-flex',
                                     alignItems: 'center',
-                                    gap: '4px'
+                                    gap: '5px'
                                   }}
                                 >
-                                  {ok && <Check size={11} />}
+                                  {ok && <Check size={12} />}
                                   <span>{c.label}</span>
                                 </button>
                               );
@@ -968,23 +990,23 @@ export const Tenders: React.FC = () => {
                           </div>
 
                           {/* Row Action Buttons */}
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' }}>
-                            <div style={{ display: 'flex', gap: '6px' }}>
-                              <a href={tender.prozorroUrl} target="_blank" rel="noreferrer" className="studio-tool-btn" style={{ textDecoration: 'none' }}>
-                                <ExternalLink size={11} />
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', paddingTop: '10px', borderTop: '1px solid var(--border-light)' }}>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <a href={tender.prozorroUrl} target="_blank" rel="noreferrer" className="ios-btn ios-btn-secondary ios-btn-small" style={{ textDecoration: 'none' }}>
+                                <ExternalLink size={12} />
                                 <span>Prozorro</span>
                               </a>
-                              <a href={tender.zakupivliUrl} target="_blank" rel="noreferrer" className="studio-tool-btn" style={{ textDecoration: 'none' }}>
-                                <ExternalLink size={11} />
+                              <a href={tender.zakupivliUrl} target="_blank" rel="noreferrer" className="ios-btn ios-btn-secondary ios-btn-small" style={{ textDecoration: 'none' }}>
+                                <ExternalLink size={12} />
                                 <span>Zakupivli.Pro</span>
                               </a>
                             </div>
 
-                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                               <button
                                 type="button"
                                 onClick={() => { setSelectedTenderId(tender.id); setActiveSubTab('floor'); }}
-                                className="studio-tool-btn primary"
+                                className="ios-btn ios-btn-primary ios-btn-small"
                               >
                                 <ShieldAlert size={12} />
                                 <span>Цінове дно</span>
@@ -992,7 +1014,7 @@ export const Tenders: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => { setSelectedTenderId(tender.id); setActiveSubTab('docs'); }}
-                                className="studio-tool-btn"
+                                className="ios-btn ios-btn-secondary ios-btn-small"
                               >
                                 <FileText size={12} />
                                 <span>Документи</span>
@@ -1000,7 +1022,7 @@ export const Tenders: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleTransferToProduction(tender)}
-                                className="studio-tool-btn"
+                                className="ios-btn ios-btn-secondary ios-btn-small"
                               >
                                 <ArrowRight size={12} />
                                 <span>В Угоди / Цех</span>
@@ -1515,86 +1537,86 @@ export const Tenders: React.FC = () => {
               </div>
             </div>
           )}
-        </div>
-
-        {/* RIGHT RAIL: LIVE EVENT FEED ("ЩО НОВОГО") + CPV QUICK LAUNCH + FEES */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: '12px', position: 'sticky', top: '46px' }}>
-          {/* LIVE ACTIVITY FEED (exact b2b.vn.ua "Що нового") */}
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{ padding: '9px 12px', backgroundColor: 'var(--bg-panel)', borderBottom: '1px solid var(--border-light)', fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-light)' }}>
-              Що нового (Журнал подій)
-            </div>
-            <div>
-              {events.slice(0, 7).map((ev, i) => (
-                <div
-                  key={ev.id}
-                  style={{
-                    padding: '9px 12px',
-                    borderTop: i > 0 ? '1px solid var(--border-subtle)' : 'none',
-                    display: 'grid',
-                    gridTemplateColumns: '8px 1fr',
-                    gap: '9px',
-                    fontSize: '11.5px'
-                  }}
-                >
-                  <span
-                    style={{
-                      width: '7px',
-                      height: '7px',
-                      borderRadius: '50%',
-                      marginTop: '5px',
-                      backgroundColor: ev.severity === 'warning' ? 'var(--danger)' : ev.severity === 'success' ? 'var(--success)' : 'var(--text-dark)'
-                    }}
-                  />
-                  <div>
-                    <div style={{ color: 'var(--text-dark)', lineHeight: 1.35 }}>{ev.text}</div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: '10px', color: 'var(--text-light)', marginTop: '2px' }}>{ev.timestamp}</div>
-                  </div>
+          {/* TAB 6: ЖУРНАЛ ПОДІЙ, CPV ТА ТАРИФИ (MOVED OUT OF RIGHT RAIL FOR CLEAN CANVAS) */}
+          {activeSubTab === 'activity' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px', alignItems: 'start' }}>
+              <div className="ios-card" style={{ overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-light)', fontSize: '12px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                  Журнал подій
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* CPV QUICK SEARCH LAUNCHER */}
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '10px 12px' }}>
-            <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-light)', marginBottom: '8px' }}>
-              Пошук лотів за CPV-кодами
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              {PRINTING_CPV_CODES.map(c => (
-                <div key={c.code} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', padding: '4px 6px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-subtle)', borderRadius: '2px', fontSize: '10.5px' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <strong style={{ fontFamily: 'var(--font-mono)' }}>{c.code}</strong>
-                    <div style={{ fontSize: '9.5px', color: 'var(--text-medium)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</div>
-                  </div>
-                  <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
-                    <a href={c.prozorroSearch} target="_blank" rel="noreferrer" className="studio-tool-btn" style={{ height: '20px', padding: '0 5px', fontSize: '9.5px', textDecoration: 'none' }}>Prozorro</a>
-                    <a href={c.zakupivliSearch} target="_blank" rel="noreferrer" className="studio-tool-btn" style={{ height: '20px', padding: '0 5px', fontSize: '9.5px', textDecoration: 'none' }}>ZP</a>
-                  </div>
+                <div>
+                  {events.slice(0, 10).map((ev, i) => (
+                    <div
+                      key={ev.id}
+                      style={{
+                        padding: '10px 16px',
+                        borderTop: i > 0 ? '1px solid var(--border-light)' : 'none',
+                        display: 'grid',
+                        gridTemplateColumns: '8px 1fr',
+                        gap: '10px',
+                        fontSize: '12.5px'
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: '6px',
+                          height: '6px',
+                          borderRadius: '50%',
+                          marginTop: '6px',
+                          backgroundColor: ev.severity === 'warning' ? 'var(--danger)' : 'var(--text-dark)'
+                        }}
+                      />
+                      <div>
+                        <div style={{ color: 'var(--text-dark)', lineHeight: 1.4 }}>{ev.text}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{ev.timestamp}</div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* COMPACT KMU №166 FEE REFERENCE */}
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '10px 12px', fontSize: '11px' }}>
-            <div style={{ fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text-light)', marginBottom: '6px' }}>
-              Тарифи Zakupivli.Pro (КМУ №166)
-            </div>
-            {[
-              ['до 50 тис. ₴', '17 – 119 ₴'],
-              ['50 – 200 тис. ₴', '340 ₴'],
-              ['200 тис. – 1 млн ₴', '510 ₴'],
-              ['1 – 4 млн ₴', '1 700 ₴'],
-              ['понад 4 млн ₴', '3 400 ₴']
-            ].map(([r, v]) => (
-              <div key={r} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0', borderBottom: '1px solid var(--border-subtle)' }}>
-                <span style={{ color: 'var(--text-medium)' }}>{r}</span>
-                <strong style={{ fontFamily: 'var(--font-mono)' }}>{v}</strong>
               </div>
-            ))}
-          </div>
-        </aside>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div className="ios-card" style={{ padding: '14px 16px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-dark)', marginBottom: '10px' }}>
+                    Швидкий пошук за CPV-кодами
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {PRINTING_CPV_CODES.map(c => (
+                      <div key={c.code} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '7px 10px', backgroundColor: 'var(--bg-card-subtle)', borderRadius: '6px', fontSize: '12px' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px' }}>{c.code}</strong>
+                          <div style={{ fontSize: '11px', color: 'var(--text-medium)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+                          <a href={c.prozorroSearch} target="_blank" rel="noreferrer" className="ios-btn ios-btn-secondary ios-btn-small" style={{ textDecoration: 'none' }}>Prozorro</a>
+                          <a href={c.zakupivliSearch} target="_blank" rel="noreferrer" className="ios-btn ios-btn-secondary ios-btn-small" style={{ textDecoration: 'none' }}>ZP</a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="ios-card" style={{ padding: '14px 16px', fontSize: '12.5px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-dark)', marginBottom: '8px' }}>
+                    Тарифи Zakupivli.Pro (КМУ №166)
+                  </div>
+                  {[
+                    ['до 50 тис. ₴', '17 – 119 ₴'],
+                    ['50 – 200 тис. ₴', '340 ₴'],
+                    ['200 тис. – 1 млн ₴', '510 ₴'],
+                    ['1 – 4 млн ₴', '1 700 ₴'],
+                    ['понад 4 млн ₴', '3 400 ₴']
+                  ].map(([r, v]) => (
+                    <div key={r} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--border-light)' }}>
+                      <span style={{ color: 'var(--text-medium)' }}>{r}</span>
+                      <strong style={{ fontFamily: 'var(--font-mono)' }}>{v}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ADD TENDER MODAL */}
