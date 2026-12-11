@@ -967,14 +967,15 @@ class RollCanvas {
         }
       }
 
-      // Highlights for 12.5 mm and 317.5 mm (Printable zone margins)
-      const pMargin = (webWidth - 305) / 2; // 12.5 mm
+      // Highlights for printable zone margins (e.g. 12.5/317.5 for 305 mm, or 9.0/321.0 for 312 mm)
+      const activePrintW = this.layout?.params?.printable_width || 305;
+      const pMargin = (webWidth - activePrintW) / 2;
       ctx.fillStyle = rulerAccent;
       ctx.font = 'bold 3.8px JetBrains Mono, monospace';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText('12.5', leftX - 7, pMargin);
-      ctx.fillText('317.5', leftX - 7, webWidth - pMargin);
+      ctx.fillText(pMargin.toFixed(1), leftX - 7, pMargin);
+      ctx.fillText((webWidth - pMargin).toFixed(1), leftX - 7, webWidth - pMargin);
 
       // Width Dimension Callout at x = -48 mm (placed cleanly outside the lane labels corridor)
       const wDimX = -48.0;
@@ -997,7 +998,7 @@ class RollCanvas {
       ctx.font = 'bold 4.8px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('ПОЛОТНО: 330 мм (ДРУК: 305 мм)', 0, 0);
+      ctx.fillText(`ПОЛОТНО: ${webWidth} мм (ДРУК: ${activePrintW} мм)`, 0, 0);
       ctx.restore();
 
     } else {

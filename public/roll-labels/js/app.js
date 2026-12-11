@@ -221,6 +221,37 @@ function applyFileInspection(info, filename, type) {
   recalculate();
 }
 
+function getPrintableWidthCap() {
+  const cmykChk = document.getElementById('chkRulers');
+  const hasCmykScale = cmykChk ? cmykChk.checked : true;
+  return hasCmykScale ? 305.0 : 312.0;
+}
+
+function syncPrintableWidthLimit(autoExpandTo312 = false) {
+  const cap = getPrintableWidthCap();
+  const hasCmykScale = cap <= 305.0;
+  const input = document.getElementById('printableWidthInput');
+  if (input) {
+    input.max = String(cap);
+    const curVal = parseNumInput('printableWidthInput', cap, 10.0);
+    if (curVal > cap) {
+      input.value = String(cap);
+    } else if (autoExpandTo312 && !hasCmykScale && curVal <= 305.0) {
+      input.value = '312';
+    }
+  }
+  const telLim = document.getElementById('telemetryLimitLabel');
+  if (telLim) telLim.textContent = `(≤${cap})`;
+  const layerLbl = document.getElementById('layerPrintableZoneLabel');
+  if (layerLbl) layerLbl.textContent = `Зона друку ${cap} мм`;
+  const hintEl = document.getElementById('printableWidthLimitHint');
+  if (hintEl) {
+    hintEl.textContent = hasCmykScale
+      ? 'Ліміт 305 мм (зі шкалою CMYK). Зніміть «Шкала CMYK» у Шари для розширення до 312 мм.'
+      : 'Шкалу CMYK вимкнено — дозволено розкладку до 312 мм (макс. межа різака).';
+  }
+}
+
 async function recalculate() {
   const shape = document.querySelector('input[name="labelShape"]:checked')?.value || 'rect';
   const isCircle = (shape === 'circle');
@@ -237,7 +268,14 @@ async function recalculate() {
   }
   const bleed = parseNumInput('bleedInput', 0.0, 0.0);
   const rollW = parseNumInput('rollWidthInput', 330.0, 10.0);
-  const printableW = parseNumInput('printableWidthInput', 305.0, 10.0);
+  const maxPrintableCap = getPrintableWidthCap();
+  const pwEl = document.getElementById('printableWidthInput');
+  let printableW = parseNumInput('printableWidthInput', maxPrintableCap, 10.0);
+  if (printableW > maxPrintableCap) {
+    printableW = maxPrintableCap;
+    if (pwEl) pwEl.value = String(maxPrintableCap);
+  }
+  syncPrintableWidthLimit(false);
   const gapX = parseNumInput('gapXInput', 2.0, 0.0);
   const gapY = parseNumInput('gapYInput', 2.0, 0.0);
   const meterL = parseNumInput('meterLengthInput', 1000.0, 10.0);
@@ -605,9 +643,9 @@ function initUIEvents() {
     updateLayersCountBadge();
   });
   document.getElementById('chkRulers')?.addEventListener('change', (e) => {
-    rollCanvas.showRulers = e.target.checked;
     rollCanvas.showColorStrip = e.target.checked;
-    rollCanvas.render();
+    syncPrintableWidthLimit(!e.target.checked);
+    recalculate();
     updateLayersCountBadge();
   });
 

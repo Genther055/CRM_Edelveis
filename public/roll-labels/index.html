@@ -137,7 +137,7 @@
             <label class="flex items-center justify-between p-1.5 rounded-[3px] hover:bg-[#323232] cursor-pointer transition select-none group">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-                <span class="text-xs font-medium text-[#dedede] group-hover:text-white">Зона друку 305 мм</span>
+                <span id="layerPrintableZoneLabel" class="text-xs font-medium text-[#dedede] group-hover:text-white">Зона друку 305 мм</span>
               </div>
               <input type="checkbox" id="chkPrintableZone" checked class="w-4 h-4 rounded bg-[#181818] border-[#383838] text-sky-500 focus:ring-0 cursor-pointer">
             </label>
@@ -186,7 +186,7 @@
     <div class="hidden xl:flex items-center gap-2 font-mono text-[11px] text-[#dedede]">
       <span class="font-semibold text-white">Полотно: 330 мм</span>
       <span class="text-[#3a3a3a]">│</span>
-      <span>Друк: <b id="telemetryLayoutW" class="text-white font-bold">292 мм</b> <span class="text-[9px] text-[#969696]">(≤305)</span></span>
+      <span>Друк: <b id="telemetryLayoutW" class="text-white font-bold">292 мм</b> <span id="telemetryLimitLabel" class="text-[9px] text-[#969696]">(≤305)</span></span>
       <span class="text-[#3a3a3a]">│</span>
       <span>Вихід: <b id="telemetryYield" class="text-[#5684c9] font-bold">266 шт/м</b></span>
       <span class="text-[#3a3a3a]">│</span>
@@ -432,7 +432,10 @@
           </div>
           <div class="col-span-2">
             <label class="block text-[10px] text-[#969696] mb-0.5">Макс. ширина друку (ліміт):</label>
-            <input type="number" id="printableWidthInput" step="1" value="305" class="studio-input w-full px-2 py-1 text-xs">
+            <input type="number" id="printableWidthInput" step="1" value="305" min="10" max="305" class="studio-input w-full px-2 py-1 text-xs">
+            <div id="printableWidthLimitHint" class="text-[9.5px] text-[#969696] mt-1 leading-snug">
+              Ліміт 305 мм (зі шкалою CMYK). Зніміть «Шкала CMYK» у Шари для розширення до 312 мм.
+            </div>
           </div>
         </div>
         <input type="hidden" id="meterLengthInput" value="1000">
