@@ -80,6 +80,7 @@
 
 /* Base Reset */
 html, body, #root {
+  height: 100% !important;
   background-color: var(--bg-system) !important;
   color: var(--text-dark) !important;
   font-family: var(--font-sans) !important;
@@ -102,17 +103,20 @@ html, body, #root {
 .studio-shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100vh !important;
+  max-height: 100vh !important;
   width: 100vw;
-  overflow: hidden;
+  overflow: hidden !important;
   background-color: var(--bg-system);
 }
 
 .studio-body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  display: flex !important;
+  flex: 1 1 0% !important;
+  height: calc(100vh - 48px) !important;
+  max-height: calc(100vh - 48px) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
   background-color: var(--bg-system);
 }
 
@@ -277,31 +281,28 @@ html, body, #root {
    MAIN WORKSPACE AREA — UNIVERSAL SCROLL VIEWPORT (ALL TABS SCROLL SMOOTHLY)
    ============================================================================ */
 .studio-viewport {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
   overflow-y: auto !important;
-  overflow-x: hidden;
+  overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
-  display: flex;
-  flex-direction: column;
+  display: block !important;
   background-color: var(--bg-system);
 }
 
 .studio-viewport-full {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-  display: flex;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
   flex-direction: column;
   background-color: #181818;
-}
-
-.studio-viewport > * {
-  flex-shrink: 0;
 }
 
 .main-content {

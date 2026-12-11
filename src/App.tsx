@@ -320,7 +320,7 @@ function AppContent() {
         </button>
       </header>
 
-      <div className="studio-body app-container">
+      <div className="studio-body">
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab}
