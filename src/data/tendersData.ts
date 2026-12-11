@@ -34,6 +34,25 @@ export interface TenderFloorCalc {
   recommendedBid: number;
 }
 
+export interface TenderLineItem {
+  id: string;
+  name: string;
+  format: string;
+  paper: string;
+  qty: number;
+  shippedQty: number;
+  unitCost: number;
+  unitPrice: number;
+}
+
+export interface TenderActivityEvent {
+  id: string;
+  timestamp: string;
+  tenderId?: string;
+  text: string;
+  severity: 'info' | 'success' | 'warning';
+}
+
 export interface TenderItem {
   id: string;
   prozorroId: string; // e.g. UA-2026-11-28-004512-a
@@ -58,6 +77,7 @@ export interface TenderItem {
   notes: string;
   checklist: TenderTechChecklist;
   floorCalc?: TenderFloorCalc;
+  lineItems?: TenderLineItem[];
   prozorroUrl: string;
   zakupivliUrl: string;
 }
@@ -372,8 +392,20 @@ export const INITIAL_TENDERS: TenderItem[] = [
       paymentTermsSafe: true
     },
     prozorroUrl: 'https://prozorro.gov.ua/tender/UA-2026-11-15-003208-a',
-    zakupivliUrl: 'https://zakupivli.pro/gov/tenders/UA-2026-11-15-003208-a'
+    zakupivliUrl: 'https://zakupivli.pro/gov/tenders/UA-2026-11-15-003208-a',
+    lineItems: [
+      { id: 'li-5-1', name: 'Навчально-методичний посібник А5 (64 стор., скоба)', format: '148×210 мм', paper: 'Офсет 80 г/м²', qty: 1200, shippedQty: 1200, unitCost: 34.5, unitPrice: 48.0 },
+      { id: 'li-5-2', name: 'Робочий зошит студента А5 (48 стор., скоба)', format: '148×210 мм', paper: 'Офсет 80 г/м²', qty: 800, shippedQty: 400, unitCost: 26.2, unitPrice: 36.5 }
+    ]
   }
+];
+
+export const INITIAL_TENDER_EVENTS: TenderActivityEvent[] = [
+  { id: 'ev-1', timestamp: '11.12, 10:42', tenderId: 'tnd-5', text: 'Часткове відвантаження по тендеру ВНТУ (1 600 з 2 000 шт)', severity: 'success' },
+  { id: 'ev-2', timestamp: '10.12, 16:15', tenderId: 'tnd-4', text: 'Подано пропозицію на Zakupivli.Pro (АТ «Вінницяобленерго»)', severity: 'info' },
+  { id: 'ev-3', timestamp: '10.12, 11:20', text: 'Протерміновано повернення застави БГ — Держгеокадастр (12 400 ₴)', severity: 'warning' },
+  { id: 'ev-4', timestamp: '09.12, 14:05', tenderId: 'tnd-1', text: 'Зафіксовано «цінове дно» 196 452 ₴ для лоту Департаменту освіти ВМР', severity: 'info' },
+  { id: 'ev-5', timestamp: '09.12, 09:30', tenderId: 'tnd-3', text: 'Новий лот CPV 22810000-1: КНП «ВОКЛ ім. Пирогова» (164 000 ₴)', severity: 'info' }
 ];
 
 export const INITIAL_CERTIFICATES: TenderCertificate[] = [
