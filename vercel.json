@@ -2,20 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "functions": {
-    "api/roll_labels.py": {
-      "includeFiles": "{roll_samples/**,roll_core/**}"
-    }
-  },
   "rewrites": [
-    {
-      "source": "/api/roll-labels/:match*",
-      "destination": "/api/roll_labels.py?__path__=/api/:match*"
-    },
-    {
-      "source": "/download/:match*",
-      "destination": "/api/roll_labels.py?__path__=/download/:match*"
-    },
     {
       "source": "/api/(.*)",
       "destination": "/api/$1"

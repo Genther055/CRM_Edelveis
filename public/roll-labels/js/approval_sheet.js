@@ -1216,7 +1216,7 @@ async function exportApprovalPdf() {
       };
     }
 
-    const res = await fetch('/api/roll-labels/export_approval_sheet', { ...fetchOptions });
+    const res = await fetch('https://roll-fed-label-printing.vercel.app/api/export_approval_sheet', { ...fetchOptions });
     if (!res.ok) {
       const errJson = await res.json().catch(() => ({}));
       throw new Error(errJson.error || `Помилка сервера: ${res.status}`);

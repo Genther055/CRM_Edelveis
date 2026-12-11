@@ -34,15 +34,26 @@ function selectScheme(id) {
   recalculate();
 }
 
+const ROLL_API_BASE = 'https://roll-fed-label-printing.vercel.app';
+const ALLOWED_ROLL_SAMPLES = [
+  'Fresh_Cotton_150x240.pdf',
+  'Каша гречана (70x70).pdf',
+  'шампунь (лицо).pdf',
+  'Kefir_1000g_1%_US_05 (новий).png'
+];
+
 async function loadSamples() {
   try {
-    const res = await fetch('/api/roll-labels/samples');
+    const res = await fetch(`${ROLL_API_BASE}/api/samples`);
     const data = await res.json();
     const container = document.getElementById('samplesList');
     if (!container) return;
 
-    if (data.samples && data.samples.length > 0) {
-      container.innerHTML = data.samples.map((s) => `
+    const filteredSamples = (data.samples || []).filter(s => ALLOWED_ROLL_SAMPLES.includes(s.filename)).slice(0, 4);
+    const displaySamples = filteredSamples.length > 0 ? filteredSamples : (data.samples || []).slice(0, 4);
+
+    if (displaySamples.length > 0) {
+      container.innerHTML = displaySamples.map((s) => `
         <button id="sampleBtn_${encodeURIComponent(s.filename)}" 
                 onclick="selectSample('${s.filename}')" 
                 class="sample-btn flex items-center gap-2 p-1.5 text-left transition w-full group overflow-hidden active:scale-98">
@@ -57,7 +68,7 @@ async function loadSamples() {
       `).join('');
 
       // Auto-select the first sample on initial load
-      selectSample(data.samples[0].filename);
+      selectSample(displaySamples[0].filename);
     }
   } catch (err) {
     console.error('Failed to load samples:', err);
@@ -76,7 +87,7 @@ async function selectSample(filename) {
   }
 
   try {
-    const res = await fetch('/api/roll-labels/inspect', {
+    const res = await fetch(`${ROLL_API_BASE}/api/inspect`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filename, type: 'sample' })
@@ -236,7 +247,7 @@ async function recalculate() {
   };
 
   try {
-    const res = await fetch('/api/roll-labels/calculate', {
+    const res = await fetch(`${ROLL_API_BASE}/api/calculate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -797,7 +808,7 @@ async function uploadFile(file) {
   }
 
   try {
-    const res = await fetch('/api/roll-labels/upload', {
+    const res = await fetch(`${ROLL_API_BASE}/api/upload`, {
       method: 'POST',
       body: formData
     });
@@ -890,7 +901,7 @@ async function exportImpositionPdf() {
       };
     }
 
-    const res = await fetch('/api/roll-labels/export_pdf', fetchOptions);
+    const res = await fetch(`${ROLL_API_BASE}/api/export_pdf`, fetchOptions);
 
     if (!res.ok) {
       let errMsg = '';
