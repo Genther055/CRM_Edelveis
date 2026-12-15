@@ -2193,7 +2193,7 @@ export const Deals: React.FC = () => {
                           <option value="Іван (Палітурник)">Іван (Палітурник)</option>
                           <option value="Сергій (Оператор)">Сергій (Оператор)</option>
                           <option value="Віктор (Менеджер)">Віктор (Менеджер)</option>
-                          <option value="Працівник А (Адміністратор)">Працівник А (Адміністратор)</option>
+                          <option value="Адміністратор">Адміністратор</option>
                         </select>
                       </div>
                     </div>

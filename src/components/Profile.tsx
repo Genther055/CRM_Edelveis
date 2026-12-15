@@ -47,10 +47,10 @@ export const Profile: React.FC = () => {
   const [activeCategories, setActiveCategories] = useState<string[]>(['Адміністрування', 'Розрахунок замовлень']);
 
   // Basic info state
-  const [fullName, setFullName] = useState(currentUser?.name || 'Працівник А');
-  const [nickname, setNickname] = useState('Employee A');
-  const [workingEmail, setWorkingEmail] = useState('employee.a@example.com');
-  const [position, setPosition] = useState('Технолог, оператор рулонної етикетки');
+  const [fullName, setFullName] = useState(currentUser?.name || 'Адміністратор');
+  const [nickname, setNickname] = useState('admin');
+  const [workingEmail, setWorkingEmail] = useState('admin@alfa-omega.vn.ua');
+  const [position, setPosition] = useState('');
   const [employmentDay, setEmploymentDay] = useState('06.03.2026');
   const [birthday, setBirthday] = useState('27 Кві 2004');
   const [personalPhone, setPersonalPhone] = useState('+38 (096) 698-6820');
@@ -212,10 +212,12 @@ export const Profile: React.FC = () => {
 
           <div>
             <h1 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-dark)', margin: 0 }}>{fullName}</h1>
-            <p style={{ fontSize: '13px', color: 'var(--text-medium)', marginTop: '4px', margin: 0 }}>{position} • Поліграфія Вінниця</p>
+            <p style={{ fontSize: '13px', color: 'var(--text-medium)', marginTop: '4px', margin: 0 }}>
+              {position ? `${position} • Поліграфія Вінниця` : 'Поліграфія Вінниця'}
+            </p>
             <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
               <span className="ios-badge ios-badge-blue">
-                {employmentStatus === 'Active' ? '🟢 Працює (Активний)' : employmentStatus === 'Hold' ? '🟠 На паузі / Відпустка' : employmentStatus === 'Freelancer' ? '🔵 Фрілансер' : '🔴 Звільнений'}
+                {employmentStatus === 'Active' ? 'Працює (Активний)' : employmentStatus === 'Hold' ? 'На паузі / Відпустка' : employmentStatus === 'Freelancer' ? 'Фрілансер' : 'Звільнений'}
               </span>
             </div>
           </div>

@@ -545,7 +545,7 @@ export const Clients: React.FC = () => {
                     <div style={{ width: '18px', height: '18px', borderRadius: '50%', backgroundColor: 'var(--primary)', color: '#fff', fontSize: '8px', fontWeight: '800', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       В
                     </div>
-                    <span style={{ fontWeight: '600', color: 'var(--text-dark)' }}>Працівник А</span>
+                    <span style={{ fontWeight: '600', color: 'var(--text-dark)' }}>Адміністратор</span>
                   </div>
                 </div>
 

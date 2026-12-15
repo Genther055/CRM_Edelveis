@@ -121,7 +121,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const initialUsers: User[] = [
-  { id: '1', username: 'admin', role: 'admin', name: 'Керівництво (Директор)' },
+  { id: '1', username: 'admin', role: 'admin', name: 'Адміністратор' },
   { id: 'emp-19', username: 'shyndyruk_v', role: 'admin', name: 'Шиндирук В.Д. (Рулонка)' },
   { id: '2', username: 'manager', role: 'manager', name: 'Нетребич Людмила Анатоліївна' },
   { id: 'emp-13', username: 'technolog', role: 'manager', name: 'Іванюк Вадим Олександрович' },
@@ -329,7 +329,7 @@ const initialMaterials: Material[] = [
     reserved: 500, 
     unit: 'арк.',
     salesLog: [
-      { id: '2', date: '2026-07-24', employee: 'Працівник А', quantity: 1000, dealId: '2', dealName: 'Флаєри еко' }
+      { id: '2', date: '2026-07-24', employee: 'Адміністратор', quantity: 1000, dealId: '2', dealName: 'Флаєри еко' }
     ]
   },
   { 
@@ -497,7 +497,7 @@ const initialOrders: Order[] = [
     paymentStatus: 'partial',
     prepayment: 800.0,
     createdAt: '2026-07-24T08:15:00Z',
-    createdBy: 'Працівник А',
+    createdBy: 'Адміністратор',
     ttnNumber: '59000845911223',
     ttnStatus: 'created',
     customFieldValues: {},
@@ -583,7 +583,7 @@ const initialTasksData: TaskItem[] = [
     clientName: 'ПРАТ «ЕкоСок»',
     dealName: 'Замовлення №1502 — Буклети',
     dealId: '2',
-    createdBy: 'Працівник А (Адміністратор)',
+    createdBy: 'Адміністратор',
     autoTriggered: true,
     stageTrigger: 'Склад'
   },
@@ -613,7 +613,7 @@ const initialTasksData: TaskItem[] = [
     deadline: getRelativeDateStr(-1), // Overdue!
     deadlineTime: '18:00',
     priority: 'high',
-    assignee: 'Працівник А (Адміністратор)',
+    assignee: 'Адміністратор',
     checklist: [
       { id: 'c8', text: 'Виставити рахунок-специфікацію', checked: true },
       { id: 'c9', text: 'Підтвердити надходження коштів на р/р ПриватБанку', checked: false }
@@ -622,7 +622,7 @@ const initialTasksData: TaskItem[] = [
     createdAt: getRelativeDateStr(-2),
     clientName: 'ТОВ «МЕД-СЕРВІС»',
     dealName: 'Замовлення №9941 — Буклети',
-    createdBy: 'Працівник А (Адміністратор)'
+    createdBy: 'Адміністратор'
   }
 ];
 
@@ -649,7 +649,7 @@ const initialNotesData: NoteItem[] = [
     id: 'N-102',
     targetType: 'deal',
     targetId: '1',
-    author: 'Працівник А (Адміністратор)',
+    author: 'Адміністратор',
     authorRole: 'Адміністратор',
     text: 'Узгоджено терміновий друк за 24 години без додаткової націнки за умови 100% передплати.',
     createdAt: new Date(Date.now() - 86400000).toISOString(),
@@ -952,6 +952,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const parsed = JSON.parse(savedUser);
           if (parsed.username === 'admin') {
             parsed.role = 'admin';
+            parsed.name = 'Адміністратор';
+            localStorage.setItem('crm_user', JSON.stringify(parsed));
           } else if (parsed.username === 'manager' || parsed.username === 'technolog') {
             parsed.role = 'manager';
           }

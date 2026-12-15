@@ -80,7 +80,7 @@ export const Tasks: React.FC = () => {
       createdAt: new Date().toISOString().split('T')[0],
       clientName: selectedClient || undefined,
       dealName: selectedDeal || undefined,
-      createdBy: currentUser?.name || 'Працівник А (Адміністратор)',
+      createdBy: currentUser?.name || 'Адміністратор',
       autoTriggered: enableAutoTrigger,
       stageTrigger: enableAutoTrigger ? selectedTriggerStage : undefined
     });
@@ -106,7 +106,7 @@ export const Tasks: React.FC = () => {
     }));
   };
 
-  const currentUserName = currentUser?.name || 'Працівник А (Адміністратор)';
+  const currentUserName = currentUser?.name || 'Адміністратор';
   const todayStr = new Date().toISOString().split('T')[0];
 
   const getPastDateStr = (daysAgo: number) => {
@@ -697,7 +697,7 @@ export const Tasks: React.FC = () => {
                     <option value="Іван (Палітурник)">Іван (Палітурник)</option>
                     <option value="Сергій (Оператор)">Сергій (Оператор)</option>
                     <option value="Віктор (Менеджер)">Віктор (Менеджер)</option>
-                    <option value="Працівник А (Адміністратор)">Працівник А (Адміністратор)</option>
+                    <option value="Адміністратор">Адміністратор</option>
                   </select>
                 </div>
               </div>

@@ -61,7 +61,7 @@ export const Settings: React.FC = () => {
 
   const [members] = useState<TeamMember[]>(
     [
-      { id: '1', name: 'Працівник А (Директор)', email: 'worker.a@example.com', role: 'admin', branch: 'Головний офіс' },
+      { id: '1', name: 'Адміністратор', email: 'admin@alfa-omega.vn.ua', role: 'admin', branch: 'Головний офіс' },
       { id: '2', name: 'Працівник Е (Старший менеджер)', email: 'worker.f@example.com', role: 'manager', branch: 'Головний офіс' },
       { id: '3', name: 'Працівник Д (Друкар-оператор)', email: 'worker.e@example.com', role: 'operator', branch: 'Головний офіс' }
     ]
@@ -547,7 +547,7 @@ export const Settings: React.FC = () => {
                         🟢 Розробник Маркетолог
                       </th>
                       <th style={{ textAlign: 'center', padding: '10px 14px', width: '180px', color: '#10b981', fontWeight: '800' }}>
-                        🟢 Працівник А Оператор
+                        Адміністратор
                       </th>
                       <th style={{ textAlign: 'center', padding: '10px 14px', width: '180px', color: '#10b981', fontWeight: '800' }}>
                         🟢 Працівник Б Старший друкар
