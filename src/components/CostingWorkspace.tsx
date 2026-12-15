@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import ExcelJS from 'exceljs';
 import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
+import { COSTING_UPDATED_EVENT } from '../utils/costingBridge';
 import {
   Plus,
   Trash2,
@@ -601,10 +602,11 @@ export const CostingWorkspace: React.FC = () => {
   const [snapshotNote, setSnapshotNote] = useState('');
   const [savedToast, setSavedToast] = useState(false);
 
-  // Auto-save working draft to localStorage
+  // Auto-save working draft to localStorage & notify Calculator live
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ machines, materials, overheads, postpress, finance }));
+      window.dispatchEvent(new Event(COSTING_UPDATED_EVENT));
     } catch {
       // ignore storage quota errors
     }

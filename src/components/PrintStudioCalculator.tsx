@@ -4,6 +4,7 @@ import html2pdf from 'html2pdf.js';
 import { RollLabels } from './RollLabels';
 import { CostingWorkspace } from './CostingWorkspace';
 import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
+import { loadLiveCostingModel, COSTING_UPDATED_EVENT, type LiveCostingModel } from '../utils/costingBridge';
 import {
   Search,
   RotateCcw,
@@ -260,12 +261,27 @@ interface RunCalcParams {
   marginPct: number;
   includeVat: boolean;
   tariffs: StudioTariffs;
+  liveCosting?: LiveCostingModel | null;
 }
 
 function runEngineeringCalculation(p: RunCalcParams) {
   const imp = computeImposition(p.widthMm, p.heightMm, p.bleedMm, p.techMode);
-  const paper = PAPER_CATALOG.find(x => x.id === p.paperId) || PAPER_CATALOG[1];
-  const coverPaper = PAPER_CATALOG.find(x => x.id === p.coverPaperId);
+  const basePaper = PAPER_CATALOG.find(x => x.id === p.paperId) || PAPER_CATALOG[1];
+  const paper: PaperSpec = p.liveCosting
+    ? {
+        ...basePaper,
+        priceKg: p.liveCosting.paperPriceKgOverrides[basePaper.id] ?? basePaper.priceKg,
+        priceSqm: p.liveCosting.paperPriceSqmOverrides[basePaper.id] ?? basePaper.priceSqm
+      }
+    : basePaper;
+  const baseCoverPaper = PAPER_CATALOG.find(x => x.id === p.coverPaperId);
+  const coverPaper: PaperSpec | undefined = baseCoverPaper && p.liveCosting
+    ? {
+        ...baseCoverPaper,
+        priceKg: p.liveCosting.paperPriceKgOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceKg,
+        priceSqm: p.liveCosting.paperPriceSqmOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceSqm
+      }
+    : baseCoverPaper;
   const isMulti = p.product.isMultipage;
   const isDuplex = p.colorMode === '4+4' || p.colorMode === '1+1';
   const isColor = p.colorMode === '4+4' || p.colorMode === '4+0';
@@ -338,6 +354,17 @@ function runEngineeringCalculation(p: RunCalcParams) {
   const costMakeready = Math.round(totalMakereadies * makereadyRate);
 
   const totalPressSheets = grossBlockSheets + grossCoverSheets;
+  // Попередній розпуск базових аркушів A1 на друкарський формат (B2 = 2 шт з A1, SRA3 = 4 шт з A1)
+  const a1BaseSheets = (p.techMode === 'B2' || p.techMode === 'SRA3')
+    ? Math.ceil(totalPressSheets / (p.techMode === 'B2' ? 2 : 4))
+    : 0;
+  const costA1Precut = (a1BaseSheets > 0 && p.liveCosting && (p.liveCosting.a1PrecutPer1000 > 0 || p.liveCosting.a1PrecutMinFee > 0))
+    ? Math.max(
+        Math.round(p.liveCosting.a1PrecutMinFee),
+        Math.round((a1BaseSheets / 1000) * p.liveCosting.a1PrecutPer1000)
+      )
+    : 0;
+
   let costPrintRun = 0;
   let printRunFormula = '';
   let printRunTariffKey: keyof StudioTariffs | null = null;
@@ -426,6 +453,7 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ...(totalPlates > 0 ? [{ id: 'ctp', section: 'Матеріал', name: 'Офсетні пластини CTP B2', detail: `${blockPlates} блок + ${coverPlates} обкл.`, tariffKey: 'ctpPlateB2' as keyof StudioTariffs, tariffVal: p.tariffs.ctpPlateB2, sum: costCtpPlate }] : []),
     ...(totalPlates > 0 ? [{ id: 'ctp_copy', section: '1С #1', name: 'Копіювання форм (експонування)', detail: `${totalPlates} форм`, tariffKey: 'ctpCopy1C' as keyof StudioTariffs, tariffVal: p.tariffs.ctpCopy1C, sum: costCtpCopy }] : []),
     ...(totalPlates > 0 ? [{ id: 'ctp_mount', section: '1С #2', name: 'Монтаж плівок (лавсанових)', detail: `${totalPlates} форм`, tariffKey: 'ctpMount1C' as keyof StudioTariffs, tariffVal: p.tariffs.ctpMount1C, sum: costCtpMount }] : []),
+    ...(costA1Precut > 0 ? [{ id: 'a1_precut', section: 'Розпуск A1', name: 'Попередня порізка аркушів A1 на формат машини', detail: `${a1BaseSheets.toLocaleString('uk-UA')} арк A1 → ${p.techMode}`, tariffKey: null, tariffVal: p.liveCosting?.a1PrecutPer1000 || 0, sum: costA1Precut }] : []),
     ...(totalMakereadies > 0 ? [{ id: 'makeready', section: '1С цех', name: 'Приладка офсетної машини B2', detail: `${signatures} зош. + ${hasSeparateCover ? 1 : 0} обкл.`, tariffKey: (isColor ? 'makereadyB2Color' : 'makereadyB2Bw') as keyof StudioTariffs, tariffVal: makereadyRate, sum: costMakeready }] : []),
     { id: 'print_run', section: 'Цех', name: `Тиражні листопрогони (${p.techMode}, ${p.colorMode})`, detail: printRunFormula, tariffKey: printRunTariffKey, tariffVal: printRunTariffVal, sum: costPrintRun },
     ...(costFolding > 0 ? [{ id: 'fold', section: '1С #7', name: 'Фальцювання зошитів / згинів', detail: `${foldsCount.toLocaleString('uk-UA')} згинів`, tariffKey: 'folding1C' as keyof StudioTariffs, tariffVal: p.tariffs.folding1C, sum: costFolding }] : []),
@@ -439,14 +467,22 @@ function runEngineeringCalculation(p: RunCalcParams) {
   ];
 
   const materialsSum = costBlockPaper + costCoverPaper + costBoard + costCtpPlate;
-  const prepressSum = costCtpCopy + costCtpMount + costMakeready;
+  const prepressSum = costCtpCopy + costCtpMount + costMakeready + costA1Precut;
   const postpressSum = costFolding + costGathering + costCreasing + costLam + costBinding + costHardcover + costTrimming + costPacking;
   const directCost = materialsSum + prepressSum + costPrintRun + postpressSum;
-  const overheadCost = Math.round(directCost * (p.overheadPct / 100));
-  const factoryCost = directCost + overheadCost;
+  const defectReservePct = p.liveCosting ? p.liveCosting.defectReservePct : 0;
+  const defectReserveCost = defectReservePct > 0 ? Math.round(directCost * (defectReservePct / 100)) : 0;
+  // Коли активна модель «Розрахунки», ЗВР накладається на додану вартість цеху (друк + препрес + постдрук), а не на дорогий папір
+  const valueAddedBase = prepressSum + costPrintRun + postpressSum;
+  const effectiveOverheadPct = p.liveCosting && p.liveCosting.overheadPct > 0 ? p.liveCosting.overheadPct : p.overheadPct;
+  const overheadCost = p.liveCosting && p.liveCosting.overheadPct > 0
+    ? Math.round(valueAddedBase * (effectiveOverheadPct / 100))
+    : Math.round(directCost * (effectiveOverheadPct / 100));
+  const factoryCost = directCost + defectReserveCost + overheadCost;
   const marginAmount = Math.round(factoryCost * (p.marginPct / 100));
   const priceNoVat = factoryCost + marginAmount;
-  const vatAmount = p.includeVat ? Math.round(priceNoVat * 0.2) : 0;
+  const vatRate = p.liveCosting ? p.liveCosting.vatPct / 100 : 0.2;
+  const vatAmount = p.includeVat ? Math.round(priceNoVat * vatRate) : 0;
   const finalPrice = priceNoVat + vatAmount;
   const unitPrice = Number((finalPrice / qty).toFixed(2));
 
@@ -560,6 +596,25 @@ export const PrintStudioCalculator: React.FC = () => {
     setShowCatalogPopover(false);
   };
 
+  const [useLiveCosting, setUseLiveCosting] = useState<boolean>(true);
+  const [liveCosting, setLiveCosting] = useState<LiveCostingModel | null>(() => loadLiveCostingModel());
+
+  useEffect(() => {
+    const refresh = () => setLiveCosting(loadLiveCostingModel());
+    window.addEventListener(COSTING_UPDATED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(COSTING_UPDATED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+
+  const activeLiveCosting = useLiveCosting ? liveCosting : null;
+  const effectiveTariffs: StudioTariffs = useMemo(
+    () => (activeLiveCosting ? { ...tariffs, ...activeLiveCosting.tariffOverrides } : tariffs),
+    [tariffs, activeLiveCosting]
+  );
+
   // Primary calculation
   const calc = useMemo(
     () =>
@@ -580,9 +635,10 @@ export const PrintStudioCalculator: React.FC = () => {
         overheadPct,
         marginPct,
         includeVat,
-        tariffs
+        tariffs: effectiveTariffs,
+        liveCosting: activeLiveCosting
       }),
-    [activeProduct, techMode, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, tariffs]
+    [activeProduct, techMode, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]
   );
 
   // Automatic B2 Offset vs SRA3 Digital Comparison (for sheet-fed products)
@@ -604,14 +660,15 @@ export const PrintStudioCalculator: React.FC = () => {
       overheadPct,
       marginPct,
       includeVat,
-      tariffs
+      tariffs: effectiveTariffs,
+      liveCosting: activeLiveCosting
     };
     const b2 = runEngineeringCalculation({ ...base, techMode: 'B2' });
     const sra3 = runEngineeringCalculation({ ...base, techMode: 'SRA3' });
     const cheaper: 'B2' | 'SRA3' = b2.finalPrice <= sra3.finalPrice ? 'B2' : 'SRA3';
     const diff = Math.abs(b2.finalPrice - sra3.finalPrice);
     return { b2, sra3, cheaper, diff };
-  }, [activeProduct, techMode, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, tariffs]);
+  }, [activeProduct, techMode, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
 
   // 5-Tier Quantity Pricing Grid
   const tierMatrix = useMemo(() => {
@@ -634,11 +691,12 @@ export const PrintStudioCalculator: React.FC = () => {
         overheadPct,
         marginPct,
         includeVat,
-        tariffs
+        tariffs: effectiveTariffs,
+        liveCosting: activeLiveCosting
       });
       return { qty: q, unitPrice: res.unitPrice, finalPrice: res.finalPrice, factoryCost: res.factoryCost };
     });
-  }, [activeProduct, techMode, widthMm, heightMm, bleedMm, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, tariffs]);
+  }, [activeProduct, techMode, widthMm, heightMm, bleedMm, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
 
   // Grouped catalog for popover
   const groupedCatalog = useMemo(() => {
@@ -766,6 +824,49 @@ export const PrintStudioCalculator: React.FC = () => {
         <CostingWorkspace />
       ) : (
       <>
+      {/* LIVE COSTING MODEL SYNC BAR */}
+      {liveCosting && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '10px',
+            padding: '8px 14px',
+            marginBottom: '12px',
+            borderRadius: '8px',
+            border: '1px solid var(--border-light)',
+            backgroundColor: 'var(--bg-card-subtle)',
+            fontSize: '12px'
+          }}
+        >
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 500, color: 'var(--text-dark)' }}>
+            <input
+              type="checkbox"
+              checked={useLiveCosting}
+              onChange={e => setUseLiveCosting(e.target.checked)}
+            />
+            <span>Рахувати за живими тарифами з вкладки «Розрахунки»</span>
+          </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-medium)' }}>
+            <span>ЗВР: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.overheadPct}%</strong></span>
+            <span>Брак: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.defectReservePct}%</strong></span>
+            <span>Клік C7090: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.summaryMetrics.clickC7090Total} ₴</strong></span>
+            <span>CTP: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.summaryMetrics.ctpPrice} ₴</strong></span>
+            <span>Розпуск A1: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.a1PrecutPer1000} ₴/1000</strong></span>
+            <button
+              type="button"
+              onClick={() => handleSwitchCalcMode('costing')}
+              className="ios-btn ios-btn-secondary ios-btn-small"
+              style={{ fontFamily: 'var(--font-sans)' }}
+            >
+              Змінити тарифи
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ================================================================= */}
       {/* TOP PRODUCT SELECTOR STRIP (NO DOUBLE SIDEBAR!)                   */}
       {/* ================================================================= */}
