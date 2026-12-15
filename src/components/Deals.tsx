@@ -85,7 +85,7 @@ export const Deals: React.FC = () => {
   const [createLinkedTask, setCreateLinkedTask] = useState(true);
   const [taskTitle, setTaskTitle] = useState('');
   const [taskType, setTaskType] = useState<TaskItem['type']>('Перевірка макета');
-  const [taskAssignee, setTaskAssignee] = useState('Анна (Дизайнер)');
+  const [taskAssignee, setTaskAssignee] = useState('Бабій Владислав (Дизайнер)');
   const [taskDeadline, setTaskDeadline] = useState(new Date().toISOString().split('T')[0]);
   const [taskDeadlineTime, setTaskDeadlineTime] = useState('15:00');
   const [taskPriority, setTaskPriority] = useState<TaskItem['priority']>('medium');

@@ -101,7 +101,7 @@ interface CostingSnapshot {
   finance: FinanceSettings;
 }
 
-const STORAGE_KEY = 'edelveis_costing_workspace_v2';
+const STORAGE_KEY = 'edelveis_costing_workspace_v3';
 const SNAPSHOTS_KEY = 'edelveis_costing_snapshots_v1';
 
 // Pre-populated with REAL equipment park of ТОВ «Альфа і Омега» + realistic 2026 Ukrainian market benchmark numbers (fully editable)
@@ -391,12 +391,14 @@ const MARKET_OVERHEADS: OverheadRow[] = [
   { id: 'ov-water', group: 'Приміщення та комуналка', name: 'Вода та каналізація', unit: 'грн/міс', monthlyCost: '6500', note: 'Господарські та технологічні потреби' },
   { id: 'ov-elec-gen', group: 'Приміщення та комуналка', name: 'Електроенергія загальна (освітлення, вентиляція, офіс, комп’ютери)', unit: 'грн/міс', monthlyCost: '28000', note: 'Окрім прямого споживання верстатів' },
   { id: 'ov-sec', group: 'Приміщення та комуналка', name: 'Охорона, інтернет, вивіз сміття/макулатури, госптовари', unit: 'грн/міс', monthlyCost: '14000', note: '' },
-  // Офіс та управління
-  { id: 'ov-sal-dir', group: 'Офіс та управління (ЗП)', name: 'Керівництво / Дирекція', unit: 'грн/міс', monthlyCost: '95000', applyEsv: true, note: 'Автоматично додасть ЄСВ 22%' },
-  { id: 'ov-sal-mgr', group: 'Офіс та управління (ЗП)', name: 'Менеджери з продажу (базові ставки)', unit: 'грн/міс', monthlyCost: '90000', applyEsv: true, note: '3–4 менеджери, бонуси окремо' },
-  { id: 'ov-sal-pre', group: 'Офіс та управління (ЗП)', name: 'Дизайнери / Prepress / Верстка', unit: 'грн/міс', monthlyCost: '56000', applyEsv: true, note: '2 спеціалісти' },
-  { id: 'ov-sal-acc', group: 'Офіс та управління (ЗП)', name: 'Бухгалтерія / Фінанси / Кадри', unit: 'грн/міс', monthlyCost: '42000', applyEsv: true, note: '' },
-  { id: 'ov-sal-log', group: 'Офіс та управління (ЗП)', name: 'Склад, комірник, водій, прибирання', unit: 'грн/міс', monthlyCost: '58000', applyEsv: true, note: '' },
+  // Офіс та управління (реальний штат: 43 співробітники + дирекція)
+  { id: 'ov-sal-dir', group: 'Офіс та управління (ЗП)', name: 'Керівництво / Дирекція (адмін-доступ)', unit: 'грн/міс', monthlyCost: '110000', applyEsv: true, note: 'Автоматично додасть ЄСВ 22%' },
+  { id: 'ov-sal-mgr', group: 'Офіс та управління (ЗП)', name: 'Менеджери та юрист (7 ос.)', unit: 'грн/міс', monthlyCost: '175000', applyEsv: true, note: 'Нетребич, Олефіренко, Пилипенко, Постоюк Т., Ратушняк, Соловйова, Дончик' },
+  { id: 'ov-sal-pre', group: 'Офіс та управління (ЗП)', name: 'Дизайнери / Prepress (5 ос.)', unit: 'грн/міс', monthlyCost: '125000', applyEsv: true, note: 'Бабій, Колесніченко Д., Плеканчук, Спиця, Фаренюк' },
+  { id: 'ov-sal-tech', group: 'Офіс та управління (ЗП)', name: 'Технологи виробництва та рулонки (3 ос.)', unit: 'грн/міс', monthlyCost: '90000', applyEsv: true, note: 'Іванюк В., Костенюк Н., Тимчишин А.' },
+  { id: 'ov-sal-acc', group: 'Офіс та управління (ЗП)', name: 'Бухгалтерія (3 ос.)', unit: 'грн/міс', monthlyCost: '78000', applyEsv: true, note: 'Бальзан М.В., Дробович Н.І., Петрик М.А.' },
+  { id: 'ov-sal-bind', group: 'Офіс та управління (ЗП)', name: 'Палітурний цех — палітурниці (10 ос.)', unit: 'грн/міс', monthlyCost: '190000', applyEsv: true, note: 'Бойчук, Бондар, Бондаренко, Гаврилюк, Забіяка, Зубко, Одажий, Савченко, Стасенко, Тадля' },
+  { id: 'ov-sal-log', group: 'Офіс та управління (ЗП)', name: 'Склад, водії та прибирання (6 ос.)', unit: 'грн/міс', monthlyCost: '126000', applyEsv: true, note: 'Мороз (зав. складу), Козаченко, Постоюк С., Горобець, Островський, Коваль' },
   // Комерційні та резерви
   { id: 'ov-soft', group: 'Комерційні та резерви', name: 'ПЗ, CRM, 1С, хостинг, телефонія, ліцензії', unit: 'грн/міс', monthlyCost: '12000', note: '' },
   { id: 'ov-mkt', group: 'Комерційні та резерви', name: 'Маркетинг, сайт, реклама, тендерні майданчики', unit: 'грн/міс', monthlyCost: '22000', note: '' },
@@ -1035,7 +1037,7 @@ export const CostingWorkspace: React.FC = () => {
                 Парк обладнання «Альфа і Омега» — розрахунок машино-години (BHR)
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-medium)' }}>
-                BHR = (Амортизація + Сервіс + Розхідники + Електрика + Площа + ЗП×(1+ЄСВ)) ÷ Реальні робочі год/міс
+                BHR = (Амортизація + Сервіс + Розхідники + Електрика + Площа + ЗП×(1+ЄСВ)) ÷ Реальні робочі год/міс · Штат операторів (9 ос.): друкарі Бурдига, Горобчук, Кириленко, Колесніченко Є., Молдаховський, Чернов; різальник Маркович; рулонка Шиндирук, Перегончук.
               </div>
             </div>
             <button type="button" onClick={addMachine} className="ios-btn ios-btn-secondary ios-btn-small">

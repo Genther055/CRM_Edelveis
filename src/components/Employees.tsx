@@ -14,16 +14,18 @@ import {
   Unlock
 } from 'lucide-react';
 import { blockUser, unblockUser, isUserBlocked } from '../utils/security';
+import { STAFF_ROSTER, STAFF_DEPARTMENTS, type StaffDepartment } from '../data/staffRoster';
 
 interface Employee {
   id: string;
   name: string;
   username: string;
-  role: 'Директор' | 'Бухгалтер' | 'Менеджер замовлень' | 'Дизайнер' | 'Друкар офсетного друку' | 'Оператор цифрового друку' | 'Палітурник / Порізчик' | 'Кур\'єр' | 'Технолог, оператор рулонної етикетки';
+  role: string;
+  department: StaffDepartment;
+  extraDepartment?: string;
+  crmRole: 'admin' | 'manager' | 'operator';
   phone: string;
   email: string;
-  birthday: string;
-  hireDate: string;
   status: 'Активний' | 'Відпустка' | 'Лікарняний' | 'Заблоковано (Звільнений)';
   activeDealsCount: number;
   activeClientsCount: number;
@@ -35,34 +37,28 @@ export const Employees: React.FC = () => {
   const [filterRole, setFilterRole] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
 
-  const [employees, setEmployees] = useState<Employee[]>([
-    { id: '1', name: 'Працівник А (Директор)', username: 'admin', role: 'Директор', phone: '+38 (067) 111-2233', email: 'worker.a@edelveis.vn.ua', birthday: '14.05.1989', hireDate: '12.01.2024', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '2', name: 'Працівник Б (Технолог)', username: 'technolog', role: 'Технолог, оператор рулонної етикетки', phone: '+38 (096) 698-6820', email: 'worker.b@edelveis.vn.ua', birthday: '27.04.2004', hireDate: '06.03.2026', status: 'Активний', activeDealsCount: 4, activeClientsCount: 8 },
-    { id: '3', name: 'Працівник В (Бухгалтер)', username: 'accountant', role: 'Бухгалтер', phone: '+38 (050) 222-3344', email: 'worker.c@edelveis.vn.ua', birthday: '08.12.1978', hireDate: '15.02.2023', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '4', name: 'Працівник Г (Дизайнер)', username: 'designer_g', role: 'Дизайнер', phone: '+38 (093) 333-4455', email: 'worker.d@edelveis.vn.ua', birthday: '21.09.1994', hireDate: '10.05.2024', status: 'Активний', activeDealsCount: 6, activeClientsCount: 12 },
-    { id: '5', name: 'Працівник Д (Друкар)', username: 'operator', role: 'Друкар офсетного друку', phone: '+38 (067) 444-5566', email: 'worker.e@edelveis.vn.ua', birthday: '03.02.1985', hireDate: '01.09.2022', status: 'Активний', activeDealsCount: 8, activeClientsCount: 0 },
-    { id: '6', name: 'Працівник Е (Менеджер)', username: 'manager', role: 'Менеджер замовлень', phone: '+38 (096) 555-6677', email: 'worker.f@edelveis.vn.ua', birthday: '30.07.1996', hireDate: '18.11.2024', status: 'Активний', activeDealsCount: 14, activeClientsCount: 28 },
-    { id: '7', name: 'Працівник Є (Порізчик)', username: 'cutter', role: 'Палітурник / Порізчик', phone: '+38 (050) 666-7788', email: 'worker.g@edelveis.vn.ua', birthday: '18.06.1991', hireDate: '12.03.2023', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '8', name: 'Працівник Ж (Дизайнер)', username: 'designer_zh', role: 'Дизайнер', phone: '+38 (093) 777-8899', email: 'worker.h@edelveis.vn.ua', birthday: '05.11.1999', hireDate: '01.10.2025', status: 'Відпустка', activeDealsCount: 2, activeClientsCount: 5 },
-    { id: '9', name: 'Працівник З (Цифровий друк)', username: 'digital_print', role: 'Оператор цифрового друку', phone: '+38 (067) 888-9900', email: 'worker.i@edelveis.vn.ua', birthday: '12.01.1993', hireDate: '04.04.2024', status: 'Активний', activeDealsCount: 5, activeClientsCount: 0 },
-    { id: '10', name: 'Працівник И (Друкар)', username: 'printer_y', role: 'Друкар офсетного друку', phone: '+38 (096) 999-0011', email: 'worker.j@edelveis.vn.ua', birthday: '27.03.1982', hireDate: '15.08.2022', status: 'Лікарняний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '11', name: 'Працівник І (Порізчик)', username: 'cutter_i', role: 'Палітурник / Порізчик', phone: '+38 (050) 000-1122', email: 'worker.k@edelveis.vn.ua', birthday: '14.04.1988', hireDate: '20.06.2023', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '12', name: 'Працівник Ї (Кур\'єр)', username: 'courier', role: 'Кур\'єр', phone: '+38 (093) 111-2233', email: 'worker.l@edelveis.vn.ua', birthday: '09.10.2000', hireDate: '01.12.2025', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '13', name: 'Працівник Й (Менеджер)', username: 'manager_y', role: 'Менеджер замовлень', phone: '+38 (067) 222-3344', email: 'worker.m@edelveis.vn.ua', birthday: '25.02.1991', hireDate: '15.05.2024', status: 'Активний', activeDealsCount: 11, activeClientsCount: 22 },
-    { id: '14', name: 'Працівник К (Цифровий друк)', username: 'digital_k', role: 'Оператор цифрового друку', phone: '+38 (050) 333-4455', email: 'worker.n@edelveis.vn.ua', birthday: '17.08.1995', hireDate: '10.02.2025', status: 'Активний', activeDealsCount: 3, activeClientsCount: 0 },
-    { id: '15', name: 'Працівник Л (Бухгалтер)', username: 'accountant_l', role: 'Бухгалтер', phone: '+38 (093) 444-5566', email: 'worker.o@edelveis.vn.ua', birthday: '11.01.1980', hireDate: '01.11.2023', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '16', name: 'Працівник М (Друкар)', username: 'printer_m', role: 'Друкар офсетного друку', phone: '+38 (067) 555-6677', email: 'worker.p@edelveis.vn.ua', birthday: '22.05.1987', hireDate: '05.07.2022', status: 'Відпустка', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '17', name: 'Працівник Н (Порізчик)', username: 'cutter_n', role: 'Палітурник / Порізчик', phone: '+38 (050) 666-7788', email: 'worker.q@edelveis.vn.ua', birthday: '13.09.1992', hireDate: '14.04.2024', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '18', name: 'Працівник О (Кур\'єр)', username: 'courier_o', role: 'Кур\'єр', phone: '+38 (093) 777-8899', email: 'worker.r@edelveis.vn.ua', birthday: '03.04.2001', hireDate: '10.01.2026', status: 'Активний', activeDealsCount: 0, activeClientsCount: 0 },
-    { id: '19', name: 'Працівник П (Менеджер)', username: 'manager_p', role: 'Менеджер замовлень', phone: '+38 (067) 888-9900', email: 'worker.s@edelveis.vn.ua', birthday: '19.06.1997', hireDate: '01.03.2025', status: 'Активний', activeDealsCount: 9, activeClientsCount: 19 },
-    { id: '20', name: 'Працівник Р (Цифровий друк)', username: 'digital_r', role: 'Оператор цифрового друку', phone: '+38 (050) 999-0011', email: 'worker.t@edelveis.vn.ua', birthday: '15.11.1990', hireDate: '12.09.2024', status: 'Активний', activeDealsCount: 2, activeClientsCount: 0 }
-  ]);
+  const [employees, setEmployees] = useState<Employee[]>(() =>
+    STAFF_ROSTER.map((s) => ({
+      id: s.id,
+      name: s.fullName,
+      username: s.username,
+      role: s.position,
+      department: s.department,
+      extraDepartment: s.extraDepartment,
+      crmRole: s.crmRole,
+      phone: '—',
+      email: `${s.username}@alfa-omega.vn.ua`,
+      status: 'Активний',
+      activeDealsCount: 0,
+      activeClientsCount: 0
+    }))
+  );
 
   // Modal states for Security Kill-Switch & Reassignment
   const [selectedEmpForAction, setSelectedEmpForAction] = useState<Employee | null>(null);
   const [showBlockModal, setShowBlockModal] = useState(false);
   const [showReassignModal, setShowReassignModal] = useState(false);
-  const [targetRecipientId, setTargetRecipientId] = useState('6'); // Default Працівник Е
+  const [targetRecipientId, setTargetRecipientId] = useState('emp-06'); // Нетребич Людмила Анатоліївна
   const [blockReason, setBlockReason] = useState('Звільнення з посади');
 
   // Handle Block / Fire Employee
@@ -124,9 +120,10 @@ export const Employees: React.FC = () => {
     const actualStatus = isBlocked ? 'Заблоковано (Звільнений)' : emp.status;
 
     const matchesSearch = emp.name.toLowerCase().includes(search.toLowerCase()) || 
-                          emp.phone.includes(search) || 
-                          emp.email.toLowerCase().includes(search.toLowerCase());
-    const matchesRole = filterRole === 'all' || emp.role === filterRole;
+                          emp.role.toLowerCase().includes(search.toLowerCase()) ||
+                          emp.department.toLowerCase().includes(search.toLowerCase()) ||
+                          (emp.extraDepartment || '').toLowerCase().includes(search.toLowerCase());
+    const matchesRole = filterRole === 'all' || emp.department === filterRole;
     const matchesStatus = filterStatus === 'all' || actualStatus === filterStatus;
     return matchesSearch && matchesRole && matchesStatus;
   });
@@ -163,7 +160,7 @@ export const Employees: React.FC = () => {
                 Співробітники & Безпека доступу
               </h1>
               <p className="subtitle" style={{ margin: '2px 0 0 0', fontSize: '12px', color: 'var(--text-medium)' }}>
-                Реєстр персоналу (20 співробітників), ролі доступу, миттєве блокування (Kill-Switch) та передача справ
+                Реєстр персоналу ({employees.length} співробітників, ТОВ «Альфа і Омега»), відділи, ролі доступу та Kill-Switch
               </p>
             </div>
           </div>
@@ -193,22 +190,18 @@ export const Employees: React.FC = () => {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-medium)' }}>
           <Briefcase size={14} style={{ color: 'var(--text-medium)' }} />
-          <span>Посада:</span>
+          <span>Відділ:</span>
           <select 
             value={filterRole}
             onChange={(e) => setFilterRole(e.target.value)}
             style={{ height: '30px', fontSize: '12px', border: '1px solid var(--border-light)', borderRadius: '6px', padding: '0 8px', backgroundColor: 'var(--bg-system)', color: 'var(--text-dark)' }}
           >
-            <option value="all">Всі посади</option>
-            <option value="Директор">Директор</option>
-            <option value="Бухгалтер">Бухгалтер</option>
-            <option value="Менеджер замовлень">Менеджер замовлень</option>
-            <option value="Дизайнер">Дизайнер</option>
-            <option value="Друкар офсетного друку">Друкар офсетного друку</option>
-            <option value="Оператор цифрового друку">Оператор цифрового друку</option>
-            <option value="Палітурник / Порізчик">Палітурник / Порізчик</option>
-            <option value="Кур'єр">Кур'єр</option>
-            <option value="Технолог, оператор рулонної етикетки">Технолог, оператор рулонної етикетки</option>
+            <option value="all">Всі відділи ({employees.length})</option>
+            {STAFF_DEPARTMENTS.map(dep => (
+              <option key={dep} value={dep}>
+                {dep} ({employees.filter(e => e.department === dep).length})
+              </option>
+            ))}
           </select>
         </div>
 
@@ -260,7 +253,17 @@ export const Employees: React.FC = () => {
                     <div style={{ fontWeight: '700', color: 'var(--text-dark)' }}>{emp.name}</div>
                     <span style={{ fontSize: '10.5px', fontFamily: 'monospace', color: 'var(--text-medium)' }}>@{emp.username}</span>
                   </td>
-                  <td style={{ fontWeight: '600', color: 'var(--text-dark)', fontSize: '12px' }}>{emp.role}</td>
+                  <td style={{ fontWeight: '600', color: 'var(--text-dark)', fontSize: '12px' }}>
+                    <div>{emp.role}</div>
+                    <div style={{ fontSize: '10.5px', color: 'var(--text-medium)', marginTop: '2px' }}>
+                      {emp.department}
+                      {emp.extraDepartment && (
+                        <span style={{ marginLeft: '6px', padding: '1px 6px', borderRadius: '4px', backgroundColor: 'var(--bg-card-subtle)', border: '1px solid var(--border-light)', fontSize: '10px' }}>
+                          + {emp.extraDepartment}
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-dark)', fontSize: '11.5px' }}>
                       <Phone size={11} style={{ color: 'var(--text-medium)' }} />

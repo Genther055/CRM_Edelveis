@@ -525,33 +525,65 @@ export const INITIAL_EQUIPMENT: TenderEquipmentItem[] = [
 export const INITIAL_TENDER_STAFF: TenderStaffMember[] = [
   {
     id: 'st-1',
-    fullName: 'Шевченко Олександр Вікторович',
-    position: 'Головний технолог поліграфічного виробництва',
-    experienceYears: 14,
-    education: 'Вища (Українська академія друкарства)',
+    fullName: 'Іванюк Вадим Олександрович',
+    position: 'Технолог поліграфічного виробництва (напрям рулонної етикетки)',
+    experienceYears: 9,
+    education: 'Вища технічна (Поліграфічне виробництво)',
     employmentType: 'Основне місце роботи (штат)'
   },
   {
     id: 'st-2',
-    fullName: 'Мельник Дмитро Ігорович',
-    position: 'Друкар офсетного плоского друку (6 розряд, Heidelberg)',
+    fullName: 'Костенюк Наталія Анатоліївна',
+    position: 'Провідний технолог поліграфічного виробництва',
+    experienceYears: 12,
+    education: 'Вища (Видавничо-поліграфічна справа)',
+    employmentType: 'Основне місце роботи (штат)'
+  },
+  {
+    id: 'st-3',
+    fullName: 'Тимчишин Артур',
+    position: 'Технолог виробничого циклу',
+    experienceYears: 7,
+    education: 'Вища технічна',
+    employmentType: 'Основне місце роботи (штат)'
+  },
+  {
+    id: 'st-4',
+    fullName: 'Бурдига Тарас Сергійович',
+    position: 'Друкар офсетного та цифрового друку (Dominant / Performa)',
     experienceYears: 11,
     education: 'Професійно-технічна (Поліграфічне виробництво)',
     employmentType: 'Основне місце роботи (штат)'
   },
   {
-    id: 'st-3',
-    fullName: 'Ковальчук Сергій Петрович',
-    position: 'Оператор додрукарської підготовки (Prepress / CTP)',
-    experienceYears: 8,
-    education: 'Вища (Комп’ютерні технології видавничо-поліграфічних виробництв)',
+    id: 'st-5',
+    fullName: 'Горобчук Геннадій Вікторович',
+    position: 'Друкар офсетного друку (Planeta / Roland)',
+    experienceYears: 14,
+    education: 'Професійно-технічна',
     employmentType: 'Основне місце роботи (штат)'
   },
   {
-    id: 'st-4',
-    fullName: 'Бондаренко Ірина Василівна',
-    position: 'Майстер палітурно-брошурувального цеху (ОТК)',
-    experienceYears: 9,
+    id: 'st-6',
+    fullName: 'Маркович Олександр Михайлович',
+    position: 'Різальник паперу (гільйотина, розпуск A1)',
+    experienceYears: 10,
+    education: 'Середня спеціальна',
+    employmentType: 'Основне місце роботи (штат)'
+  },
+  {
+    id: 'st-7',
+    fullName: 'Бабій Владислав',
+    position: 'Дизайнер / Prepress (листовий та рулонний друк)',
+    experienceYears: 6,
+    education: 'Вища (Комп’ютерний дизайн та Prepress)',
+    employmentType: 'Основне місце роботи (штат)'
+  },
+  {
+    id: 'st-8',
+    fullName: 'Мороз Віталій Іванович',
+    position: 'Завідувач складу матеріалів та готової продукції',
+    experienceYears: 10,
     education: 'Середня спеціальна',
     employmentType: 'Основне місце роботи (штат)'
   }

@@ -121,9 +121,11 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const initialUsers: User[] = [
-  { id: '1', username: 'admin', role: 'admin', name: 'Працівник А' },
-  { id: '2', username: 'manager', role: 'manager', name: 'Працівник Б' },
-  { id: '3', username: 'operator', role: 'operator', name: 'Працівник В' },
+  { id: '1', username: 'admin', role: 'admin', name: 'Керівництво (Директор)' },
+  { id: 'emp-19', username: 'shyndyruk_v', role: 'admin', name: 'Шиндирук В.Д. (Рулонка)' },
+  { id: '2', username: 'manager', role: 'manager', name: 'Нетребич Людмила Анатоліївна' },
+  { id: 'emp-13', username: 'technolog', role: 'manager', name: 'Іванюк Вадим Олександрович' },
+  { id: '3', username: 'operator', role: 'operator', name: 'Бурдига Тарас Сергійович' },
   { id: 'client-guest', username: 'client', role: 'client', name: 'Клієнт друкарні' }
 ];
 
