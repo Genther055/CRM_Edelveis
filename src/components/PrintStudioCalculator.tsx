@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import html2pdf from 'html2pdf.js';
 import { RollLabels } from './RollLabels';
+import { CostingWorkspace } from './CostingWorkspace';
 import {
   Search,
   RotateCcw,
@@ -515,6 +516,7 @@ export const PrintStudioCalculator: React.FC = () => {
   const [binding, setBinding] = useState<BindingType>(activeProduct.defaultBinding);
   const [lamination, setLamination] = useState<LamType>(activeProduct.defaultLam);
 
+  const [calcTopMode, setCalcTopMode] = useState<'products' | 'costing'>('products');
   const [makereadySheets, setMakereadySheets] = useState<number>(70);
   const [overheadPct, setOverheadPct] = useState<number>(5);
   const [marginPct, setMarginPct] = useState<number>(40);
@@ -692,7 +694,57 @@ export const PrintStudioCalculator: React.FC = () => {
   const oy = (svgH - drawSheetH) / 2;
 
   return (
-    <div style={{ width: '100%', padding: '14px 18px 36px 18px', boxSizing: 'border-box', backgroundColor: 'var(--bg-workspace)', color: 'var(--text-dark)' }}>
+    <div style={{ width: '100%', padding: '18px 24px 44px 24px', boxSizing: 'border-box', backgroundColor: 'var(--bg-system)', color: 'var(--text-dark)' }}>
+      {/* TOP MODE SWITCHER: КАЛЬКУЛЯТОР ВИРОБІВ vs РОЗРАХУНКИ (СОБІВАРТІСТЬ ТА ТАРИФИ) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', borderBottom: '1px solid var(--border-light)', paddingBottom: '10px' }}>
+        <div style={{ display: 'inline-flex', gap: '4px', padding: '3px', backgroundColor: 'var(--bg-card-subtle)', border: '1px solid var(--border-light)', borderRadius: '8px' }}>
+          <button
+            type="button"
+            onClick={() => setCalcTopMode('products')}
+            style={{
+              height: '30px',
+              padding: '0 14px',
+              borderRadius: '6px',
+              border: calcTopMode === 'products' ? '1px solid var(--border-strong)' : '1px solid transparent',
+              backgroundColor: calcTopMode === 'products' ? 'var(--bg-card)' : 'transparent',
+              color: calcTopMode === 'products' ? 'var(--text-dark)' : 'var(--text-medium)',
+              fontSize: '12.5px',
+              fontWeight: calcTopMode === 'products' ? 600 : 500,
+              cursor: 'pointer'
+            }}
+          >
+            Калькулятор виробів
+          </button>
+          <button
+            type="button"
+            onClick={() => setCalcTopMode('costing')}
+            style={{
+              height: '30px',
+              padding: '0 14px',
+              borderRadius: '6px',
+              border: calcTopMode === 'costing' ? '1px solid var(--border-strong)' : '1px solid transparent',
+              backgroundColor: calcTopMode === 'costing' ? 'var(--bg-card)' : 'transparent',
+              color: calcTopMode === 'costing' ? 'var(--text-dark)' : 'var(--text-medium)',
+              fontSize: '12.5px',
+              fontWeight: calcTopMode === 'costing' ? 600 : 500,
+              cursor: 'pointer'
+            }}
+          >
+            Розрахунки (Собівартість і Тарифи)
+          </button>
+        </div>
+
+        {calcTopMode === 'products' && (
+          <span style={{ fontSize: '12px', color: 'var(--text-medium)' }}>
+            Виріб: <strong style={{ color: 'var(--text-dark)' }}>{activeProduct.name}</strong>
+          </span>
+        )}
+      </div>
+
+      {calcTopMode === 'costing' ? (
+        <CostingWorkspace />
+      ) : (
+      <>
       {/* ================================================================= */}
       {/* TOP PRODUCT SELECTOR STRIP (NO DOUBLE SIDEBAR!)                   */}
       {/* ================================================================= */}
@@ -1466,6 +1518,8 @@ export const PrintStudioCalculator: React.FC = () => {
           </div>
         </aside>
       </div>
+      )}
+      </>
       )}
     </div>
   );
