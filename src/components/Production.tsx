@@ -19,6 +19,7 @@ import {
 import type { Order } from '../types';
 import html2pdf from 'html2pdf.js';
 import { STAFF_ROSTER } from '../data/staffRoster';
+import { pushOrderToCrmKanban } from '../utils/crmKanbanStore';
 
 const SHOP_MACHINES = [
   'Konica Minolta AccurioPress C7090',
@@ -51,6 +52,7 @@ export const Production: React.FC = () => {
   const [hidePricesForShop, setHidePricesForShop] = useState<boolean>(true);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
   const [ticketSavedToast, setTicketSavedToast] = useState<boolean>(false);
+  const [ticketKanbanToast, setTicketKanbanToast] = useState<boolean>(false);
   const [draftPaperName, setDraftPaperName] = useState('');
   const [draftSheetSize, setDraftSheetSize] = useState('');
   const [draftPhysicalSheets, setDraftPhysicalSheets] = useState<number>(0);
@@ -652,6 +654,36 @@ export const Production: React.FC = () => {
                     <span>{hidePricesForShop ? 'Ціни приховано (Цех)' : 'Показано ціни'}</span>
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!selectedOrderForPDF) return;
+                    const gross = Math.max(0, draftPhysicalSheets) + Math.max(0, draftPriladka) + Math.max(0, draftWaste);
+                    pushOrderToCrmKanban({
+                      title: `Наряд №${selectedOrderForPDF.id}: ${selectedOrderForPDF.name} (${selectedOrderForPDF.quantity} шт)`,
+                      description: `Обладнання: ${draftMachine} · Папір: ${draftPaperName} (${gross} арк.) · Кольоровість: ${draftColors}${draftNotes ? ` · Примітка: ${draftNotes}` : ''}`,
+                      department: draftMachine.toLowerCase().includes('label') ? 'roll-label' : 'production',
+                      assigneeName: draftPrinterOp || undefined,
+                      creatorName: currentUser?.name || 'Адміністратор',
+                      crmLink: {
+                        type: 'job_ticket',
+                        orderId: selectedOrderForPDF.id,
+                        label: `Наряд №${selectedOrderForPDF.id} · ${selectedOrderForPDF.name}`,
+                        clientName: selectedOrderForPDF.name,
+                        quantity: selectedOrderForPDF.quantity,
+                        specSummary: `${draftSheetSize || selectedOrderForPDF.format} · ${draftPaperName} · ${draftColors}`,
+                        targetTab: 'production'
+                      }
+                    });
+                    setTicketKanbanToast(true);
+                    setTimeout(() => setTicketKanbanToast(false), 2500);
+                  }}
+                  className="ios-btn ios-btn-secondary ios-btn-small"
+                  title="Створити пов'язану задачу в Канбан-дошці CRM"
+                >
+                  {ticketKanbanToast ? <Check size={13} /> : <Kanban size={13} />}
+                  <span>{ticketKanbanToast ? 'У Канбані' : 'У Канбан'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleSaveTicketChanges}

@@ -1,0 +1,77 @@
+/* Scoped Kanban_desktop visual theme — identical look & feel without leaking into rest of CRM */
+.crm-kanban-root {
+  min-height: 100%;
+  height: 100%;
+  overflow-y: auto;
+  color: #18181b;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+  background-color: #eef2f6;
+  background-image:
+    radial-gradient(at 12% 8%, rgba(186, 230, 253, 0.65) 0px, transparent 52%),
+    radial-gradient(at 88% 12%, rgba(221, 214, 254, 0.55) 0px, transparent 48%),
+    radial-gradient(at 78% 85%, rgba(254, 215, 170, 0.42) 0px, transparent 52%),
+    radial-gradient(at 15% 88%, rgba(167, 243, 208, 0.42) 0px, transparent 50%);
+  background-attachment: local;
+}
+
+.kb-glass-bar {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
+}
+
+.kb-glass-surface {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 8px 30px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.kb-glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 6px 22px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.kb-glass-card:hover {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.kb-glass-modal {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 24px 60px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.kb-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.kb-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.crm-kanban-root.kb-large-mode {
+  font-size: 116%;
+}
+
+.crm-kanban-root.kb-large-mode button {
+  min-height: 40px;
+}

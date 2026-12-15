@@ -409,7 +409,7 @@ function AppContent() {
       )}
 
       {activeTab === 'tasks' && (
-        <KanbanDesktopEmbed />
+        <KanbanDesktopEmbed onNavigateTab={setActiveTab} />
       )}
 
       {activeTab === 'chats' && ['admin', 'manager'].includes(role) && (
