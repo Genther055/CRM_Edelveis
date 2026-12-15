@@ -18,8 +18,11 @@ import {
   CheckSquare,
   FileText,
   Type,
-  Scissors
+  Scissors,
+  Box
 } from 'lucide-react';
+import { BoxDielineStudio } from './BoxDielineStudio';
+import { syncCrmUrl } from '../utils/seoIntegration';
 
 interface DesignTask {
   id: string;
@@ -56,7 +59,12 @@ interface IllustratorPlugin {
 
 export const Designer: React.FC = () => {
   const { clients, addSystemNotification, currentUser } = useApp();
-  const [activeTab, setActiveTab] = useState<'tasks' | 'plugins' | 'calculator' | 'preflight' | 'brief'>('tasks');
+  const [activeTab, setActiveTab] = useState<'box_cad' | 'tasks' | 'plugins' | 'calculator' | 'preflight' | 'brief'>(() => {
+    if (typeof window !== 'undefined' && window.location.pathname.toLowerCase().includes('box-cad')) {
+      return 'box_cad';
+    }
+    return 'box_cad';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [stageFilter, setStageFilter] = useState<string>('all');
   const [copiedScriptId, setCopiedScriptId] = useState<string | null>(null);
@@ -553,8 +561,9 @@ generateEAN13();`
       </div>
 
       {/* Sub-tab Navigation */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', borderBottom: '1px solid var(--border-light)', paddingBottom: '10px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '6px', marginBottom: '20px', borderBottom: '1px solid var(--border-light)', paddingBottom: '10px', flexWrap: 'wrap' }}>
         {[
+          { id: 'box_cad', label: 'Конструктор коробок (CAD + 3D)', icon: Box, count: null },
           { id: 'tasks', label: 'Черга завдань & Макети', icon: Layers, count: tasks.length },
           { id: 'plugins', label: 'Illustrator Plugins & Скрипти', icon: Code2, count: illustratorPlugins.length },
           { id: 'calculator', label: 'Калькулятор вартості дизайну', icon: CalcIcon, count: null },
@@ -567,7 +576,14 @@ generateEAN13();`
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => {
+                setActiveTab(tab.id as any);
+                if (tab.id === 'box_cad') {
+                  syncCrmUrl('/designer/box-cad', 'Конструктор коробок (CAD + 3D) — Альфа і Омега ERP');
+                } else {
+                  syncCrmUrl('/designer', 'Макети та Prepress — Альфа і Омега ERP');
+                }
+              }}
               className={`ios-btn ${isAct ? 'ios-btn-primary' : 'ios-btn-secondary'}`}
               style={{
                 display: 'flex',
@@ -575,15 +591,13 @@ generateEAN13();`
                 gap: '6px',
                 height: '34px',
                 fontSize: '12px',
-                fontWeight: '750',
-                backgroundColor: isAct ? '#6366f1' : undefined,
-                borderColor: isAct ? '#6366f1' : undefined
+                fontWeight: isAct ? '600' : '500'
               }}
             >
               <TabIcon size={14} />
               <span>{tab.label}</span>
               {tab.count !== null && (
-                <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '10px', backgroundColor: isAct ? 'rgba(255,255,255,0.25)' : 'var(--bg-system)', color: isAct ? '#fff' : 'var(--text-medium)' }}>
+                <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '10px', backgroundColor: isAct ? 'rgba(255,255,255,0.22)' : 'var(--bg-card-subtle)', color: isAct ? '#fff' : 'var(--text-medium)' }}>
                   {tab.count}
                 </span>
               )}
@@ -591,6 +605,9 @@ generateEAN13();`
           );
         })}
       </div>
+
+      {/* TAB 0: PARAMETRIC BOX DIELINE CAD & 3D STUDIO */}
+      {activeTab === 'box_cad' && <BoxDielineStudio />}
 
       {/* TAB 1: DESIGN TASKS & LIST */}
       {activeTab === 'tasks' && (
