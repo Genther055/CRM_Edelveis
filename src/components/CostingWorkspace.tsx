@@ -100,28 +100,28 @@ interface CostingSnapshot {
   finance: FinanceSettings;
 }
 
-const STORAGE_KEY = 'edelveis_costing_workspace_v1';
+const STORAGE_KEY = 'edelveis_costing_workspace_v2';
 const SNAPSHOTS_KEY = 'edelveis_costing_snapshots_v1';
 
-// Pre-populated with REAL equipment park of ТОВ «Альфа і Омега» (all price cells intentionally EMPTY for user/director entry)
-const DEFAULT_MACHINES: MachineRow[] = [
+// Pre-populated with REAL equipment park of ТОВ «Альфа і Омега» + realistic 2026 Ukrainian market benchmark numbers (fully editable)
+const MARKET_MACHINES: MachineRow[] = [
   {
     id: 'm-c7090',
     group: 'Цифровий друк',
     name: 'Konica Minolta AccurioPress C7090 / Enhanced (IQ-501)',
     spec: 'SRA3 / банер 330×1300 мм • 52–400 г/м² • 2 машини',
     qty: '2',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '2800000',
+    amortMonths: '60',
+    serviceMonthly: '12000',
+    consumablesMonthly: '0',
+    clickOrUnitCost: '2.15',
+    powerKw: '4.5',
+    areaSqm: '18',
+    operatorSalary: '26000',
+    realHoursMonth: '120',
+    realSpeedPerHour: '2400',
+    setupMinutes: '5'
   },
   {
     id: 'm-958',
@@ -129,17 +129,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Konica Minolta bizhub PRO 958 (ч/б блоки)',
     spec: 'Швидкісний монохромний друк книжкових блоків • 3 машини',
     qty: '3',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '650000',
+    amortMonths: '60',
+    serviceMonthly: '4500',
+    consumablesMonthly: '0',
+    clickOrUnitCost: '0.28',
+    powerKw: '2.2',
+    areaSqm: '10',
+    operatorSalary: '22000',
+    realHoursMonth: '125',
+    realSpeedPerHour: '4500',
+    setupMinutes: '3'
   },
   {
     id: 'm-al400',
@@ -147,17 +147,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Konica Minolta AccurioLabel 400',
     spec: 'Цифровий рулонний друк етикетки • полотно 330 мм',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '7500000',
+    amortMonths: '72',
+    serviceMonthly: '28000',
+    consumablesMonthly: '0',
+    clickOrUnitCost: '9.80',
+    powerKw: '7.5',
+    areaSqm: '35',
+    operatorSalary: '32000',
+    realHoursMonth: '115',
+    realSpeedPerHour: '1400',
+    setupMinutes: '15'
   },
   {
     id: 'm-scorpio',
@@ -165,17 +165,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Scorpio Vorey VD 3350 (фінішний плотер)',
     spec: 'Контурна висічка, ламінація, зняття облою, порізка струмків',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '1650000',
+    amortMonths: '60',
+    serviceMonthly: '8500',
+    consumablesMonthly: '4000',
+    clickOrUnitCost: '0.90',
+    powerKw: '2.5',
+    areaSqm: '20',
+    operatorSalary: '26000',
+    realHoursMonth: '115',
+    realSpeedPerHour: '650',
+    setupMinutes: '12'
   },
   {
     id: 'm-dom744',
@@ -183,17 +183,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Dominant 744 (Домінант)',
     spec: '4 фарби • макс. формат 700×500 мм (B2) • від 500 шт',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '1800000',
+    amortMonths: '84',
+    serviceMonthly: '18000',
+    consumablesMonthly: '22000',
+    clickOrUnitCost: '0.14',
+    powerKw: '14',
+    areaSqm: '45',
+    operatorSalary: '32000',
+    realHoursMonth: '110',
+    realSpeedPerHour: '5500',
+    setupMinutes: '35'
   },
   {
     id: 'm-performa',
@@ -201,17 +201,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Performa (Перформа)',
     spec: '5 фарб (CMYK + Pantone/лак) • макс. 700×500 мм (B2) • від 100 шт',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '3400000',
+    amortMonths: '84',
+    serviceMonthly: '24000',
+    consumablesMonthly: '28000',
+    clickOrUnitCost: '0.18',
+    powerKw: '18',
+    areaSqm: '55',
+    operatorSalary: '36000',
+    realHoursMonth: '115',
+    realSpeedPerHour: '7500',
+    setupMinutes: '30'
   },
   {
     id: 'm-planeta',
@@ -219,17 +219,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Planeta (Планєта)',
     spec: '1+1 • формат A1 • від 500 друк. арк. A1 (індивід. під замовлення)',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '1500000',
+    amortMonths: '96',
+    serviceMonthly: '15000',
+    consumablesMonthly: '14000',
+    clickOrUnitCost: '0.09',
+    powerKw: '16',
+    areaSqm: '65',
+    operatorSalary: '30000',
+    realHoursMonth: '100',
+    realSpeedPerHour: '4500',
+    setupMinutes: '40'
   },
   {
     id: 'm-roland',
@@ -237,17 +237,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Roland (монохромна офсетна)',
     spec: 'Великі тиражі 1+1 (книжкові блоки, бланки, підручники)',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '1100000',
+    amortMonths: '96',
+    serviceMonthly: '12000',
+    consumablesMonthly: '10000',
+    clickOrUnitCost: '0.08',
+    powerKw: '11',
+    areaSqm: '40',
+    operatorSalary: '28000',
+    realHoursMonth: '105',
+    realSpeedPerHour: '5000',
+    setupMinutes: '30'
   },
   {
     id: 'm-mimaki',
@@ -255,17 +255,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Mimaki (екосольвентні плотерні лінії)',
     spec: 'Ширина до 1600 мм • банер, холст, Oracal, One Way Vision',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '750000',
+    amortMonths: '60',
+    serviceMonthly: '7000',
+    consumablesMonthly: '18000',
+    clickOrUnitCost: '32',
+    powerKw: '2.0',
+    areaSqm: '22',
+    operatorSalary: '24000',
+    realHoursMonth: '110',
+    realSpeedPerHour: '14',
+    setupMinutes: '10'
   },
   {
     id: 'm-horizon',
@@ -273,17 +273,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Книжковий комплекс Horizon (підбір / шиття)',
     spec: 'Автоматична підбирально-зшивальна лінія з оптичним контролем',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '2200000',
+    amortMonths: '84',
+    serviceMonthly: '11000',
+    consumablesMonthly: '3500',
+    clickOrUnitCost: '0.05',
+    powerKw: '4.5',
+    areaSqm: '35',
+    operatorSalary: '25000',
+    realHoursMonth: '110',
+    realSpeedPerHour: '2200',
+    setupMinutes: '20'
   },
   {
     id: 'm-7bc',
@@ -291,17 +291,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Лінія твердої палітурки 7БЦ + ниткошвейка',
     spec: 'Ниткозшивні верстати + блоковставне обладнання 7БЦ',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '2900000',
+    amortMonths: '84',
+    serviceMonthly: '14000',
+    consumablesMonthly: '6000',
+    clickOrUnitCost: '0.85',
+    powerKw: '6.0',
+    areaSqm: '50',
+    operatorSalary: '27000',
+    realHoursMonth: '105',
+    realSpeedPerHour: '350',
+    setupMinutes: '40'
   },
   {
     id: 'm-kbs',
@@ -309,17 +309,17 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Термоклейова машина КБС (EVA / PUR)',
     spec: 'Безшвейне клейове скріплення журналів та каталогів',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '1350000',
+    amortMonths: '72',
+    serviceMonthly: '8000',
+    consumablesMonthly: '7500',
+    clickOrUnitCost: '0.95',
+    powerKw: '5.5',
+    areaSqm: '24',
+    operatorSalary: '24000',
+    realHoursMonth: '105',
+    realSpeedPerHour: '600',
+    setupMinutes: '25'
   },
   {
     id: 'm-lam',
@@ -327,98 +327,151 @@ const DEFAULT_MACHINES: MachineRow[] = [
     name: 'Автоматичний ламінатор + прес тиснення (Kurz)',
     spec: 'Ламінація глянець / мат / Soft-Touch, гаряче тиснення фольгою',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '850000',
+    amortMonths: '72',
+    serviceMonthly: '5500',
+    consumablesMonthly: '3000',
+    clickOrUnitCost: '0.25',
+    powerKw: '4.0',
+    areaSqm: '18',
+    operatorSalary: '22000',
+    realHoursMonth: '110',
+    realSpeedPerHour: '1200',
+    setupMinutes: '15'
   },
   {
     id: 'm-cutter',
     group: 'Постдрук і палітурка',
     name: 'Гільйотина (різак) + фальцювальна / біговка',
-    spec: 'Порізка тиражів, фальцювання зошитів та буклетів, біговка',
+    spec: 'Розпуск A1, фінішна порізка, фальцювання, біговка',
     qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
+    replacementCost: '950000',
+    amortMonths: '84',
+    serviceMonthly: '6500',
+    consumablesMonthly: '2000',
+    clickOrUnitCost: '0.02',
+    powerKw: '5.0',
+    areaSqm: '28',
+    operatorSalary: '24000',
+    realHoursMonth: '120',
+    realSpeedPerHour: '6000',
+    setupMinutes: '10'
   }
 ];
 
-const DEFAULT_MATERIALS: MaterialRow[] = [
-  { id: 'mat-off80', group: 'Папір (офсет / крейда)', name: 'Офсетний папір 80 г/м²', unit: 'грн/кг (або арк.)', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-off70', group: 'Папір (офсет / крейда)', name: 'Офсетний папір 70 г/м²', unit: 'грн/кг', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-coat130', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 130 г/м² (мат/глян)', unit: 'грн/кг', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-coat170', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 170 г/м²', unit: 'грн/кг', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-coat250', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 250–300 г/м²', unit: 'грн/кг', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-coat350', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 350 г/м² (візитки/обкл)', unit: 'грн/кг', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-ncr', group: 'Папір (офсет / крейда)', name: 'Самокопіювальний папір (CB/CFB/CF)', unit: 'грн/пачка', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-card7bc', group: 'Картон та 7БЦ', name: 'Палітурний картон 2.0–3.0 мм (7БЦ)', unit: 'грн/арк', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-cover7bc', group: 'Картон та 7БЦ', name: 'Покривний матеріал (балакрон / оксамит / тканина)', unit: 'грн/м²', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-roll-pp-w', group: 'Рулонна етикетка (330 мм)', name: 'Білий глянцевий / матовий поліпропілен (PP, 330 мм)', unit: 'грн/пог. м (або м²)', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-roll-pp-t', group: 'Рулонна етикетка (330 мм)', name: 'Прозорий / металізований поліпропілен (330 мм)', unit: 'грн/пог. м (або м²)', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-roll-paper', group: 'Рулонна етикетка (330 мм)', name: 'Самоклейний напівглянцевий папір (Raflatac / Fasson)', unit: 'грн/пог. м (або м²)', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-roll-core', group: 'Рулонна етикетка (330 мм)', name: 'Втулка картонна (40 / 76 мм) + пакування рулонів', unit: 'грн/шт', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-wf-banner', group: 'Широкоформат (Mimaki)', name: 'Банер литий 440 г/м²', unit: 'грн/м²', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-wf-oracal', group: 'Широкоформат (Mimaki)', name: 'Плівка Oracal / One Way Vision / полотно', unit: 'грн/м²', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-ctp', group: 'Витратні (CTP, плівка, клей, тара)', name: 'CTP-пластина офсетна B2 (з виведенням)', unit: 'грн/шт', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-click-col', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клік Konica Minolta C7090 (колір SRA3 4+0)', unit: 'грн/клік', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-click-bw', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клік bizhub PRO 958 (ч/б A4 / SRA3)', unit: 'грн/клік', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-click-roll', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клік / тонер AccurioLabel 400 (за 1 пог. м)', unit: 'грн/пог. м', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-lam-film', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Плівка для ламінації (глян / мат / Soft-Touch)', unit: 'грн/м²', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' },
-  { id: 'mat-glue-box', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клей EVA / PUR, фольга Kurz, скоби, гофрокороби', unit: 'грн/од', buyPrice: '', wastePct: '', makereadyUnits: '', supplierNote: '' }
+const MARKET_MATERIALS: MaterialRow[] = [
+  { id: 'mat-off80', group: 'Папір (офсет / крейда)', name: 'Офсетний папір 80 г/м²', unit: 'грн/кг', buyPrice: '56', wastePct: '4', makereadyUnits: '150', supplierNote: 'Середньоринкова Україна (A1)' },
+  { id: 'mat-off70', group: 'Папір (офсет / крейда)', name: 'Офсетний папір 70 г/м²', unit: 'грн/кг', buyPrice: '54', wastePct: '4.5', makereadyUnits: '150', supplierNote: 'Середньоринкова Україна (A1)' },
+  { id: 'mat-coat130', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 130 г/м² (мат/глян)', unit: 'грн/кг', buyPrice: '62', wastePct: '4', makereadyUnits: '180', supplierNote: 'Середньоринкова Україна' },
+  { id: 'mat-coat170', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 170 г/м²', unit: 'грн/кг', buyPrice: '62', wastePct: '4', makereadyUnits: '180', supplierNote: 'Середньоринкова Україна' },
+  { id: 'mat-coat250', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 250–300 г/м²', unit: 'грн/кг', buyPrice: '65', wastePct: '4.5', makereadyUnits: '150', supplierNote: 'Обкладинки / каталоги' },
+  { id: 'mat-coat350', group: 'Папір (офсет / крейда)', name: 'Крейдований папір 350 г/м² (візитки/обкл)', unit: 'грн/кг', buyPrice: '68', wastePct: '5', makereadyUnits: '120', supplierNote: '' },
+  { id: 'mat-ncr', group: 'Папір (офсет / крейда)', name: 'Самокопіювальний папір (CB/CFB/CF)', unit: 'грн/пачка', buyPrice: '420', wastePct: '5', makereadyUnits: '50', supplierNote: '500 арк. A4 екв.' },
+  { id: 'mat-card7bc', group: 'Картон та 7БЦ', name: 'Палітурний картон 2.0–3.0 мм (7БЦ)', unit: 'грн/арк', buyPrice: '68', wastePct: '6', makereadyUnits: '10', supplierNote: 'Лист 700×1000 мм' },
+  { id: 'mat-cover7bc', group: 'Картон та 7БЦ', name: 'Покривний матеріал (балакрон / оксамит / тканина)', unit: 'грн/м²', buyPrice: '240', wastePct: '8', makereadyUnits: '5', supplierNote: 'Середній по преміум-лінійці' },
+  { id: 'mat-roll-pp-w', group: 'Рулонна етикетка (330 мм)', name: 'Білий глянцевий / матовий поліпропілен (PP, 330 мм)', unit: 'грн/пог. м', buyPrice: '14.50', wastePct: '5', makereadyUnits: '20', supplierNote: '~44 ₴/м² на ширині 330 мм' },
+  { id: 'mat-roll-pp-t', group: 'Рулонна етикетка (330 мм)', name: 'Прозорий / металізований поліпропілен (330 мм)', unit: 'грн/пог. м', buyPrice: '17.80', wastePct: '5', makereadyUnits: '20', supplierNote: '~54 ₴/м² на ширині 330 мм' },
+  { id: 'mat-roll-paper', group: 'Рулонна етикетка (330 мм)', name: 'Самоклейний напівглянцевий папір (Raflatac / Fasson)', unit: 'грн/пог. м', buyPrice: '11.80', wastePct: '5', makereadyUnits: '20', supplierNote: '~36 ₴/м² на ширині 330 мм' },
+  { id: 'mat-roll-core', group: 'Рулонна етикетка (330 мм)', name: 'Втулка картонна (40 / 76 мм) + пакування рулонів', unit: 'грн/шт', buyPrice: '14', wastePct: '2', makereadyUnits: '2', supplierNote: '' },
+  { id: 'mat-wf-banner', group: 'Широкоформат (Mimaki)', name: 'Банер литий 440 г/м²', unit: 'грн/м²', buyPrice: '95', wastePct: '8', makereadyUnits: '2', supplierNote: '' },
+  { id: 'mat-wf-oracal', group: 'Широкоформат (Mimaki)', name: 'Плівка Oracal / One Way Vision / полотно', unit: 'грн/м²', buyPrice: '135', wastePct: '8', makereadyUnits: '2', supplierNote: '' },
+  { id: 'mat-ctp', group: 'Витратні (CTP, плівка, клей, тара)', name: 'CTP-пластина офсетна B2 (з виведенням)', unit: 'грн/шт', buyPrice: '175', wastePct: '2', makereadyUnits: '0', supplierNote: '1 форма на 1 фарбу' },
+  { id: 'mat-click-col', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клік Konica Minolta C7090 (колір SRA3 4+0)', unit: 'грн/клік', buyPrice: '2.15', wastePct: '2', makereadyUnits: '5', supplierNote: 'Клік-контракт із сервісом' },
+  { id: 'mat-click-bw', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клік bizhub PRO 958 (ч/б A4 / SRA3)', unit: 'грн/клік', buyPrice: '0.28', wastePct: '1.5', makereadyUnits: '5', supplierNote: 'Книжкові ч/б блоки' },
+  { id: 'mat-click-roll', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клік / тонер AccurioLabel 400 (за 1 пог. м)', unit: 'грн/пог. м', buyPrice: '9.80', wastePct: '3', makereadyUnits: '15', supplierNote: 'CMYK + білий при потребі' },
+  { id: 'mat-lam-film', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Плівка для ламінації (глян / мат / Soft-Touch)', unit: 'грн/м²', buyPrice: '14.50', wastePct: '7', makereadyUnits: '5', supplierNote: 'Мат/глян 11–14, Soft-Touch ~22' },
+  { id: 'mat-glue-box', group: 'Витратні (CTP, плівка, клей, тара)', name: 'Клей EVA / PUR, фольга Kurz, скоби, гофрокороби', unit: 'грн/од', buyPrice: '18', wastePct: '3', makereadyUnits: '2', supplierNote: 'Усереднено на короб / блок' }
 ];
 
-const DEFAULT_OVERHEADS: OverheadRow[] = [
-  // Приміщення та комуналка
-  { id: 'ov-rent', group: 'Приміщення та комуналка', name: 'Оренда приміщення (цех + офіс + склад)', unit: 'грн/міс', monthlyCost: '', note: 'Загальна площа (напр. 2 500 м²)' },
-  { id: 'ov-gas', group: 'Приміщення та комуналка', name: 'Газ / Опалення (середньомісячно з урахуванням зими)', unit: 'грн/міс', monthlyCost: '', note: 'Опалення виробничих і складських зон' },
-  { id: 'ov-water', group: 'Приміщення та комуналка', name: 'Вода та каналізація', unit: 'грн/міс', monthlyCost: '', note: 'Господарські та технологічні потреби' },
-  { id: 'ov-elec-gen', group: 'Приміщення та комуналка', name: 'Електроенергія загальна (освітлення, вентиляція, офіс, комп’ютери)', unit: 'грн/міс', monthlyCost: '', note: 'Окрім прямого споживання верстатів' },
-  { id: 'ov-sec', group: 'Приміщення та комуналка', name: 'Охорона, інтернет, вивіз сміття/макулатури, госптовари', unit: 'грн/міс', monthlyCost: '', note: '' },
+const MARKET_OVERHEADS: OverheadRow[] = [
+  // Приміщення та комуналка (орієнтир на 2 500 м², Вінниця)
+  { id: 'ov-rent', group: 'Приміщення та комуналка', name: 'Оренда приміщення (цех + офіс + склад)', unit: 'грн/міс', monthlyCost: '175000', note: 'Орієнтир ~70 ₴/м² на 2 500 м²' },
+  { id: 'ov-gas', group: 'Приміщення та комуналка', name: 'Газ / Опалення (середньомісячно з урахуванням зими)', unit: 'грн/міс', monthlyCost: '45000', note: 'Середнє за 12 міс.' },
+  { id: 'ov-water', group: 'Приміщення та комуналка', name: 'Вода та каналізація', unit: 'грн/міс', monthlyCost: '6500', note: 'Господарські та технологічні потреби' },
+  { id: 'ov-elec-gen', group: 'Приміщення та комуналка', name: 'Електроенергія загальна (освітлення, вентиляція, офіс, комп’ютери)', unit: 'грн/міс', monthlyCost: '28000', note: 'Окрім прямого споживання верстатів' },
+  { id: 'ov-sec', group: 'Приміщення та комуналка', name: 'Охорона, інтернет, вивіз сміття/макулатури, госптовари', unit: 'грн/міс', monthlyCost: '14000', note: '' },
   // Офіс та управління
-  { id: 'ov-sal-dir', group: 'Офіс та управління (ЗП)', name: 'Керівництво / Дирекція', unit: 'грн/міс', monthlyCost: '', applyEsv: true, note: 'Автоматично додасть ЄСВ' },
-  { id: 'ov-sal-mgr', group: 'Офіс та управління (ЗП)', name: 'Менеджери з продажу (базові ставки)', unit: 'грн/міс', monthlyCost: '', applyEsv: true, note: 'Бонуси % рахуються окремо від маржі' },
-  { id: 'ov-sal-pre', group: 'Офіс та управління (ЗП)', name: 'Дизайнери / Prepress / Верстка', unit: 'грн/міс', monthlyCost: '', applyEsv: true, note: '' },
-  { id: 'ov-sal-acc', group: 'Офіс та управління (ЗП)', name: 'Бухгалтерія / Фінанси / Кадри', unit: 'грн/міс', monthlyCost: '', applyEsv: true, note: '' },
-  { id: 'ov-sal-log', group: 'Офіс та управління (ЗП)', name: 'Склад, комірник, водій, прибирання', unit: 'грн/міс', monthlyCost: '', applyEsv: true, note: '' },
+  { id: 'ov-sal-dir', group: 'Офіс та управління (ЗП)', name: 'Керівництво / Дирекція', unit: 'грн/міс', monthlyCost: '95000', applyEsv: true, note: 'Автоматично додасть ЄСВ 22%' },
+  { id: 'ov-sal-mgr', group: 'Офіс та управління (ЗП)', name: 'Менеджери з продажу (базові ставки)', unit: 'грн/міс', monthlyCost: '90000', applyEsv: true, note: '3–4 менеджери, бонуси окремо' },
+  { id: 'ov-sal-pre', group: 'Офіс та управління (ЗП)', name: 'Дизайнери / Prepress / Верстка', unit: 'грн/міс', monthlyCost: '56000', applyEsv: true, note: '2 спеціалісти' },
+  { id: 'ov-sal-acc', group: 'Офіс та управління (ЗП)', name: 'Бухгалтерія / Фінанси / Кадри', unit: 'грн/міс', monthlyCost: '42000', applyEsv: true, note: '' },
+  { id: 'ov-sal-log', group: 'Офіс та управління (ЗП)', name: 'Склад, комірник, водій, прибирання', unit: 'грн/міс', monthlyCost: '58000', applyEsv: true, note: '' },
   // Комерційні та резерви
-  { id: 'ov-soft', group: 'Комерційні та резерви', name: 'ПЗ, CRM, 1С, хостинг, телефонія, ліцензії', unit: 'грн/міс', monthlyCost: '', note: '' },
-  { id: 'ov-mkt', group: 'Комерційні та резерви', name: 'Маркетинг, сайт, реклама, тендерні майданчики', unit: 'грн/міс', monthlyCost: '', note: '' },
-  { id: 'ov-fuel', group: 'Комерційні та резерви', name: 'Паливо, авто, безкоштовна доставка по місту', unit: 'грн/міс', monthlyCost: '', note: '' },
-  { id: 'ov-bank', group: 'Комерційні та резерви', name: 'Банківське обслуговування, РКО, еквайринг', unit: 'грн/міс', monthlyCost: '', note: '' }
+  { id: 'ov-soft', group: 'Комерційні та резерви', name: 'ПЗ, CRM, 1С, хостинг, телефонія, ліцензії', unit: 'грн/міс', monthlyCost: '12000', note: '' },
+  { id: 'ov-mkt', group: 'Комерційні та резерви', name: 'Маркетинг, сайт, реклама, тендерні майданчики', unit: 'грн/міс', monthlyCost: '22000', note: '' },
+  { id: 'ov-fuel', group: 'Комерційні та резерви', name: 'Паливо, авто, безкоштовна доставка по місту', unit: 'грн/міс', monthlyCost: '18000', note: '' },
+  { id: 'ov-bank', group: 'Комерційні та резерви', name: 'Банківське обслуговування, РКО, еквайринг', unit: 'грн/міс', monthlyCost: '6500', note: '' }
 ];
 
-const DEFAULT_POSTPRESS: PostpressRow[] = [
-  { id: 'pp-prepress', name: 'Додрукарська підготовка (Prepress / спуск / перевірка)', machineRef: 'Prepress', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/макет', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-precut-a1', name: 'Попередня порізка (розпуск) аркушів A1 на друкарський формат (B2 / SRA3 / під машину)', machineRef: 'Гільйотина (до друку)', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 арк A1', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-cut', name: 'Фінішна порізка готової продукції на гільйотині', machineRef: 'Гільйотина (після друку)', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 арк', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-fold', name: 'Фальцювання (1–3 згини)', machineRef: 'Фальцювальна', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 зг.', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-crease', name: 'Біговка / перфорація', machineRef: 'Бігувальник', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 уд.', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-lam', name: 'Ламінація (1+0 / 1+1)', machineRef: 'Ламінатор', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/м²', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-diecut', name: 'Висічка (плотерна Scorpio Vorey / тигельна)', machineRef: 'Scorpio Vorey', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/пог. м або уд.', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-staple', name: 'Підбір та шиття на 2 скоби (Horizon)', machineRef: 'Horizon', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/прим.', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-kbs', name: 'Термоклей КБС (EVA / PUR)', machineRef: 'КБС', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/прим.', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-7bc', name: 'Тверда палітурка 7БЦ (кришка + ниткошвейка + вставка)', machineRef: 'Лінія 7БЦ', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/книгу', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-foil', name: 'Тиснення фольгою (Kurz) / конгрев', machineRef: 'Прес тиснення', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/уд.', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-pack', name: 'Пакування (термозбіжка, гофрокороби, палетування)', machineRef: 'Ручна дільниця', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/пачка', consumableCost: '', wastePct: '', minOrderFee: '' }
+const MARKET_POSTPRESS: PostpressRow[] = [
+  { id: 'pp-prepress', name: 'Додрукарська підготовка (Prepress / спуск / перевірка)', machineRef: 'Prepress', setupMin: '15', speedPerHour: '4', ratePerUnitOr1000: '250', rateUnit: 'грн/макет', consumableCost: '0', wastePct: '0', minOrderFee: '150' },
+  { id: 'pp-precut-a1', name: 'Попередня порізка (розпуск) аркушів A1 на друкарський формат (B2 / SRA3 / під машину)', machineRef: 'Гільйотина (до друку)', setupMin: '10', speedPerHour: '3000', ratePerUnitOr1000: '140', rateUnit: 'грн/1000 арк A1', consumableCost: '0', wastePct: '1', minOrderFee: '120' },
+  { id: 'pp-cut', name: 'Фінішна порізка готової продукції на гільйотині', machineRef: 'Гільйотина (після друку)', setupMin: '10', speedPerHour: '4000', ratePerUnitOr1000: '180', rateUnit: 'грн/1000 арк', consumableCost: '0', wastePct: '1.5', minOrderFee: '150' },
+  { id: 'pp-fold', name: 'Фальцювання (1–3 згини)', machineRef: 'Фальцювальна', setupMin: '15', speedPerHour: '5000', ratePerUnitOr1000: '160', rateUnit: 'грн/1000 зг.', consumableCost: '0', wastePct: '2', minOrderFee: '200' },
+  { id: 'pp-crease', name: 'Біговка / перфорація', machineRef: 'Бігувальник', setupMin: '12', speedPerHour: '3500', ratePerUnitOr1000: '220', rateUnit: 'грн/1000 уд.', consumableCost: '0', wastePct: '2', minOrderFee: '200' },
+  { id: 'pp-lam', name: 'Ламінація (1+0 / 1+1)', machineRef: 'Ламінатор', setupMin: '15', speedPerHour: '1200', ratePerUnitOr1000: '18', rateUnit: 'грн/м²', consumableCost: '14.50', wastePct: '3', minOrderFee: '250' },
+  { id: 'pp-diecut', name: 'Висічка (плотерна Scorpio Vorey / тигельна)', machineRef: 'Scorpio Vorey', setupMin: '12', speedPerHour: '650', ratePerUnitOr1000: '4.50', rateUnit: 'грн/пог. м', consumableCost: '0.90', wastePct: '3', minOrderFee: '350' },
+  { id: 'pp-staple', name: 'Підбір та шиття на 2 скоби (Horizon)', machineRef: 'Horizon', setupMin: '20', speedPerHour: '2200', ratePerUnitOr1000: '1.80', rateUnit: 'грн/прим.', consumableCost: '0.12', wastePct: '2', minOrderFee: '350' },
+  { id: 'pp-kbs', name: 'Термоклей КБС (EVA / PUR)', machineRef: 'КБС', setupMin: '25', speedPerHour: '600', ratePerUnitOr1000: '5.50', rateUnit: 'грн/прим.', consumableCost: '0.95', wastePct: '3', minOrderFee: '600' },
+  { id: 'pp-7bc', name: 'Тверда палітурка 7БЦ (кришка + ниткошвейка + вставка)', machineRef: 'Лінія 7БЦ', setupMin: '45', speedPerHour: '300', ratePerUnitOr1000: '42', rateUnit: 'грн/книгу', consumableCost: '18', wastePct: '4', minOrderFee: '1500' },
+  { id: 'pp-foil', name: 'Тиснення фольгою (Kurz) / конгрев', machineRef: 'Прес тиснення', setupMin: '30', speedPerHour: '400', ratePerUnitOr1000: '3.20', rateUnit: 'грн/уд.', consumableCost: '1.50', wastePct: '3', minOrderFee: '650' },
+  { id: 'pp-pack', name: 'Пакування (термозбіжка, гофрокороби, палетування)', machineRef: 'Ручна дільниця', setupMin: '5', speedPerHour: '80', ratePerUnitOr1000: '25', rateUnit: 'грн/пачка', consumableCost: '18', wastePct: '1', minOrderFee: '100' }
 ];
 
-const DEFAULT_FINANCE: FinanceSettings = {
+const MARKET_FINANCE: FinanceSettings = {
+  totalPlantAreaSqm: '2500',
+  electricityTariff: '9.20',
+  esvPct: '22',
+  plannedMonthlyRevenue: '2400000',
+  plannedDirectCostMonth: '1400000',
+  vatPct: '20',
+  profitTaxPct: '18',
+  managerCommissionPct: '8',
+  defectReservePct: '3',
+  paymentDelayCostPct: '2.5',
+  marginMass: '22',
+  marginBase: '40',
+  marginComplex: '52',
+  marginRollLabel: '65',
+  minFloorMargin: '15'
+};
+
+const EMPTY_MACHINES: MachineRow[] = MARKET_MACHINES.map(m => ({
+  ...m,
+  replacementCost: '',
+  amortMonths: '',
+  serviceMonthly: '',
+  consumablesMonthly: '',
+  clickOrUnitCost: '',
+  powerKw: '',
+  areaSqm: '',
+  operatorSalary: '',
+  realHoursMonth: '',
+  realSpeedPerHour: '',
+  setupMinutes: ''
+}));
+
+const EMPTY_MATERIALS: MaterialRow[] = MARKET_MATERIALS.map(m => ({
+  ...m,
+  buyPrice: '',
+  wastePct: '',
+  makereadyUnits: '',
+  supplierNote: ''
+}));
+
+const EMPTY_OVERHEADS: OverheadRow[] = MARKET_OVERHEADS.map(o => ({ ...o, monthlyCost: '' }));
+
+const EMPTY_POSTPRESS: PostpressRow[] = MARKET_POSTPRESS.map(p => ({
+  ...p,
+  setupMin: '',
+  speedPerHour: '',
+  ratePerUnitOr1000: '',
+  consumableCost: '',
+  wastePct: '',
+  minOrderFee: ''
+}));
+
+const EMPTY_FINANCE: FinanceSettings = {
   totalPlantAreaSqm: '2500',
   electricityTariff: '',
   esvPct: '22',
@@ -435,6 +488,12 @@ const DEFAULT_FINANCE: FinanceSettings = {
   marginRollLabel: '',
   minFloorMargin: ''
 };
+
+const DEFAULT_MACHINES = MARKET_MACHINES;
+const DEFAULT_MATERIALS = MARKET_MATERIALS;
+const DEFAULT_OVERHEADS = MARKET_OVERHEADS;
+const DEFAULT_POSTPRESS = MARKET_POSTPRESS;
+const DEFAULT_FINANCE = MARKET_FINANCE;
 
 const toNum = (v: string | undefined): number => {
   if (!v) return 0;
@@ -633,12 +692,21 @@ export const CostingWorkspace: React.FC = () => {
   };
 
   const handleResetEmpty = () => {
-    if (!confirm('Очистити всі введені цифри та повернути порожній шаблон? (Збережені версії в історії залишаться)')) return;
-    setMachines(DEFAULT_MACHINES);
-    setMaterials(DEFAULT_MATERIALS);
-    setOverheads(DEFAULT_OVERHEADS);
-    setPostpress(DEFAULT_POSTPRESS);
-    setFinance(DEFAULT_FINANCE);
+    if (!confirm('Очистити всі введені цифри та зробити комірки порожніми? (Збережені версії в історії залишаться)')) return;
+    setMachines(EMPTY_MACHINES);
+    setMaterials(EMPTY_MATERIALS);
+    setOverheads(EMPTY_OVERHEADS);
+    setPostpress(EMPTY_POSTPRESS);
+    setFinance(EMPTY_FINANCE);
+  };
+
+  const handleLoadMarketExample = () => {
+    if (!confirm('Підставити ринковий приклад тарифів по Україні? Поточні цифри будуть замінені.')) return;
+    setMachines(MARKET_MACHINES);
+    setMaterials(MARKET_MATERIALS);
+    setOverheads(MARKET_OVERHEADS);
+    setPostpress(MARKET_POSTPRESS);
+    setFinance(MARKET_FINANCE);
   };
 
   const handleExportExcel = async () => {
@@ -857,7 +925,10 @@ export const CostingWorkspace: React.FC = () => {
             <Download size={14} />
             <span>Excel (.xlsx)</span>
           </button>
-          <button type="button" onClick={handleResetEmpty} className="ios-btn ios-btn-secondary" style={{ height: '32px', fontSize: '12px' }} title="Очистити всі поля">
+          <button type="button" onClick={handleLoadMarketExample} className="ios-btn ios-btn-secondary" style={{ height: '32px', fontSize: '12px' }} title="Заповнити середньоринковим прикладом">
+            <span>Ринковий приклад</span>
+          </button>
+          <button type="button" onClick={handleResetEmpty} className="ios-btn ios-btn-secondary" style={{ height: '32px', fontSize: '12px' }} title="Очистити всі комірки">
             <RotateCcw size={13} />
           </button>
         </div>
