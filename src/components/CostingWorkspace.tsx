@@ -180,8 +180,44 @@ const DEFAULT_MACHINES: MachineRow[] = [
   {
     id: 'm-dom744',
     group: 'Офсетний друк',
-    name: 'Dominant 744 (4-фарбова офсетна)',
-    spec: 'Повноколірний офсет 4+0 / 4+4 • 60–350 г/м²',
+    name: 'Dominant 744 (Домінант)',
+    spec: '4 фарби • макс. формат 700×500 мм (B2) • від 500 шт',
+    qty: '1',
+    replacementCost: '',
+    amortMonths: '',
+    serviceMonthly: '',
+    consumablesMonthly: '',
+    clickOrUnitCost: '',
+    powerKw: '',
+    areaSqm: '',
+    operatorSalary: '',
+    realHoursMonth: '',
+    realSpeedPerHour: '',
+    setupMinutes: ''
+  },
+  {
+    id: 'm-performa',
+    group: 'Офсетний друк',
+    name: 'Performa (Перформа)',
+    spec: '5 фарб (CMYK + Pantone/лак) • макс. 700×500 мм (B2) • від 100 шт',
+    qty: '1',
+    replacementCost: '',
+    amortMonths: '',
+    serviceMonthly: '',
+    consumablesMonthly: '',
+    clickOrUnitCost: '',
+    powerKw: '',
+    areaSqm: '',
+    operatorSalary: '',
+    realHoursMonth: '',
+    realSpeedPerHour: '',
+    setupMinutes: ''
+  },
+  {
+    id: 'm-planeta',
+    group: 'Офсетний друк',
+    name: 'Planeta (Планєта)',
+    spec: '1+1 • формат A1 • від 500 друк. арк. A1 (індивід. під замовлення)',
     qty: '1',
     replacementCost: '',
     amortMonths: '',
@@ -200,42 +236,6 @@ const DEFAULT_MACHINES: MachineRow[] = [
     group: 'Офсетний друк',
     name: 'Roland (монохромна офсетна)',
     spec: 'Великі тиражі 1+1 (книжкові блоки, бланки, підручники)',
-    qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
-  },
-  {
-    id: 'm-performa',
-    group: 'Офсетний друк',
-    name: 'Performa (Перформа)',
-    spec: 'Офсетна друкарська машина формату B2',
-    qty: '1',
-    replacementCost: '',
-    amortMonths: '',
-    serviceMonthly: '',
-    consumablesMonthly: '',
-    clickOrUnitCost: '',
-    powerKw: '',
-    areaSqm: '',
-    operatorSalary: '',
-    realHoursMonth: '',
-    realSpeedPerHour: '',
-    setupMinutes: ''
-  },
-  {
-    id: 'm-planeta',
-    group: 'Офсетний друк',
-    name: 'Planeta (Планєта)',
-    spec: 'Великоформатна офсетна машина формату B1',
     qty: '1',
     replacementCost: '',
     amortMonths: '',
@@ -405,7 +405,8 @@ const DEFAULT_OVERHEADS: OverheadRow[] = [
 
 const DEFAULT_POSTPRESS: PostpressRow[] = [
   { id: 'pp-prepress', name: 'Додрукарська підготовка (Prepress / спуск / перевірка)', machineRef: 'Prepress', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/макет', consumableCost: '', wastePct: '', minOrderFee: '' },
-  { id: 'pp-cut', name: 'Порізка на гільйотині', machineRef: 'Гільйотина', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 арк', consumableCost: '', wastePct: '', minOrderFee: '' },
+  { id: 'pp-precut-a1', name: 'Попередня порізка (розпуск) аркушів A1 на друкарський формат (B2 / SRA3 / під машину)', machineRef: 'Гільйотина (до друку)', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 арк A1', consumableCost: '', wastePct: '', minOrderFee: '' },
+  { id: 'pp-cut', name: 'Фінішна порізка готової продукції на гільйотині', machineRef: 'Гільйотина (після друку)', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 арк', consumableCost: '', wastePct: '', minOrderFee: '' },
   { id: 'pp-fold', name: 'Фальцювання (1–3 згини)', machineRef: 'Фальцювальна', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 зг.', consumableCost: '', wastePct: '', minOrderFee: '' },
   { id: 'pp-crease', name: 'Біговка / перфорація', machineRef: 'Бігувальник', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/1000 уд.', consumableCost: '', wastePct: '', minOrderFee: '' },
   { id: 'pp-lam', name: 'Ламінація (1+0 / 1+1)', machineRef: 'Ламінатор', setupMin: '', speedPerHour: '', ratePerUnitOr1000: '', rateUnit: 'грн/м²', consumableCost: '', wastePct: '', minOrderFee: '' },
@@ -448,9 +449,16 @@ export const CostingWorkspace: React.FC = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved?.machines?.length) {
-        const existingIds = new Set(saved.machines.map((m: MachineRow) => m.id));
+        const defaultById = new Map(DEFAULT_MACHINES.map(d => [d.id, d]));
+        const merged = saved.machines.map((m: MachineRow) => {
+          const def = defaultById.get(m.id);
+          return def && ['m-dom744', 'm-performa', 'm-planeta'].includes(m.id)
+            ? { ...m, spec: def.spec }
+            : m;
+        });
+        const existingIds = new Set(merged.map((m: MachineRow) => m.id));
         const missingDefaults = DEFAULT_MACHINES.filter(d => !existingIds.has(d.id));
-        return [...saved.machines, ...missingDefaults];
+        return [...merged, ...missingDefaults];
       }
       return DEFAULT_MACHINES;
     } catch {
@@ -476,7 +484,15 @@ export const CostingWorkspace: React.FC = () => {
   const [postpress, setPostpress] = useState<PostpressRow[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved?.postpress?.length ? saved.postpress : DEFAULT_POSTPRESS;
+      if (saved?.postpress?.length) {
+        const existingIds = new Set(saved.postpress.map((p: PostpressRow) => p.id));
+        const missingDefaults = DEFAULT_POSTPRESS.filter(d => !existingIds.has(d.id));
+        if (missingDefaults.length > 0) {
+          return [saved.postpress[0], ...missingDefaults, ...saved.postpress.slice(1)];
+        }
+        return saved.postpress;
+      }
+      return DEFAULT_POSTPRESS;
     } catch {
       return DEFAULT_POSTPRESS;
     }
@@ -1335,14 +1351,18 @@ export const CostingWorkspace: React.FC = () => {
               Повна формула ціноутворення (для узгодження з директорами)
             </div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', padding: '12px', backgroundColor: 'var(--bg-card-subtle)', borderRadius: '6px', border: '1px solid var(--border-light)', lineHeight: 1.65 }}>
-              <div><strong>1. Матеріали</strong> = (Тираж / На_арк + Приладка + Відхід%) × Ціна_закупівлі</div>
+              <div><strong>1. Матеріали + розпуск A1</strong> = (Тираж / На_арк + Приладка + Відхід%) × Ціна + Розпуск_A1</div>
               <div><strong>2. Друк (BHR)</strong> = (Час_прил + Тираж / Швидк.) × BHR_машини + Кліки/CTP</div>
               <div><strong>3. Постдрук</strong> = Σ max(Мін_сума, Приладка + Тираж × Тариф + Витратник)</div>
               <div><strong>4. Повна собівартість (Дно)</strong> = (1 + 2 + 3) × (1 + Брак%) + (2 + 3) × ЗВР%</div>
               <div><strong>5. Ціна продажу</strong> = Дно × (1 + Маржа_сегменту% + Відстрочка%) × (1 + ПДВ%)</div>
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-medium)', lineHeight: 1.5 }}>
-              Накладні витрати (ЗВР) накладаються на <strong>додану вартість цеху (друк + постдрук)</strong>, а не на дорогий папір — це дозволяє залишатися конкурентними на великих тиражах і тендерах.
+            <div style={{ fontSize: '12px', color: 'var(--text-medium)', lineHeight: 1.55 }}>
+              <strong>Тонкощі маршрутизації машин:</strong><br />
+              • <strong>Performa</strong>: 5 фарб, макс. 700×500 мм (B2), від 100 арк.<br />
+              • <strong>Dominant 744</strong>: 4 фарби, макс. 700×500 мм (B2), від 500 арк.<br />
+              • <strong>Planeta</strong>: 1+1, формат A1, від 500 друк. арк. A1.<br />
+              • Базові аркуші <strong>A1</strong> перед друком на B2 / SRA3 обов’язково проходять <strong>попередню порізку (розпуск)</strong> — ця операція винесена окремим рядком у вкладці «4. Постдрук».
             </div>
           </div>
 
