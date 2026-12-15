@@ -12,7 +12,7 @@ import { Warehouse } from './components/Warehouse';
 import { Leads } from './components/Leads';
 import { Deals } from './components/Deals';
 import { Delivery } from './components/Delivery';
-import { Tasks } from './components/Tasks';
+import { KanbanDesktopEmbed } from './components/KanbanDesktopEmbed';
 import { Chats } from './components/Chats';
 import { Documents } from './components/Documents';
 import { Finance } from './components/Finance';
@@ -263,7 +263,7 @@ function AppContent() {
     roll_labels: 'Рулонна етикетка',
     warehouse: 'Склад',
     production: 'Виробництво',
-    tasks: 'Задачі',
+    tasks: 'Канбан-дошка',
     chats: 'Чати',
     documents: 'Документи',
     finance: 'Фінанси',
@@ -354,7 +354,7 @@ function AppContent() {
 
       <main
         ref={viewportRef}
-        className={activeTab === 'roll_labels' ? 'studio-viewport-full' : 'studio-viewport'}
+        className={activeTab === 'roll_labels' || activeTab === 'tasks' ? 'studio-viewport-full' : 'studio-viewport'}
       >
       {activeTab === 'dashboard' && (
         <Dashboard setActiveTab={setActiveTab} />
@@ -409,7 +409,7 @@ function AppContent() {
       )}
 
       {activeTab === 'tasks' && (
-        <Tasks />
+        <KanbanDesktopEmbed />
       )}
 
       {activeTab === 'chats' && ['admin', 'manager'].includes(role) && (

@@ -80,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       heading: 'Управління',
       items: [
         { id: 'finance', name: 'Фінанси', icon: Coins, visible: true },
-        { id: 'tasks', name: 'Задачі', icon: CheckSquare, visible: true },
+        { id: 'tasks', name: 'Канбан-дошка', icon: CheckSquare, visible: true },
         { id: 'documents', name: 'Документи', icon: FileSignature, visible: true },
         { id: 'employees', name: 'Команда', icon: UserIcon, visible: isManager },
         { id: 'pm', name: 'PM', icon: LayoutGrid, visible: isManager },

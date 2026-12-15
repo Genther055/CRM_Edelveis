@@ -338,7 +338,7 @@ export const CRM_TAB_TO_PATH: Record<string, { path: string; title: string; desc
   production: { path: '/production', title: 'Виробництво (Цех) — Альфа і Омега ERP', desc: 'Черга друку, техкарти та контроль етапів цеху' },
   delivery: { path: '/delivery', title: 'Логістика та доставка — Альфа і Омега ERP', desc: 'Відвантаження, ТТН та маршрути доставки' },
   finance: { path: '/finance', title: 'Фінанси та собівартість — Альфа і Омега ERP', desc: 'Фінансовий облік, оплати та каса' },
-  tasks: { path: '/tasks', title: 'Задачі та дедлайни — Альфа і Омега ERP', desc: 'Постановка і контроль завдань команди' },
+  tasks: { path: '/tasks', title: 'Канбан-дошка (Задачі команди) — Альфа і Омега ERP', desc: 'Жива канбан-дошка команди по відділах та контроль завдань' },
   documents: { path: '/documents', title: 'Документи — Альфа і Омега ERP', desc: 'Рахунки, накладні, акти та комерційні пропозиції' },
   employees: { path: '/employees', title: 'Команда та HR — Альфа і Омега ERP', desc: 'Співробітники, ролі та табель' },
   pm: { path: '/pm', title: 'PM та ефективність — Альфа і Омега ERP', desc: 'Метрики ефективності проєктів та команди' },
@@ -367,6 +367,11 @@ export function parseCrmUrl(): { tab: string; calcMode: 'products' | 'costing'; 
     const seg = cleanPath.split('/')[3] as CostingUrlSubTab | undefined;
     const validSub: CostingUrlSubTab = seg && COSTING_SUBTABS.includes(seg) ? seg : 'machines';
     return { tab: 'calculator', calcMode: 'costing', costingSubTab: validSub };
+  }
+
+  // Kanban alias
+  if (cleanPath === '/kanban' || cleanPath.startsWith('/kanban/')) {
+    return { tab: 'tasks', calcMode: 'products', costingSubTab: 'machines' };
   }
 
   // Match any main CRM tab path
