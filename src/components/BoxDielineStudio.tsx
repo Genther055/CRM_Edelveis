@@ -15,7 +15,7 @@ import {
 
 type BoxType = 'rte' | 'ste' | 'snap' | 'mailer' | 'sleeve';
 type SizingMode = 'inner' | 'outer';
-type ViewMode = '2d' | '3d';
+type ViewMode = 'split' | '2d' | '3d';
 type FinishStyle = 'white' | 'kraft' | 'obsidian' | 'linen';
 
 interface Segment {
@@ -364,8 +364,8 @@ export const BoxDielineStudio: React.FC = () => {
   const [glueFlapMm, setGlueFlapMm] = useState<number>(15);
   const [tuckDepthMm, setTuckDepthMm] = useState<number>(18);
 
-  // View controls
-  const [viewMode, setViewMode] = useState<ViewMode>('2d');
+  // View controls (Split 2D + 3D by default so the box is immediately visible!)
+  const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [zoom2d, setZoom2d] = useState<number>(1);
   const [showCut, setShowCut] = useState<boolean>(true);
   const [showCrease, setShowCrease] = useState<boolean>(true);
@@ -761,10 +761,27 @@ export const BoxDielineStudio: React.FC = () => {
             <div style={{ display: 'inline-flex', gap: '4px', padding: '3px', backgroundColor: 'var(--bg-card-subtle)', border: '1px solid var(--border-light)', borderRadius: '6px' }}>
               <button
                 type="button"
+                onClick={() => setViewMode('split')}
+                style={{
+                  height: '28px',
+                  padding: '0 11px',
+                  fontSize: '12px',
+                  fontWeight: viewMode === 'split' ? 600 : 500,
+                  borderRadius: '4px',
+                  border: viewMode === 'split' ? '1px solid var(--border-strong)' : '1px solid transparent',
+                  backgroundColor: viewMode === 'split' ? 'var(--bg-card)' : 'transparent',
+                  color: viewMode === 'split' ? 'var(--text-dark)' : 'var(--text-medium)',
+                  cursor: 'pointer'
+                }}
+              >
+                2D + 3D разом
+              </button>
+              <button
+                type="button"
                 onClick={() => setViewMode('2d')}
                 style={{
                   height: '28px',
-                  padding: '0 12px',
+                  padding: '0 11px',
                   fontSize: '12px',
                   fontWeight: viewMode === '2d' ? 600 : 500,
                   borderRadius: '4px',
@@ -774,14 +791,14 @@ export const BoxDielineStudio: React.FC = () => {
                   cursor: 'pointer'
                 }}
               >
-                2D Креслення (CAD 1:1)
+                2D Креслення
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('3d')}
                 style={{
                   height: '28px',
-                  padding: '0 12px',
+                  padding: '0 11px',
                   fontSize: '12px',
                   fontWeight: viewMode === '3d' ? 600 : 500,
                   borderRadius: '4px',
@@ -791,7 +808,7 @@ export const BoxDielineStudio: React.FC = () => {
                   cursor: 'pointer'
                 }}
               >
-                3D Візуалізація (Складання)
+                3D Коробка
               </button>
             </div>
 
@@ -873,43 +890,34 @@ export const BoxDielineStudio: React.FC = () => {
             </div>
           </div>
 
-          {/* VIEWPORT CANVAS */}
+          {/* VIEWPORT CANVAS (SPLIT 2D+3D OR FULL 2D OR FULL 3D) */}
           <div
-            className="ios-card"
             style={{
-              height: '520px',
-              backgroundColor: '#f3f4f6',
-              backgroundImage: 'radial-gradient(#d4d4d8 1px, transparent 1px)',
-              backgroundSize: '20px 20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              overflow: 'hidden',
-              position: 'relative',
-              userSelect: 'none'
+              display: 'grid',
+              gridTemplateColumns: viewMode === 'split' ? '1.15fr 0.85fr' : '1fr',
+              gap: '12px'
             }}
-            onMouseDown={e => {
-              if (viewMode !== '3d') return;
-              dragRef.current = { active: true, x: e.clientX, y: e.clientY };
-            }}
-            onMouseMove={e => {
-              if (!dragRef.current.active || viewMode !== '3d') return;
-              const dx = e.clientX - dragRef.current.x;
-              const dy = e.clientY - dragRef.current.y;
-              dragRef.current = { active: true, x: e.clientX, y: e.clientY };
-              setRotY(r => r + dx * 0.65);
-              setRotX(r => Math.max(-75, Math.min(75, r - dy * 0.55)));
-            }}
-            onMouseUp={() => { dragRef.current.active = false; }}
-            onMouseLeave={() => { dragRef.current.active = false; }}
           >
-            {viewMode === '2d' ? (
-              <div style={{ width: '100%', height: '100%', overflow: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+            {(viewMode === '2d' || viewMode === 'split') && (
+              <div
+                className="ios-card"
+                style={{
+                  height: '500px',
+                  backgroundColor: '#f3f4f6',
+                  backgroundImage: 'radial-gradient(#d4d4d8 1px, transparent 1px)',
+                  backgroundSize: '20px 20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'auto',
+                  padding: '14px'
+                }}
+              >
                 <svg
                   viewBox={viewBox}
                   style={{
-                    width: `${Math.round(92 * zoom2d)}%`,
-                    maxHeight: `${Math.round(92 * zoom2d)}%`,
+                    width: `${Math.round(94 * zoom2d)}%`,
+                    maxHeight: `${Math.round(94 * zoom2d)}%`,
                     backgroundColor: '#ffffff',
                     borderRadius: '6px',
                     border: '1px solid #e4e4e7',
@@ -949,9 +957,40 @@ export const BoxDielineStudio: React.FC = () => {
                     ))}
                 </svg>
               </div>
-            ) : (
-              /* INTERACTIVE 3D FOLDING PREVIEW */
-              <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'grab', perspective: '950px' }}>
+            )}
+
+            {(viewMode === '3d' || viewMode === 'split') && (
+              <div
+                className="ios-card"
+                style={{
+                  height: '500px',
+                  backgroundColor: '#f3f4f6',
+                  backgroundImage: 'radial-gradient(#d4d4d8 1px, transparent 1px)',
+                  backgroundSize: '20px 20px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                  position: 'relative',
+                  userSelect: 'none',
+                  cursor: 'grab',
+                  perspective: '950px'
+                }}
+                onMouseDown={e => {
+                  dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+                }}
+                onMouseMove={e => {
+                  if (!dragRef.current.active) return;
+                  const dx = e.clientX - dragRef.current.x;
+                  const dy = e.clientY - dragRef.current.y;
+                  dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+                  setRotY(r => r + dx * 0.65);
+                  setRotX(r => Math.max(-75, Math.min(75, r - dy * 0.55)));
+                }}
+                onMouseUp={() => { dragRef.current.active = false; }}
+                onMouseLeave={() => { dragRef.current.active = false; }}
+              >
                 <div
                   style={{
                     position: 'relative',
@@ -1012,7 +1051,7 @@ export const BoxDielineStudio: React.FC = () => {
                     Тильна панель
                   </div>
 
-                  {/* RIGHT SIDE PANEL (folds dynamically!) */}
+                  {/* RIGHT SIDE PANEL */}
                   <div
                     style={{
                       position: 'absolute',
@@ -1027,7 +1066,7 @@ export const BoxDielineStudio: React.FC = () => {
                     }}
                   />
 
-                  {/* LEFT SIDE PANEL (folds dynamically!) */}
+                  {/* LEFT SIDE PANEL */}
                   <div
                     style={{
                       position: 'absolute',
@@ -1042,7 +1081,7 @@ export const BoxDielineStudio: React.FC = () => {
                     }}
                   />
 
-                  {/* TOP LID (hidden for open sleeve) */}
+                  {/* TOP LID */}
                   {boxType !== 'sleeve' && (
                     <div
                       style={{
@@ -1059,7 +1098,7 @@ export const BoxDielineStudio: React.FC = () => {
                     />
                   )}
 
-                  {/* BOTTOM BASE (hidden for open sleeve) */}
+                  {/* BOTTOM BASE */}
                   {boxType !== 'sleeve' && (
                     <div
                       style={{
@@ -1077,8 +1116,8 @@ export const BoxDielineStudio: React.FC = () => {
                   )}
                 </div>
 
-                <div style={{ position: 'absolute', bottom: '12px', fontSize: '11.5px', color: '#52525b', backgroundColor: 'rgba(255,255,255,0.9)', padding: '4px 10px', borderRadius: '6px', border: '1px solid #e4e4e7' }}>
-                  Затисніть мишку, щоб крутити 360° · Повзунок «Складання» розкладає коробку в лист
+                <div style={{ position: 'absolute', bottom: '10px', fontSize: '11px', color: '#52525b', backgroundColor: 'rgba(255,255,255,0.92)', padding: '3px 10px', borderRadius: '6px', border: '1px solid #e4e4e7' }}>
+                  Крутити коробку 360° мишкою
                 </div>
               </div>
             )}

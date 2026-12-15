@@ -256,7 +256,7 @@ function AppContent() {
     clients: 'Клієнти',
     employees: 'Команда',
     pm: 'PM та ефективність',
-    designer: 'Макети',
+    designer: 'Дизайнерська',
     deals: 'Угоди',
     delivery: 'Логістика',
     calculator: 'Калькулятор',

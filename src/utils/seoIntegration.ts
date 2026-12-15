@@ -333,7 +333,7 @@ export const CRM_TAB_TO_PATH: Record<string, { path: string; title: string; desc
   leads: { path: '/leads', title: 'Запити (Лід-інбокс) — Альфа і Омега ERP', desc: 'Вхідні звернення та заявки клієнтів' },
   deals: { path: '/deals', title: 'Угоди та B2B-замовлення — Альфа і Омега ERP', desc: 'Комерційний реєстр замовлень, рахунки PDF, резерв паперу та канбан' },
   clients: { path: '/clients', title: 'Клієнти 360° — Альфа і Омега ERP', desc: 'База контрагентів та історія замовлень' },
-  designer: { path: '/designer', title: 'Макети та Prepress — Альфа і Омега ERP', desc: 'Перевірка та погодження макетів до друку' },
+  designer: { path: '/designer', title: 'Дизайнерська — Альфа і Омега ERP', desc: 'Конструктор коробок 2D/3D (ECMA/FEFCO), розкрій 1:1 та погодження макетів' },
   warehouse: { path: '/warehouse', title: 'Склад і матеріали — Альфа і Омега ERP', desc: 'Облік паперу, рулонів, витратників і залишків' },
   production: { path: '/production', title: 'Виробництво (Цех) — Альфа і Омега ERP', desc: 'Черга друку, техкарти та контроль етапів цеху' },
   delivery: { path: '/delivery', title: 'Логістика та доставка — Альфа і Омега ERP', desc: 'Відвантаження, ТТН та маршрути доставки' },

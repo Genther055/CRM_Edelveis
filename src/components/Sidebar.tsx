@@ -70,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       items: [
         { id: 'calculator', name: 'Калькулятор', icon: Calculator, visible: true },
         { id: 'roll_labels', name: 'Рулонна етикетка', icon: Disc, visible: true },
-        { id: 'designer', name: 'Макети', icon: Palette, visible: true },
+        { id: 'designer', name: 'Дизайнерська', icon: Palette, visible: true },
         { id: 'warehouse', name: 'Склад', icon: Archive, visible: true },
         { id: 'production', name: 'Цех', icon: Layers, visible: true },
         { id: 'delivery', name: 'Логістика', icon: Truck, visible: isManager }
