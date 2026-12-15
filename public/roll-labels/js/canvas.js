@@ -197,16 +197,34 @@ class RollCanvas {
   }
 
   setData(layoutData, previewDataUrl) {
+    const prevLayout = this.layout;
+    const prevMeter = prevLayout?.params?.meter_length;
+    const nextMeter = layoutData?.params?.meter_length;
+    const isNewFile = previewDataUrl !== this._lastPreviewUrl;
+
     this.layout = layoutData;
     if (previewDataUrl) {
-      this.previewImg = new Image();
-      this.previewImg.onload = () => this.render();
-      this.previewImg.src = previewDataUrl;
+      if (isNewFile || !this.previewImg) {
+        this._lastPreviewUrl = previewDataUrl;
+        const img = new Image();
+        img.onload = () => {
+          if (this._lastPreviewUrl === previewDataUrl) {
+            this.previewImg = img;
+            this.render();
+          }
+        };
+        img.src = previewDataUrl;
+      }
     } else {
+      this._lastPreviewUrl = null;
       this.previewImg = null;
+    }
+
+    if (!prevLayout || isNewFile || prevMeter !== nextMeter) {
+      this.fitMeter();
+    } else {
       this.render();
     }
-    this.fitMeter();
   }
 
   fitMeter() {

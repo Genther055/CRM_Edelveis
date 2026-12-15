@@ -113,6 +113,165 @@ async function loadSamples() {
   }
 }
 
+const sampleInspectCache = new Map();
+
+// Silent serverless warmup so the first upload doesn't hit a Vercel cold start
+fetch(`${ROLL_API_BASE}/api/ping`).catch(() => {});
+
+const LOCAL_FINAT_SCHEMES = {
+  1: { name: 'Схема 1: Головою вперед (назовні)', rotation: 0 },
+  2: { name: 'Схема 2: Ногами вперед (назовні)', rotation: 180 },
+  3: { name: 'Схема 3: Правим боком вперед (назовні)', rotation: 90 },
+  4: { name: 'Схема 4: Лівим боком вперед (назовні)', rotation: 270 },
+  5: { name: 'Схема 5: Головою вперед (всередину)', rotation: 0 },
+  6: { name: 'Схема 6: Ногами вперед (всередину)', rotation: 180 },
+  7: { name: 'Схема 7: Правим боком вперед (всередину)', rotation: 90 },
+  8: { name: 'Схема 8: Лівим боком вперед (всередину)', rotation: 270 },
+};
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function evaluateVariantLocal(w, h, rotDeg, rollW, printableW, meterL, gapX, gapY, shape) {
+  const dimY = (rotDeg === 0 || rotDeg === 180) ? w : h;
+  const dimX = (rotDeg === 0 || rotDeg === 180) ? h : w;
+
+  const lanes = (dimY <= 0 || (dimY + gapY) <= 0)
+    ? 0
+    : Math.floor((printableW + gapY) / (dimY + gapY));
+
+  const repeats = (dimX <= 0 || (dimX + gapX) <= 0)
+    ? 0
+    : Math.floor((meterL + gapX) / (dimX + gapX));
+
+  const totalPerMeter = lanes * repeats;
+  const layoutW = lanes > 0 ? round2(lanes * dimY + (lanes - 1) * gapY) : 0.0;
+  const sideMarginY = round2((rollW - layoutW) / 2.0);
+  const stepX = round2(dimX + gapX);
+  const stepY = round2(dimY + gapY);
+
+  const labelArea = (shape === 'circle' || shape === 'round')
+    ? Math.PI * (w / 2.0) * (h / 2.0)
+    : (w * h);
+  const meterArea = rollW * meterL;
+  const efficiency = meterArea > 0 ? round2((totalPerMeter * labelArea / meterArea) * 100.0) : 0.0;
+
+  return {
+    rotation: rotDeg,
+    placed_width: dimY,
+    placed_height: dimX,
+    dim_x: dimX,
+    dim_y: dimY,
+    lanes,
+    repeats,
+    total_per_meter: totalPerMeter,
+    layout_width: layoutW,
+    side_margin: sideMarginY,
+    step_x: stepX,
+    step_y: stepY,
+    efficiency_pct: efficiency,
+    waste_pct: round2(100.0 - efficiency),
+  };
+}
+
+function calculateLayoutLocal(p) {
+  const labelW = Number(p.label_width) || 24.0;
+  const labelH = Number(p.label_height) || 40.0;
+  const bleed = Math.max(0, Number(p.bleed) || 0.0);
+  const rollW = Number(p.roll_width) || 330.0;
+  const printableW = Number(p.printable_width) || 305.0;
+  const meterL = Number(p.meter_length) || 1000.0;
+  const gapX = Math.max(0, Number(p.gap_x) || 0.0);
+  const gapY = Math.max(0, Number(p.gap_y) || 0.0);
+  const appType = p.application_type || 'manual';
+  const orientMode = p.orientation_mode || 'auto_max';
+  const windingScheme = parseInt(p.winding_scheme, 10) || 1;
+  const shape = p.shape || 'rect';
+
+  const portraitRes = evaluateVariantLocal(labelW, labelH, 0, rollW, printableW, meterL, gapX, gapY, shape);
+  const landscapeRes = evaluateVariantLocal(labelW, labelH, 90, rollW, printableW, meterL, gapX, gapY, shape);
+
+  let chosenRotation = 0;
+  let recommendationText = '';
+  const isLandscapeBetter = landscapeRes.total_per_meter > portraitRes.total_per_meter;
+  const diffLabels = Math.abs(landscapeRes.total_per_meter - portraitRes.total_per_meter);
+  const minLabels = Math.min(portraitRes.total_per_meter, landscapeRes.total_per_meter);
+  const diffPct = minLabels > 0 ? Math.round((diffLabels / minLabels) * 1000) / 10 : 0.0;
+
+  if (appType === 'manual') {
+    if (orientMode === 'auto_max') {
+      if (isLandscapeBetter) {
+        chosenRotation = 90;
+        recommendationText = `Альбомна орієнтація дає на ${diffLabels} етикеток більше на 1 пог. м (+${diffPct}% економії матеріалу!). Рекомендовано для ручного нанесення.`;
+      } else if (portraitRes.total_per_meter > landscapeRes.total_per_meter) {
+        chosenRotation = 0;
+        recommendationText = `Портретна орієнтація дає на ${diffLabels} етикеток більше на 1 пог. м (+${diffPct}% економії матеріалу!). Рекомендовано для ручного нанесення.`;
+      } else {
+        chosenRotation = 0;
+        recommendationText = 'Обидві орієнтації дають однакову кількість етикеток на погонний метр.';
+      }
+    } else if (orientMode === 'portrait') {
+      chosenRotation = 0;
+      recommendationText = 'Вибрано фіксовану портретну орієнтацію.';
+    } else if (orientMode === 'landscape') {
+      chosenRotation = 90;
+      recommendationText = 'Вибрано фіксовану альбомну орієнтацію.';
+    }
+  } else {
+    const schemeInfo = LOCAL_FINAT_SCHEMES[windingScheme] || LOCAL_FINAT_SCHEMES[1];
+    chosenRotation = schemeInfo.rotation;
+    recommendationText = `Автоматичне нанесення: ${schemeInfo.name}. Орієнтація зафіксована відповідно до вимог етикетувального автомата.`;
+  }
+
+  const activeEval = evaluateVariantLocal(labelW, labelH, chosenRotation, rollW, printableW, meterL, gapX, gapY, shape);
+  const positions = [];
+  const startX = round2(Math.max(bleed, gapX));
+  for (let r = 0; r < activeEval.repeats; r++) {
+    const x = round2(startX + r * (activeEval.dim_x + gapX));
+    for (let l = 0; l < activeEval.lanes; l++) {
+      const y = round2(activeEval.side_margin + l * (activeEval.dim_y + gapY));
+      positions.push({
+        lane: l + 1,
+        repeat: r + 1,
+        x,
+        y,
+        width: activeEval.dim_x,
+        height: activeEval.dim_y,
+        rotation: chosenRotation,
+      });
+    }
+  }
+
+  return {
+    params: {
+      label_width: labelW,
+      label_height: labelH,
+      bleed,
+      roll_width: rollW,
+      printable_width: printableW,
+      meter_length: meterL,
+      gap_x: gapX,
+      gap_y: gapY,
+      application_type: appType,
+      orientation_mode: orientMode,
+      winding_scheme: windingScheme,
+      chosen_rotation: chosenRotation,
+      shape,
+    },
+    active: activeEval,
+    comparison: {
+      portrait: portraitRes,
+      landscape: landscapeRes,
+      best_orientation: isLandscapeBetter ? 'landscape' : 'portrait',
+      diff_labels: diffLabels,
+      diff_pct: diffPct,
+      recommendation_text: recommendationText,
+    },
+    positions,
+  };
+}
+
 async function selectSample(filename) {
   currentUploadedFile = null;
   // Highlight active button using CSS classes
@@ -124,6 +283,11 @@ async function selectSample(filename) {
     activeBtn.classList.add('active');
   }
 
+  if (sampleInspectCache.has(filename)) {
+    applyFileInspection(sampleInspectCache.get(filename), filename, 'sample');
+    return;
+  }
+
   try {
     const res = await fetch(`${ROLL_API_BASE}/api/inspect`, {
       method: 'POST',
@@ -131,6 +295,7 @@ async function selectSample(filename) {
       body: JSON.stringify({ filename, type: 'sample' })
     });
     const data = await res.json();
+    sampleInspectCache.set(filename, data);
     applyFileInspection(data, filename, 'sample');
   } catch (err) {
     console.error('Failed to inspect sample:', err);
@@ -322,23 +487,15 @@ async function recalculate() {
     shape: shape
   };
 
-  try {
-    const res = await fetch(`${ROLL_API_BASE}/api/calculate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    currentLayout = data.layout;
+  // Instant 0ms local layout calculation (identical to Python core/layout_engine.py, zero network latency)
+  const layout = calculateLayoutLocal(payload);
+  currentLayout = layout;
 
-    updateKPIs(data.layout);
-    updateComparisonCard(data.layout);
+  updateKPIs(layout);
+  updateComparisonCard(layout);
 
-    if (rollCanvas) {
-      rollCanvas.setData(data.layout, currentPreviewUrl);
-    }
-  } catch (err) {
-    console.error('Calculation error:', err);
+  if (rollCanvas) {
+    rollCanvas.setData(layout, currentPreviewUrl);
   }
 }
 
@@ -867,6 +1024,23 @@ async function uploadFile(file) {
   }
 
   currentUploadedFile = fileToUpload;
+
+  // Instant optimistic preview on canvas for PNG/JPG/WebP before server responds
+  if (fileToUpload.type && fileToUpload.type.startsWith('image/')) {
+    try {
+      const localObjUrl = URL.createObjectURL(fileToUpload);
+      currentPreviewUrl = localObjUrl;
+      const previewEl = document.getElementById('currentFilePreview');
+      if (previewEl) previewEl.src = localObjUrl;
+      const nameEl = document.getElementById('currentFileName');
+      if (nameEl) nameEl.innerText = fileToUpload.name;
+      const panelEl = document.getElementById('currentFileInfoPanel');
+      if (panelEl) panelEl.classList.remove('hidden');
+      if (rollCanvas && currentLayout) {
+        rollCanvas.setData(currentLayout, localObjUrl);
+      }
+    } catch (_) {}
+  }
 
   if (dropzoneContent && dropzoneLoading) {
     dropzoneContent.classList.add('hidden');
