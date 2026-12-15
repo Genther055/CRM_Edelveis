@@ -214,6 +214,42 @@ const DEFAULT_MACHINES: MachineRow[] = [
     setupMinutes: ''
   },
   {
+    id: 'm-performa',
+    group: 'Офсетний друк',
+    name: 'Performa (Перформа)',
+    spec: 'Офсетна друкарська машина формату B2',
+    qty: '1',
+    replacementCost: '',
+    amortMonths: '',
+    serviceMonthly: '',
+    consumablesMonthly: '',
+    clickOrUnitCost: '',
+    powerKw: '',
+    areaSqm: '',
+    operatorSalary: '',
+    realHoursMonth: '',
+    realSpeedPerHour: '',
+    setupMinutes: ''
+  },
+  {
+    id: 'm-planeta',
+    group: 'Офсетний друк',
+    name: 'Planeta (Планєта)',
+    spec: 'Великоформатна офсетна машина формату B1',
+    qty: '1',
+    replacementCost: '',
+    amortMonths: '',
+    serviceMonthly: '',
+    consumablesMonthly: '',
+    clickOrUnitCost: '',
+    powerKw: '',
+    areaSqm: '',
+    operatorSalary: '',
+    realHoursMonth: '',
+    realSpeedPerHour: '',
+    setupMinutes: ''
+  },
+  {
     id: 'm-mimaki',
     group: 'Широкоформат',
     name: 'Mimaki (екосольвентні плотерні лінії)',
@@ -411,7 +447,12 @@ export const CostingWorkspace: React.FC = () => {
   const [machines, setMachines] = useState<MachineRow[]>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved?.machines?.length ? saved.machines : DEFAULT_MACHINES;
+      if (saved?.machines?.length) {
+        const existingIds = new Set(saved.machines.map((m: MachineRow) => m.id));
+        const missingDefaults = DEFAULT_MACHINES.filter(d => !existingIds.has(d.id));
+        return [...saved.machines, ...missingDefaults];
+      }
+      return DEFAULT_MACHINES;
     } catch {
       return DEFAULT_MACHINES;
     }
