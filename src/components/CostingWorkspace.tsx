@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import ExcelJS from 'exceljs';
+import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
 import {
   Plus,
   Trash2,
@@ -502,7 +503,30 @@ const toNum = (v: string | undefined): number => {
 };
 
 export const CostingWorkspace: React.FC = () => {
-  const [subTab, setSubTab] = useState<CostingSubTab>('machines');
+  const [subTab, setSubTab] = useState<CostingSubTab>(() => parseCrmUrl().costingSubTab);
+
+  useEffect(() => {
+    const titles: Record<CostingSubTab, string> = {
+      machines: 'Обладнання (BHR) — Розрахунки собівартості',
+      materials: 'Матеріали (Закупка) — Розрахунки собівартості',
+      overheads: 'Комуналка, Оренда, ЗП — Розрахунки собівартості',
+      postpress: 'Постдрук та розпуск A1 — Розрахунки собівартості',
+      taxes: 'Податки та Маржа — Розрахунки собівартості',
+      summary: 'Зведена формула та фіксація — Розрахунки собівартості'
+    };
+    syncCrmUrl(`/calculator/costing/${subTab}`, `${titles[subTab]} — Альфа і Омега ERP`);
+  }, [subTab]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const parsed = parseCrmUrl();
+      if (parsed.calcMode === 'costing') {
+        setSubTab(parsed.costingSubTab);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const [machines, setMachines] = useState<MachineRow[]>(() => {
     try {

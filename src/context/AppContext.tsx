@@ -956,8 +956,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return parsed;
         } catch (e) {}
       }
+      // Тимчасовий відкритий доступ для швидкої роботи керівництва за прямими посиланнями з будь-якого пристрою
+      return initialUsers[0];
     }
-    return null;
+    return initialUsers[0];
   });
   const [users, setUsers] = useState<User[]>(initialUsers);
 

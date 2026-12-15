@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Menu, Printer, MapPin, Phone, Send, Lock, Clock, Sun, Moon } from 'lucide-react';
-import { isOffsetMagazinesRoute } from './utils/seoIntegration';
+import { Menu, Printer, MapPin, Phone, Send, Lock, Clock, Sun, Moon, Link2, Check } from 'lucide-react';
+import { CRM_TAB_TO_PATH, parseCrmUrl, syncCrmUrl } from './utils/seoIntegration';
 import { AppProvider, useApp } from './context/AppContext';
 import { Login } from './components/Login';
 import { Sidebar } from './components/Sidebar';
@@ -30,28 +30,43 @@ import './blender-studio.css';
 
 function AppContent() {
   const { currentUser, theme, toggleTheme } = useApp();
-  const [activeTab, setActiveTab] = useState(() => {
-    if (isOffsetMagazinesRoute()) return 'calculator';
-    return 'calculator';
-  });
+  const [activeTab, setActiveTab] = useState(() => parseCrmUrl().tab);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const viewportRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (viewportRef.current) {
       viewportRef.current.scrollTop = 0;
     }
+    const meta = CRM_TAB_TO_PATH[activeTab];
+    if (meta) {
+      const curPath = window.location.pathname.toLowerCase();
+      // Preserve deeper sub-route like /calculator/costing/machines when staying in calculator
+      if (!(activeTab === 'calculator' && curPath.startsWith('/calculator/costing'))) {
+        syncCrmUrl(meta.path, meta.title, meta.desc);
+      }
+    }
   }, [activeTab]);
 
   useEffect(() => {
     const handlePopState = () => {
-      if (isOffsetMagazinesRoute()) {
-        setActiveTab('calculator');
-      }
+      const parsed = parseCrmUrl();
+      setActiveTab(parsed.tab);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  const handleCopyCurrentLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 1800);
+    } catch {
+      window.prompt('Скопіюйте посилання на поточну вкладку:', window.location.href);
+    }
+  };
 
   if (!currentUser) {
     return <Login />;
@@ -270,6 +285,15 @@ function AppContent() {
         </div>
 
         <div className="studio-topbar-right">
+          <button
+            type="button"
+            onClick={handleCopyCurrentLink}
+            className="studio-tool-btn"
+            title="Скопіювати пряме посилання на цю сторінку для керівництва"
+          >
+            {linkCopied ? <Check size={14} /> : <Link2 size={14} />}
+            <span>{linkCopied ? 'Скопійовано' : 'Посилання'}</span>
+          </button>
           <button
             type="button"
             onClick={toggleTheme}

@@ -320,3 +320,96 @@ export function restoreDefaultSEO(): void {
     scriptEl.remove();
   }
 }
+
+
+// ============================================================================
+// UNIVERSAL CRM TAB & SUB-TAB SEO URL ROUTER
+// ============================================================================
+
+export const CRM_TAB_TO_PATH: Record<string, { path: string; title: string; desc: string }> = {
+  calculator: { path: '/calculator', title: 'Калькулятор виробів — Альфа і Омега ERP', desc: 'Поліграфічний калькулятор собівартості та накладів' },
+  roll_labels: { path: '/roll-labels', title: 'Рулонна етикетка (ROLL-PRINT CAD) — Альфа і Омега ERP', desc: 'Розкладка рулонної етикетки 330 мм, FINAT 1–8 та експорт PDF' },
+  tenders: { path: '/tenders', title: 'Тендери (Prozorro / Zakupivli.Pro) — Альфа і Омега ERP', desc: 'Реєстр тендерів, підбір за ТЗ, цінове дно та гарантії' },
+  leads: { path: '/leads', title: 'Запити (Лід-інбокс) — Альфа і Омега ERP', desc: 'Вхідні звернення та заявки клієнтів' },
+  deals: { path: '/deals', title: 'Угоди та B2B-замовлення — Альфа і Омега ERP', desc: 'Комерційний реєстр замовлень, рахунки PDF, резерв паперу та канбан' },
+  clients: { path: '/clients', title: 'Клієнти 360° — Альфа і Омега ERP', desc: 'База контрагентів та історія замовлень' },
+  designer: { path: '/designer', title: 'Макети та Prepress — Альфа і Омега ERP', desc: 'Перевірка та погодження макетів до друку' },
+  warehouse: { path: '/warehouse', title: 'Склад і матеріали — Альфа і Омега ERP', desc: 'Облік паперу, рулонів, витратників і залишків' },
+  production: { path: '/production', title: 'Виробництво (Цех) — Альфа і Омега ERP', desc: 'Черга друку, техкарти та контроль етапів цеху' },
+  delivery: { path: '/delivery', title: 'Логістика та доставка — Альфа і Омега ERP', desc: 'Відвантаження, ТТН та маршрути доставки' },
+  finance: { path: '/finance', title: 'Фінанси та собівартість — Альфа і Омега ERP', desc: 'Фінансовий облік, оплати та каса' },
+  tasks: { path: '/tasks', title: 'Задачі та дедлайни — Альфа і Омега ERP', desc: 'Постановка і контроль завдань команди' },
+  documents: { path: '/documents', title: 'Документи — Альфа і Омега ERP', desc: 'Рахунки, накладні, акти та комерційні пропозиції' },
+  employees: { path: '/employees', title: 'Команда та HR — Альфа і Омега ERP', desc: 'Співробітники, ролі та табель' },
+  pm: { path: '/pm', title: 'PM та ефективність — Альфа і Омега ERP', desc: 'Метрики ефективності проєктів та команди' },
+  triggers: { path: '/triggers', title: 'Автоматизація — Альфа і Омега ERP', desc: 'Тригери, сповіщення та робочі сценарії' },
+  settings: { path: '/settings', title: 'Налаштування — Альфа і Омега ERP', desc: 'Конфігурація системи та доступів' },
+  profile: { path: '/profile', title: 'Профіль — Альфа і Омега ERP', desc: 'Особистий кабінет співробітника' },
+  dashboard: { path: '/dashboard', title: 'Огляд — Альфа і Омега ERP', desc: 'Головна панель управління друкарнею' }
+};
+
+export const COSTING_SUBTABS = ['machines', 'materials', 'overheads', 'postpress', 'taxes', 'summary'] as const;
+export type CostingUrlSubTab = typeof COSTING_SUBTABS[number];
+
+export function parseCrmUrl(): { tab: string; calcMode: 'products' | 'costing'; costingSubTab: CostingUrlSubTab } {
+  if (typeof window === 'undefined') {
+    return { tab: 'calculator', calcMode: 'products', costingSubTab: 'machines' };
+  }
+  const cleanPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+
+  // Legacy alias
+  if (isOffsetMagazinesRoute()) {
+    return { tab: 'calculator', calcMode: 'products', costingSubTab: 'machines' };
+  }
+
+  // Calculator -> Costing sub-routes: /calculator/costing or /calculator/costing/:subtab
+  if (cleanPath === '/calculator/costing' || cleanPath.startsWith('/calculator/costing/')) {
+    const seg = cleanPath.split('/')[3] as CostingUrlSubTab | undefined;
+    const validSub: CostingUrlSubTab = seg && COSTING_SUBTABS.includes(seg) ? seg : 'machines';
+    return { tab: 'calculator', calcMode: 'costing', costingSubTab: validSub };
+  }
+
+  // Match any main CRM tab path
+  for (const [tabId, meta] of Object.entries(CRM_TAB_TO_PATH)) {
+    if (cleanPath === meta.path || cleanPath.startsWith(`${meta.path}/`)) {
+      return { tab: tabId, calcMode: 'products', costingSubTab: 'machines' };
+    }
+  }
+
+  return { tab: 'calculator', calcMode: 'products', costingSubTab: 'machines' };
+}
+
+export function syncCrmUrl(path: string, title?: string, desc?: string, replace = false): void {
+  if (typeof window === 'undefined') return;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  const current = window.location.pathname.replace(/\/+$/, '') || '/';
+
+  if (current !== normalized) {
+    try {
+      const targetUrl = `${normalized}${window.location.search}`;
+      if (replace) {
+        window.history.replaceState({ path: normalized }, '', targetUrl);
+      } else {
+        window.history.pushState({ path: normalized }, '', targetUrl);
+      }
+    } catch {
+      // ignore sandbox restrictions
+    }
+  }
+
+  const pageTitle = title || 'Альфа і Омега — Поліграфічна ERP';
+  const pageDesc = desc || 'Система управління поліграфічним виробництвом «Альфа і Омега» / «Едельвейс і К»';
+  document.title = pageTitle;
+  setMetaTag('meta[name="description"]', 'name', 'description', pageDesc);
+  setMetaTag('meta[property="og:title"]', 'property', 'og:title', pageTitle);
+  setMetaTag('meta[property="og:description"]', 'property', 'og:description', pageDesc);
+  setMetaTag('meta[property="og:url"]', 'property', 'og:url', `${window.location.origin}${normalized}`);
+
+  let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', `${window.location.origin}${normalized}`);
+}

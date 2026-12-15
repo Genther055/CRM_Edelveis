@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import html2pdf from 'html2pdf.js';
 import { RollLabels } from './RollLabels';
 import { CostingWorkspace } from './CostingWorkspace';
+import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
 import {
   Search,
   RotateCcw,
@@ -516,7 +517,27 @@ export const PrintStudioCalculator: React.FC = () => {
   const [binding, setBinding] = useState<BindingType>(activeProduct.defaultBinding);
   const [lamination, setLamination] = useState<LamType>(activeProduct.defaultLam);
 
-  const [calcTopMode, setCalcTopMode] = useState<'products' | 'costing'>('products');
+  const [calcTopMode, setCalcTopMode] = useState<'products' | 'costing'>(() => parseCrmUrl().calcMode);
+
+  useEffect(() => {
+    const onPop = () => {
+      const parsed = parseCrmUrl();
+      if (parsed.tab === 'calculator') {
+        setCalcTopMode(parsed.calcMode);
+      }
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const handleSwitchCalcMode = (mode: 'products' | 'costing') => {
+    setCalcTopMode(mode);
+    if (mode === 'costing') {
+      syncCrmUrl('/calculator/costing/machines', 'Розрахунки собівартості та тарифів — Альфа і Омега ERP');
+    } else {
+      syncCrmUrl('/calculator', 'Калькулятор виробів — Альфа і Омега ERP');
+    }
+  };
   const [makereadySheets, setMakereadySheets] = useState<number>(70);
   const [overheadPct, setOverheadPct] = useState<number>(5);
   const [marginPct, setMarginPct] = useState<number>(40);
@@ -700,7 +721,7 @@ export const PrintStudioCalculator: React.FC = () => {
         <div style={{ display: 'inline-flex', gap: '4px', padding: '3px', backgroundColor: 'var(--bg-card-subtle)', border: '1px solid var(--border-light)', borderRadius: '8px' }}>
           <button
             type="button"
-            onClick={() => setCalcTopMode('products')}
+            onClick={() => handleSwitchCalcMode('products')}
             style={{
               height: '30px',
               padding: '0 14px',
@@ -717,7 +738,7 @@ export const PrintStudioCalculator: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => setCalcTopMode('costing')}
+            onClick={() => handleSwitchCalcMode('costing')}
             style={{
               height: '30px',
               padding: '0 14px',
