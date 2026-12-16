@@ -938,7 +938,7 @@ export const PrintStudioCalculator: React.FC = () => {
               cursor: 'pointer'
             }}
           >
-            Кошторис і собівартість (1С)
+            Кошторис
           </button>
           <button
             type="button"
@@ -955,7 +955,7 @@ export const PrintStudioCalculator: React.FC = () => {
               cursor: 'pointer'
             }}
           >
-            Розрахунки (Тарифи цеху)
+            Розрахунки
           </button>
         </div>
 
@@ -1815,7 +1815,7 @@ export const PrintStudioCalculator: React.FC = () => {
 
           {/* Client-safe bottom bar: shortcut to internal 1C Cost Ledger tab */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', fontSize: '11.5px', color: 'var(--text-medium)' }}>
-            <span>Деталізація операцій 1С, собівартість, націнка та курс НБУ винесені в окрему вкладку.</span>
+            <span>Детальний розрахунок операцій винесено у вкладку «Кошторис».</span>
             <button
               type="button"
               onClick={() => handleSwitchCalcMode('ledger_1c')}
@@ -1823,7 +1823,7 @@ export const PrintStudioCalculator: React.FC = () => {
               style={{ height: '28px', fontSize: '11.5px' }}
             >
               <FileSpreadsheet size={13} />
-              <span>Відкрити кошторис (1С)</span>
+              <span>Кошторис</span>
             </button>
           </div>
         </div>
