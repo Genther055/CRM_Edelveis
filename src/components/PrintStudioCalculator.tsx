@@ -958,12 +958,6 @@ export const PrintStudioCalculator: React.FC = () => {
             Розрахунки
           </button>
         </div>
-
-        {calcTopMode !== 'costing' && (
-          <span style={{ fontSize: '12px', color: 'var(--text-medium)' }}>
-            Виріб: <strong style={{ color: 'var(--text-dark)' }}>{activeProduct.name}</strong>
-          </span>
-        )}
       </div>
 
       {calcTopMode === 'costing' ? (
@@ -1336,9 +1330,7 @@ export const PrintStudioCalculator: React.FC = () => {
       ) : (
       <>
 
-      {/* ================================================================= */}
-      {/* TOP PRODUCT SELECTOR STRIP (NO DOUBLE SIDEBAR!)                   */}
-      {/* ================================================================= */}
+      {/* TOP PRODUCT SELECTOR STRIP */}
       <div
         style={{
           position: 'relative',
@@ -1350,8 +1342,9 @@ export const PrintStudioCalculator: React.FC = () => {
           padding: '8px 12px',
           backgroundColor: 'var(--bg-card)',
           border: '1px solid var(--border-light)',
-          borderRadius: '3px',
-          marginBottom: '14px'
+          borderRadius: '12px',
+          boxShadow: 'var(--shadow-sm)',
+          marginBottom: '16px'
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
@@ -1359,9 +1352,9 @@ export const PrintStudioCalculator: React.FC = () => {
             type="button"
             onClick={() => setShowCatalogPopover(!showCatalogPopover)}
             className="studio-tool-btn primary"
-            style={{ height: '28px', padding: '0 12px', fontSize: '11.5px' }}
+            style={{ height: '30px', padding: '0 12px', fontSize: '12px', borderRadius: '8px' }}
           >
-            <span>Усі 35 виробів</span>
+            <span>Усі вироби</span>
             <ChevronDown size={13} style={{ transform: showCatalogPopover ? 'rotate(180deg)' : 'none', transition: '0.15s' }} />
           </button>
 
@@ -1376,27 +1369,22 @@ export const PrintStudioCalculator: React.FC = () => {
                 type="button"
                 onClick={() => handleSelectProduct(prod)}
                 style={{
-                  height: '28px',
-                  padding: '0 11px',
-                  borderRadius: '2px',
+                  height: '30px',
+                  padding: '0 12px',
+                  borderRadius: '8px',
                   border: act ? '1px solid var(--border-heavy)' : '1px solid transparent',
                   backgroundColor: act ? 'var(--bg-active)' : 'transparent',
-                  color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
-                  fontSize: '12px',
-                  fontWeight: act ? 700 : 500,
-                  cursor: 'pointer'
+                  color: act ? 'var(--text-on-active)' : 'var(--text-medium)',
+                  fontSize: '12.5px',
+                  fontWeight: act ? 600 : 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.14s ease'
                 }}
               >
                 {prod.shortLabel || prod.name}
               </button>
             );
           })}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '11.5px', color: 'var(--text-medium)' }}>
-            Виріб: <strong style={{ color: 'var(--text-dark)' }}>{activeProduct.name}</strong>
-          </span>
         </div>
 
         {/* FULL 35-PRODUCT CATALOG POPOVER */}
@@ -1487,12 +1475,12 @@ export const PrintStudioCalculator: React.FC = () => {
           {/* STEP 1 & 2: PARAMETERS GRID */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
             {/* CARD 1: FORMAT & QUANTITY */}
-            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '14px 16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', paddingBottom: '6px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)' }}>
-                  1. Формат та тираж
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-sm)', padding: '16px 18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid var(--border-subtle)' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                  Формат і тираж
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 700 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', fontWeight: 600, color: 'var(--text-medium)' }}>
                   {widthMm} × {heightMm} мм
                 </span>
               </div>
@@ -1511,13 +1499,14 @@ export const PrintStudioCalculator: React.FC = () => {
                       type="button"
                       onClick={() => { setWidthMm(f.w); setHeightMm(f.h); }}
                       style={{
-                        padding: '6px 4px',
-                        borderRadius: '2px',
+                        padding: '7px 4px',
+                        borderRadius: '8px',
                         border: act ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
-                        backgroundColor: act ? 'var(--bg-active)' : 'var(--bg-control)',
+                        backgroundColor: act ? 'var(--bg-active)' : 'var(--bg-panel)',
                         color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
                         cursor: 'pointer',
-                        textAlign: 'center'
+                        textAlign: 'center',
+                        transition: 'all 0.14s ease'
                       }}
                     >
                       <div style={{ fontSize: '12px', fontWeight: 700 }}>{f.label}</div>
@@ -1582,20 +1571,20 @@ export const PrintStudioCalculator: React.FC = () => {
             </div>
 
             {/* CARD 2: MATERIALS, COLOR & POSTPRESS */}
-            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '9px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '6px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)' }}>
-                  2. Матеріали, друк та оздоблення
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-sm)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '8px', borderBottom: '1px solid var(--border-subtle)' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                  Матеріали та оздоблення
                 </span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-medium)' }}>{colorMode}</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11.5px', color: 'var(--text-medium)' }}>{colorMode}</span>
               </div>
 
               <div>
-                <label style={{ fontSize: '11px', color: 'var(--text-medium)', display: 'block', marginBottom: '3px' }}>Основний папір / блок</label>
+                <label style={{ fontSize: '11.5px', color: 'var(--text-medium)', display: 'block', marginBottom: '4px' }}>Основний папір</label>
                 <select value={paperId} onChange={e => setPaperId(e.target.value)}>
                   {PAPER_CATALOG.map(p => (
                     <option key={p.id} value={p.id}>
-                      {p.name} — {p.priceSqm ? `${p.priceSqm} ₴/м²` : `${p.priceKg} ₴/кг`}
+                      {p.name}
                     </option>
                   ))}
                 </select>
@@ -1603,19 +1592,19 @@ export const PrintStudioCalculator: React.FC = () => {
 
               {activeProduct.isMultipage && (
                 <div>
-                  <label style={{ fontSize: '11px', color: 'var(--text-medium)', display: 'block', marginBottom: '3px' }}>Папір обкладинки</label>
+                  <label style={{ fontSize: '11.5px', color: 'var(--text-medium)', display: 'block', marginBottom: '4px' }}>Папір обкладинки</label>
                   <select value={coverPaperId} onChange={e => setCoverPaperId(e.target.value)}>
                     <option value="none">Своя обкладинка (папір блоку)</option>
                     {PAPER_CATALOG.filter(p => p.gsm >= 150).map(p => (
-                      <option key={p.id} value={p.id}>{p.name} — {p.priceKg} ₴/кг</option>
+                      <option key={p.id} value={p.id}>{p.name}</option>
                     ))}
                   </select>
                 </div>
               )}
 
               <div>
-                <label style={{ fontSize: '11px', color: 'var(--text-medium)', display: 'block', marginBottom: '3px' }}>Кольоровість друку</label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '5px' }}>
+                <label style={{ fontSize: '11.5px', color: 'var(--text-medium)', display: 'block', marginBottom: '4px' }}>Кольоровість друку</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
                   {(['4+4', '4+0', '5+0', '1+1', '1+0'] as ColorMode[]).map(cm => (
                     <button
                       key={cm}
@@ -1626,15 +1615,16 @@ export const PrintStudioCalculator: React.FC = () => {
                       }}
                       title={cm === '5+0' ? '5 фарб (CMYK + Pantone / лак) — Performa від 100 шт' : undefined}
                       style={{
-                        height: '28px',
-                        fontSize: '11.5px',
+                        height: '30px',
+                        fontSize: '12px',
                         fontFamily: 'var(--font-mono)',
                         fontWeight: colorMode === cm ? 700 : 500,
-                        borderRadius: '2px',
+                        borderRadius: '8px',
                         border: colorMode === cm ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
-                        backgroundColor: colorMode === cm ? 'var(--bg-active)' : 'var(--bg-control)',
+                        backgroundColor: colorMode === cm ? 'var(--bg-active)' : 'var(--bg-panel)',
                         color: colorMode === cm ? 'var(--text-on-active)' : 'var(--text-dark)',
-                        cursor: 'pointer'
+                        cursor: 'pointer',
+                        transition: 'all 0.14s ease'
                       }}
                     >
                       {cm}
@@ -1672,47 +1662,46 @@ export const PrintStudioCalculator: React.FC = () => {
             </div>
           </div>
 
-          {/* REAL EQUIPMENT ROUTING & COMPARISON (Planeta A1, Dominant B2, Performa 5-col, C7090, PRO 958, C368) */}
+          {/* REAL EQUIPMENT ROUTING & COMPARISON */}
           {machineComparisons.length > 0 && (
             <div
               style={{
                 backgroundColor: 'var(--bg-card)',
                 border: '1px solid var(--border-light)',
-                borderRadius: '3px',
-                padding: '10px 12px',
+                borderRadius: '12px',
+                boxShadow: 'var(--shadow-sm)',
+                padding: '14px 16px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '8px'
+                gap: '10px'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <div>
-                  <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)' }}>
-                    Машина друку · {routing.reason}
-                  </span>
-                </div>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                  Обладнання друку
+                </span>
                 {routing.isManualOverride && (
                   <button
                     type="button"
                     onClick={() => setManualMachineId('auto')}
                     style={{
-                      fontSize: '10.5px',
-                      fontWeight: 600,
-                      padding: '2px 8px',
-                      borderRadius: '2px',
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      padding: '3px 9px',
+                      borderRadius: '6px',
                       border: '1px solid var(--border-light)',
-                      backgroundColor: 'var(--bg-control)',
+                      backgroundColor: 'var(--bg-panel)',
                       color: 'var(--text-dark)',
                       cursor: 'pointer'
                     }}
                   >
-                    Повернути автопідбір
+                    Автопідбір
                   </button>
                 )}
               </div>
 
               {routing.warning && (
-                <div style={{ fontSize: '11px', color: '#b45309', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '2px', padding: '5px 8px' }}>
+                <div style={{ fontSize: '11.5px', color: '#b45309', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '6px 10px' }}>
                   {routing.warning}
                 </div>
               )}
@@ -1727,10 +1716,6 @@ export const PrintStudioCalculator: React.FC = () => {
                 {machineComparisons.map(({ profile, data }) => {
                   const isSelected = routing.machine.id === profile.id;
                   const isRecommended = routing.recommendedId === profile.id;
-                  const subText =
-                    profile.sheetMode === 'SRA3'
-                      ? `${profile.badgeText}`
-                      : `${data.totalPlates} CTP-форм • ${profile.badgeText}`;
                   return (
                     <button
                       key={profile.id}
@@ -1738,34 +1723,35 @@ export const PrintStudioCalculator: React.FC = () => {
                       onClick={() => setManualMachineId(profile.id === routing.recommendedId ? 'auto' : profile.id)}
                       title={profile.ruleSummary}
                       style={{
-                        padding: '9px 11px',
-                        borderRadius: '2px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
                         border: isSelected ? '1.5px solid var(--text-dark)' : '1px solid var(--border-light)',
-                        backgroundColor: isSelected ? 'var(--bg-panel)' : 'transparent',
+                        backgroundColor: isSelected ? 'var(--bg-panel)' : 'var(--bg-card)',
                         textAlign: 'left',
                         cursor: 'pointer',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        gap: '8px'
+                        gap: '8px',
+                        transition: 'all 0.14s ease'
                       }}
                     >
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-dark)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-dark)' }}>
                             {profile.shortName}
                           </span>
                           {isRecommended && (
-                            <span style={{ fontSize: '9px', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '1px 5px', borderRadius: '2px', backgroundColor: 'var(--bg-active)', color: 'var(--text-on-active)' }}>
-                              АВТО
+                            <span style={{ fontSize: '9.5px', fontWeight: 600, padding: '1px 6px', borderRadius: '999px', backgroundColor: 'var(--bg-active)', color: 'var(--text-on-active)' }}>
+                              Авто
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: '10px', color: 'var(--text-medium)', marginTop: '2px' }}>{subText}</div>
+                        <div style={{ fontSize: '10.5px', color: 'var(--text-light)', marginTop: '2px' }}>{profile.badgeText}</div>
                       </div>
                       <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
-                        <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--text-dark)' }}>{data.unitPrice.toFixed(2)} ₴/шт</div>
-                        <div style={{ fontSize: '10px', color: 'var(--text-medium)' }}>{data.finalPrice.toLocaleString('uk-UA')} ₴</div>
+                        <div style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-dark)' }}>{data.unitPrice.toFixed(2)} ₴</div>
+                        <div style={{ fontSize: '10.5px', color: 'var(--text-light)' }}>{data.finalPrice.toLocaleString('uk-UA')} ₴</div>
                       </div>
                     </button>
                   );
@@ -1774,17 +1760,17 @@ export const PrintStudioCalculator: React.FC = () => {
             </div>
           )}
 
-          {/* 5-TIER QUANTITY PRICING MATRIX */}
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '12px 14px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)' }}>
-                Тиражна сітка (натисніть для вибору тиражу)
+          {/* TIER QUANTITY PRICING MATRIX */}
+          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-sm)', padding: '14px 16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                Тиражна сітка
               </span>
-              <span style={{ fontSize: '10.5px', color: 'var(--text-light)' }}>
-                {routing.machine.shortName} {includeVat ? '• з ПДВ 20%' : '• без ПДВ'}
+              <span style={{ fontSize: '11.5px', color: 'var(--text-light)' }}>
+                {routing.machine.shortName} {includeVat ? '· з ПДВ' : '· без ПДВ'}
               </span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tierMatrix.length}, 1fr)`, gap: '6px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tierMatrix.length}, 1fr)`, gap: '8px' }}>
               {tierMatrix.map(t => {
                 const act = t.qty === quantity;
                 return (
@@ -1793,97 +1779,92 @@ export const PrintStudioCalculator: React.FC = () => {
                     type="button"
                     onClick={() => setQuantity(t.qty)}
                     style={{
-                      padding: '8px 6px',
-                      borderRadius: '2px',
+                      padding: '10px 6px',
+                      borderRadius: '10px',
                       border: act ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
                       backgroundColor: act ? 'var(--bg-active)' : 'var(--bg-panel)',
                       color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
                       cursor: 'pointer',
                       textAlign: 'center',
-                      fontFamily: 'var(--font-mono)'
+                      fontFamily: 'var(--font-mono)',
+                      transition: 'all 0.14s ease'
                     }}
                   >
-                    <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{t.qty.toLocaleString('uk-UA')} шт</div>
-                    <div style={{ fontSize: '13.5px', fontWeight: 800, margin: '2px 0' }}>{t.unitPrice.toFixed(2)} ₴</div>
-                    <div style={{ fontSize: '10px', opacity: 0.7 }}>{t.finalPrice.toLocaleString('uk-UA')} ₴</div>
-                    <div style={{ fontSize: '9px', opacity: 0.65, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.machineShort}</div>
+                    <div style={{ fontSize: '11px', opacity: 0.72 }}>{t.qty.toLocaleString('uk-UA')} шт</div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, margin: '3px 0' }}>{t.unitPrice.toFixed(2)} ₴</div>
+                    <div style={{ fontSize: '10.5px', opacity: 0.72 }}>{t.finalPrice.toLocaleString('uk-UA')} ₴</div>
                   </button>
                 );
               })}
             </div>
           </div>
-
-          {/* Client-safe bottom bar: shortcut to internal 1C Cost Ledger tab */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', fontSize: '11.5px', color: 'var(--text-medium)' }}>
-            <span>Детальний розрахунок операцій винесено у вкладку «Кошторис».</span>
-            <button
-              type="button"
-              onClick={() => handleSwitchCalcMode('ledger_1c')}
-              className="studio-tool-btn"
-              style={{ height: '28px', fontSize: '11.5px' }}
-            >
-              <FileSpreadsheet size={13} />
-              <span>Кошторис</span>
-            </button>
-          </div>
         </div>
 
-        {/* ================================================================= */}
-        {/* RIGHT STICKY INSPECTOR (DIFFIC.IO ENGINEERING SUMMARY PANEL)      */}
-        {/* ================================================================= */}
+        {/* RIGHT STICKY SUMMARY PANEL */}
         <aside
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border-light)',
-            borderRadius: '3px',
-            padding: '16px',
+            borderRadius: '14px',
+            boxShadow: 'var(--shadow-md)',
+            padding: '18px',
             position: 'sticky',
-            top: '46px',
+            top: '20px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '12px'
+            gap: '14px'
           }}
         >
-          {/* Price Header */}
-          <div style={{ paddingBottom: '12px', borderBottom: '1px solid var(--border-light)' }}>
-            <div style={{ fontSize: '10.5px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-light)' }}>
-              Специфікація та розрахунок
-            </div>
-            <div style={{ fontSize: '14px', fontWeight: 800, marginTop: '3px', lineHeight: 1.3 }}>
+          {/* Clean Executive Price Hero */}
+          <div>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)', lineHeight: 1.3 }}>
               {activeProduct.name}
             </div>
+            <div style={{ fontSize: '12px', color: 'var(--text-light)', marginTop: '2px' }}>
+              {widthMm}×{heightMm} мм · {colorMode} · {quantity.toLocaleString('uk-UA')} шт
+            </div>
 
-            <div style={{ marginTop: '10px', padding: '12px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-heavy)', borderRadius: '2px' }}>
+            <div
+              style={{
+                marginTop: '12px',
+                padding: '14px 16px',
+                backgroundColor: 'var(--bg-active)',
+                color: 'var(--text-on-active)',
+                borderRadius: '12px'
+              }}
+            >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-medium)' }}>Ціна за 1 од.</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '22px', fontWeight: 800, color: 'var(--text-dark)' }}>
+                <span style={{ fontSize: '11.5px', opacity: 0.75 }}>Ціна за 1 од.</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em' }}>
                   {calc.unitPrice.toFixed(2)} ₴
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '4px', paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' }}>
-                <span style={{ fontSize: '11.5px', color: 'var(--text-medium)' }}>Разом ({quantity.toLocaleString('uk-UA')} шт){includeVat ? ' з ПДВ' : ''}:</span>
-                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '14px' }}>{calc.finalPrice.toLocaleString('uk-UA')} ₴</strong>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.14)' }}>
+                <span style={{ fontSize: '12px', opacity: 0.8 }}>Разом{includeVat ? ' (з ПДВ)' : ''}:</span>
+                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700 }}>
+                  {calc.finalPrice.toLocaleString('uk-UA')} ₴
+                </strong>
               </div>
             </div>
           </div>
 
-          {/* 2-Column Technical Metrics (Diffic.io style) */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', fontSize: '11.5px' }}>
+          {/* Compact Technical Specs */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
             {[
-              { k: 'Формат / Спуск', v: `${widthMm}×${heightMm} (${calc.imp.perSheet} шт/арк)` },
-              { k: 'ККД аркуша', v: `${calc.imp.efficiencyPct}% (${techMode})` },
-              { k: 'Аркуші брутто', v: `${calc.totalPressSheets.toLocaleString('uk-UA')} арк.` },
-              { k: 'Вага / Пачки', v: `${calc.totalWeightKg} кг (${calc.packsCount} пач.)` },
+              { k: 'Спуск', v: `${calc.imp.perSheet} шт/арк` },
+              { k: 'Аркуші', v: `${calc.totalPressSheets.toLocaleString('uk-UA')} арк.` },
+              { k: 'Вага', v: `${calc.totalWeightKg} кг` },
+              { k: 'Пакування', v: `${calc.packsCount} пач.` },
               ...(activeProduct.isMultipage
                 ? [
-                    { k: 'Обсяг / Зошити', v: `${calc.effPages} стор. (${calc.signatures} зош.)` },
-                    { k: 'Товщина корінця', v: `~${calc.spineMm} мм` }
+                    { k: 'Обсяг', v: `${calc.effPages} стор.` },
+                    { k: 'Корінець', v: `~${calc.spineMm} мм` }
                   ]
                 : [])
             ].map(m => (
-              <div key={m.k} style={{ padding: '6px 8px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-subtle)', borderRadius: '2px' }}>
-                <div style={{ fontSize: '9.5px', color: 'var(--text-light)', textTransform: 'uppercase' }}>{m.k}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11px', marginTop: '2px' }}>{m.v}</div>
+              <div key={m.k} style={{ padding: '8px 10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
+                <div style={{ fontSize: '10.5px', color: 'var(--text-light)' }}>{m.k}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '12px', color: 'var(--text-dark)', marginTop: '2px' }}>{m.v}</div>
               </div>
             ))}
           </div>

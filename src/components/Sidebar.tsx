@@ -128,12 +128,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       style={{
                         marginLeft: 'auto',
                         fontFamily: 'var(--font-mono)',
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        padding: '0 5px',
-                        borderRadius: '2px',
-                        backgroundColor: overdueTasksCount > 0 ? '#7f1d1d' : '#78350f',
-                        color: '#ffffff'
+                        fontSize: '10px',
+                        fontWeight: 600,
+                        padding: '1px 6px',
+                        borderRadius: '999px',
+                        backgroundColor: 'var(--bg-control)',
+                        color: 'var(--text-medium)',
+                        border: '1px solid var(--border-light)'
                       }}
                     >
                       {overdueTasksCount > 0 ? overdueTasksCount : todayTasksCount}
