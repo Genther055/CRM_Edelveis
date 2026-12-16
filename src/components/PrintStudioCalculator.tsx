@@ -567,6 +567,7 @@ export const PrintStudioCalculator: React.FC = () => {
   const [showCatalogPopover, setShowCatalogPopover] = useState<boolean>(false);
   const [catalogSearch, setCatalogSearch] = useState<string>('');
   const [bottomTab, setBottomTab] = useState<'ledger' | 'blueprint' | 'tariffs'>('ledger');
+  const [unlock1cEdit, setUnlock1cEdit] = useState<boolean>(false);
 
   const activeProduct = useMemo(
     () => STUDIO_PRODUCTS.find(p => p.id === selectedProdId) || STUDIO_PRODUCTS[0],
@@ -1204,10 +1205,26 @@ export const PrintStudioCalculator: React.FC = () => {
               </div>
 
               {bottomTab === 'tariffs' && (
-                <button type="button" onClick={() => setTariffs(DEFAULT_TARIFFS)} className="studio-tool-btn">
-                  <RotateCcw size={12} />
-                  <span>Скинути на базу 1С</span>
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setUnlock1cEdit(v => !v)}
+                    className="studio-tool-btn"
+                    style={{
+                      border: '1px solid var(--border-light)',
+                      backgroundColor: unlock1cEdit ? 'var(--bg-active)' : 'var(--bg-card)',
+                      color: unlock1cEdit ? 'var(--text-on-active)' : 'var(--text-dark)'
+                    }}
+                  >
+                    <span>{unlock1cEdit ? 'Заблокувати 1С' : 'Змінити фікс. 1С'}</span>
+                  </button>
+                  {unlock1cEdit && (
+                    <button type="button" onClick={() => setTariffs(DEFAULT_TARIFFS)} className="studio-tool-btn">
+                      <RotateCcw size={12} />
+                      <span>Скинути на базу 1С</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -1232,10 +1249,10 @@ export const PrintStudioCalculator: React.FC = () => {
                         <td style={{ padding: '7px 10px', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--text-medium)' }}>{row.section}</td>
                         <td style={{ padding: '7px 10px', color: 'var(--text-medium)', fontSize: '11.5px' }}>{row.detail}</td>
                         <td style={{ padding: '5px 10px', textAlign: 'right' }}>
-                          {row.tariffKey ? (
+                          {row.tariffKey && (row.tariffKey === 'ctpPlateB2' || row.tariffKey === 'boardKg1C') ? (
                             <input
                               type="number"
-                              step="0.01"
+                              step="1"
                               value={tariffs[row.tariffKey]}
                               onChange={e =>
                                 setTariffs(prev => ({
@@ -1243,10 +1260,16 @@ export const PrintStudioCalculator: React.FC = () => {
                                   [row.tariffKey!]: Math.max(0, Number(e.target.value) || 0)
                                 }))
                               }
+                              title="Змінна закупівельна ціна матеріалу"
                               style={{ width: '82px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '11.5px', height: '24px' }}
                             />
                           ) : (
-                            <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-light)' }}>{row.tariffVal}</span>
+                            <span
+                              style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-medium)', fontWeight: 500 }}
+                              title="Фіксований тариф 1С (лише для перегляду)"
+                            >
+                              {row.tariffVal}
+                            </span>
                           )}
                         </td>
                         <td style={{ padding: '7px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
@@ -1314,13 +1337,22 @@ export const PrintStudioCalculator: React.FC = () => {
                       </div>
                       <div style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-light)', marginTop: '2px' }}>{TARIFF_LABELS[key].unit}</div>
                     </div>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={tariffs[key]}
-                      onChange={e => setTariffs(prev => ({ ...prev, [key]: Math.max(0, Number(e.target.value) || 0) }))}
-                      style={{ width: '80px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
-                    />
+                    {key === 'ctpPlateB2' || key === 'boardKg1C' || unlock1cEdit ? (
+                      <input
+                        type="number"
+                        step={key === 'ctpPlateB2' || key === 'boardKg1C' ? '1' : '0.01'}
+                        value={tariffs[key]}
+                        onChange={e => setTariffs(prev => ({ ...prev, [key]: Math.max(0, Number(e.target.value) || 0) }))}
+                        style={{ width: '80px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
+                      />
+                    ) : (
+                      <span
+                        style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, fontSize: '12px', color: 'var(--text-dark)', padding: '0 6px' }}
+                        title="Фіксований тариф 1С"
+                      >
+                        {tariffs[key]} ₴
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
