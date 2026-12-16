@@ -437,12 +437,11 @@ function fitsSheet(w: number, h: number, maxW: number, maxH: number): boolean {
   return minSide <= sheetMin && maxSide <= sheetMax;
 }
 
-function estimatePressSheets(
+function estimatePressSheetsPerRun(
   widthMm: number,
   heightMm: number,
   bleedMm: number,
   quantity: number,
-  pages: number,
   isMultipage: boolean,
   sheetW: number,
   sheetH: number
@@ -454,19 +453,19 @@ function estimatePressSheets(
   const per0 = Math.floor(usableW / itemW) * Math.floor(usableH / itemH);
   const per90 = Math.floor(usableW / itemH) * Math.floor(usableH / itemW);
   const perSheet = Math.max(1, per0, per90);
+  // Для багатошпальтних виробів (журнали/книги): 1 спуск (1 комплект форм / 1 зошит) = quantity друкарських аркушів.
+  // Для листової продукції (листівки/візитівки/буклети): на 1 друкарський аркуш лягає perSheet виробів, які потім ріжемо → Math.ceil(quantity / perSheet).
   if (isMultipage) {
-    const effPages = Math.max(4, Math.round(pages / 4) * 4);
-    const sigPages = Math.max(2, perSheet * 2);
-    return Math.ceil(quantity * (effPages / sigPages));
+    return Math.max(1, quantity);
   }
-  return Math.ceil(quantity / perSheet);
+  return Math.max(1, Math.ceil(quantity / perSheet));
 }
 
 export function selectOptimalMachine(input: MachineRoutingInput): MachineRoutingResult {
-  const { productTech, widthMm, heightMm, bleedMm, quantity, pages, isMultipage, colorMode, manualMachineId } = input;
+  const { productTech, widthMm, heightMm, bleedMm, quantity, isMultipage, colorMode, manualMachineId } = input;
 
-  const estB2 = estimatePressSheets(widthMm, heightMm, bleedMm, quantity, pages, isMultipage, 500, 700);
-  const estA1 = estimatePressSheets(widthMm, heightMm, bleedMm, quantity, pages, isMultipage, 620, 880);
+  const estB2 = estimatePressSheetsPerRun(widthMm, heightMm, bleedMm, quantity, isMultipage, 500, 700);
+  const estA1 = estimatePressSheetsPerRun(widthMm, heightMm, bleedMm, quantity, isMultipage, 620, 880);
 
   // 1. Special technologies (Wide Format & Roll Labels)
   if (productTech === 'WF') {
