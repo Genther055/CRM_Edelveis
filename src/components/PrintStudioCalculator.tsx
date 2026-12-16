@@ -13,6 +13,15 @@ import {
   type PressMachineId
 } from '../utils/costingBridge';
 import {
+  loadCachedNbuRates,
+  loadNbuPegConfig,
+  saveNbuPegConfig,
+  fetchDailyNbuRates,
+  computeNbuFxIndex,
+  type NbuRatesSnapshot,
+  type NbuPegConfig
+} from '../utils/nbuRates';
+import {
   Search,
   RotateCcw,
   Download,
@@ -271,26 +280,30 @@ interface RunCalcParams {
   includeVat: boolean;
   tariffs: StudioTariffs;
   liveCosting?: LiveCostingModel | null;
+  fxMultiplier?: number;
 }
 
 function runEngineeringCalculation(p: RunCalcParams) {
   const imp = computeImposition(p.widthMm, p.heightMm, p.bleedMm, p.techMode);
+  const fx = p.fxMultiplier && p.fxMultiplier > 0 ? p.fxMultiplier : 1;
   const basePaper = PAPER_CATALOG.find(x => x.id === p.paperId) || PAPER_CATALOG[1];
-  const paper: PaperSpec = p.liveCosting
-    ? {
-        ...basePaper,
-        priceKg: p.liveCosting.paperPriceKgOverrides[basePaper.id] ?? basePaper.priceKg,
-        priceSqm: p.liveCosting.paperPriceSqmOverrides[basePaper.id] ?? basePaper.priceSqm
-      }
-    : basePaper;
+  const rawPaperPriceKg = p.liveCosting?.paperPriceKgOverrides[basePaper.id] ?? basePaper.priceKg;
+  const rawPaperPriceSqm = p.liveCosting?.paperPriceSqmOverrides[basePaper.id] ?? basePaper.priceSqm;
+  const paper: PaperSpec = {
+    ...basePaper,
+    priceKg: Number((rawPaperPriceKg * fx).toFixed(2)),
+    priceSqm: rawPaperPriceSqm ? Number((rawPaperPriceSqm * fx).toFixed(2)) : undefined
+  };
   const baseCoverPaper = PAPER_CATALOG.find(x => x.id === p.coverPaperId);
-  const coverPaper: PaperSpec | undefined = baseCoverPaper && p.liveCosting
+  const coverPaper: PaperSpec | undefined = baseCoverPaper
     ? {
         ...baseCoverPaper,
-        priceKg: p.liveCosting.paperPriceKgOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceKg,
-        priceSqm: p.liveCosting.paperPriceSqmOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceSqm
+        priceKg: Number(((p.liveCosting?.paperPriceKgOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceKg) * fx).toFixed(2)),
+        priceSqm: (p.liveCosting?.paperPriceSqmOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceSqm)
+          ? Number((((p.liveCosting?.paperPriceSqmOverrides[baseCoverPaper.id] ?? baseCoverPaper.priceSqm) || 0) * fx).toFixed(2))
+          : undefined
       }
-    : baseCoverPaper;
+    : undefined;
   const isMulti = p.product.isMultipage;
   const isOffset = p.techMode === 'B2' || p.techMode === 'A1';
   const isDuplex = p.colorMode === '4+4' || p.colorMode === '1+1';
@@ -351,7 +364,7 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ? Math.round(coverWeightKg * coverPaper.priceKg)
     : 0;
 
-  const costBoard = isHardcover ? Math.round(qty * 0.15 * p.tariffs.boardKg1C) : 0;
+  const costBoard = isHardcover ? Math.round(qty * 0.15 * p.tariffs.boardKg1C * fx) : 0;
 
   // 1C CTP Plates (5 plates for 5+0 Performa, 4 plates for 4+4/4+0, 1 plate for 1+1/1+0)
   const platesPerBlockSig = p.colorMode === '5+0' ? 5 : isColor ? 4 : 1;
@@ -359,7 +372,7 @@ function runEngineeringCalculation(p: RunCalcParams) {
   const coverPlates = isOffset && hasSeparateCover ? 4 : 0;
   const totalPlates = blockPlates + coverPlates;
 
-  const costCtpPlate = Math.round(totalPlates * p.tariffs.ctpPlateB2);
+  const costCtpPlate = Math.round(totalPlates * p.tariffs.ctpPlateB2 * fx);
   const costCtpCopy = Math.round(totalPlates * p.tariffs.ctpCopy1C);
   const costCtpMount = Math.round(totalPlates * p.tariffs.ctpMount1C);
 
@@ -403,11 +416,12 @@ function runEngineeringCalculation(p: RunCalcParams) {
     printRunTariffVal = runRate;
   } else if (p.techMode === 'SRA3') {
     const isEconBw = p.machineId === 'm-c368' && !isColor;
-    const clickRate = isColor
+    const baseClick = isColor
       ? p.tariffs.sra3ClickColor
       : isEconBw
         ? (p.liveCosting?.tariffOverrides.sra3ClickBwEcon || Number((p.tariffs.sra3ClickBw * 0.68).toFixed(2)))
         : p.tariffs.sra3ClickBw;
+    const clickRate = Number((baseClick * fx).toFixed(2));
     const sides = isDuplex ? 2 : 1;
     costPrintRun = Math.round(totalPressSheets * sides * clickRate);
     const mName = p.machineId ? PRESS_MACHINES[p.machineId].shortName : 'SRA3';
@@ -415,10 +429,11 @@ function runEngineeringCalculation(p: RunCalcParams) {
     printRunTariffKey = isColor ? 'sra3ClickColor' : 'sra3ClickBw';
     printRunTariffVal = clickRate;
   } else if (p.techMode === 'WF') {
-    costPrintRun = Math.round(totalSqmWf * p.tariffs.wfPrintSqm);
+    const wfRate = Math.round(p.tariffs.wfPrintSqm * fx);
+    costPrintRun = Math.round(totalSqmWf * wfRate);
     printRunFormula = `${totalSqmWf.toFixed(2)} м²`;
     printRunTariffKey = 'wfPrintSqm';
-    printRunTariffVal = p.tariffs.wfPrintSqm;
+    printRunTariffVal = wfRate;
   } else {
     costPrintRun = Math.round((qty / 1000) * 650 + 900);
     printRunFormula = `Флексо-тираж ${qty.toLocaleString('uk-UA')} шт`;
@@ -510,7 +525,8 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ? Math.round(valueAddedBase * (effectiveOverheadPct / 100))
     : Math.round(directCost * (effectiveOverheadPct / 100));
   const factoryCost = directCost + defectReserveCost + overheadCost;
-  const marginAmount = Math.round(factoryCost * (p.marginPct / 100));
+  const safeMarginPct = Math.max(100, p.marginPct);
+  const marginAmount = Math.round(factoryCost * (safeMarginPct / 100));
   const priceNoVat = factoryCost + marginAmount;
   const vatRate = p.liveCosting ? p.liveCosting.vatPct / 100 : 0.2;
   const vatAmount = p.includeVat ? Math.round(priceNoVat * vatRate) : 0;
@@ -607,9 +623,44 @@ export const PrintStudioCalculator: React.FC = () => {
   };
   const [makereadySheets, setMakereadySheets] = useState<number>(70);
   const [overheadPct, setOverheadPct] = useState<number>(5);
-  const [marginPct, setMarginPct] = useState<number>(40);
+  const [marginPct, setMarginPct] = useState<number>(100);
   const [includeVat, setIncludeVat] = useState<boolean>(false);
   const [copiedSpec, setCopiedSpec] = useState<boolean>(false);
+
+  // Daily NBU Currency Indexing (EUR / USD)
+  const [nbuRates, setNbuRates] = useState<NbuRatesSnapshot>(() => loadCachedNbuRates());
+  const [nbuPeg, setNbuPeg] = useState<NbuPegConfig>(() => loadNbuPegConfig());
+  const [nbuLoading, setNbuLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchDailyNbuRates(false).then(snap => {
+      if (active) setNbuRates(snap);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateNbuPeg = (patch: Partial<NbuPegConfig>) => {
+    setNbuPeg(prev => {
+      const next = { ...prev, ...patch };
+      saveNbuPegConfig(next);
+      return next;
+    });
+  };
+
+  const handleRefreshNbu = async () => {
+    setNbuLoading(true);
+    try {
+      const snap = await fetchDailyNbuRates(true);
+      setNbuRates(snap);
+    } finally {
+      setNbuLoading(false);
+    }
+  };
+
+  const nbuFx = useMemo(() => computeNbuFxIndex(nbuRates, nbuPeg), [nbuRates, nbuPeg]);
 
   const handleSelectProduct = (prod: StudioProductDef) => {
     setSelectedProdId(prod.id);
@@ -687,9 +738,10 @@ export const PrintStudioCalculator: React.FC = () => {
         marginPct,
         includeVat,
         tariffs: effectiveTariffs,
-        liveCosting: activeLiveCosting
+        liveCosting: activeLiveCosting,
+        fxMultiplier: nbuFx.multiplier
       }),
-    [activeProduct, techMode, routing.machine.id, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]
+    [activeProduct, techMode, routing.machine.id, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting, nbuFx.multiplier]
   );
 
   // Live Comparison across ALL eligible real machines for this order
@@ -712,7 +764,8 @@ export const PrintStudioCalculator: React.FC = () => {
       marginPct,
       includeVat,
       tariffs: effectiveTariffs,
-      liveCosting: activeLiveCosting
+      liveCosting: activeLiveCosting,
+      fxMultiplier: nbuFx.multiplier
     };
     return routing.eligibleIds.map(id => {
       const profile = PRESS_MACHINES[id];
@@ -723,7 +776,7 @@ export const PrintStudioCalculator: React.FC = () => {
       });
       return { profile, data };
     });
-  }, [activeProduct, routing.eligibleIds, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
+  }, [activeProduct, routing.eligibleIds, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting, nbuFx.multiplier]);
 
   // 5-Tier Quantity Pricing Grid (each tier auto-selects its own optimal machine!)
   const tierMatrix = useMemo(() => {
@@ -759,7 +812,8 @@ export const PrintStudioCalculator: React.FC = () => {
         marginPct,
         includeVat,
         tariffs: effectiveTariffs,
-        liveCosting: activeLiveCosting
+        liveCosting: activeLiveCosting,
+        fxMultiplier: nbuFx.multiplier
       });
       return {
         qty: q,
@@ -769,7 +823,7 @@ export const PrintStudioCalculator: React.FC = () => {
         machineShort: tierRoute.machine.shortName
       };
     });
-  }, [activeProduct, techMode, manualMachineId, widthMm, heightMm, bleedMm, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
+  }, [activeProduct, techMode, manualMachineId, widthMm, heightMm, bleedMm, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting, nbuFx.multiplier]);
 
   // Grouped catalog for popover
   const groupedCatalog = useMemo(() => {
@@ -1692,18 +1746,97 @@ export const PrintStudioCalculator: React.FC = () => {
             </div>
           </div>
 
-          {/* Margin & Waste Controls */}
+          {/* NBU Daily Currency Indexing Block */}
+          <div style={{ padding: '8px 10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)', borderRadius: '2px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: 'var(--text-dark)', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={nbuPeg.enabled}
+                  onChange={e => updateNbuPeg({ enabled: e.target.checked })}
+                />
+                <span>Курс НБУ ({nbuRates.exchangeDate || 'сьогодні'})</span>
+              </label>
+              <button
+                type="button"
+                onClick={handleRefreshNbu}
+                disabled={nbuLoading}
+                title="Оновити офіційний курс НБУ зараз"
+                style={{
+                  padding: '2px 6px',
+                  fontSize: '10px',
+                  fontFamily: 'var(--font-mono)',
+                  borderRadius: '2px',
+                  border: '1px solid var(--border-light)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-dark)',
+                  cursor: 'pointer'
+                }}
+              >
+                {nbuLoading ? '...' : 'Оновити'}
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                {(['EUR', 'USD'] as const).map(cur => (
+                  <button
+                    key={cur}
+                    type="button"
+                    onClick={() => updateNbuPeg({ currency: cur })}
+                    style={{
+                      padding: '2px 6px',
+                      fontSize: '10px',
+                      fontWeight: nbuPeg.currency === cur ? 700 : 500,
+                      borderRadius: '2px',
+                      border: nbuPeg.currency === cur ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                      backgroundColor: nbuPeg.currency === cur ? 'var(--bg-active)' : 'var(--bg-card)',
+                      color: nbuPeg.currency === cur ? 'var(--text-on-active)' : 'var(--text-medium)',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {cur}: {(cur === 'EUR' ? nbuRates.eur : nbuRates.usd).toFixed(2)} ₴
+                  </button>
+                ))}
+              </div>
+              <span style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--text-dark)' }}>
+                {nbuPeg.enabled ? `×${nbuFx.multiplier.toFixed(3)} (${nbuFx.deltaPct >= 0 ? '+' : ''}${nbuFx.deltaPct}%)` : 'вимк.'}
+              </span>
+            </div>
+
+            {nbuPeg.enabled && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10px', color: 'var(--text-medium)' }}>
+                <span>База прайсу ({nbuPeg.currency}):</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={1}
+                    value={nbuPeg.currency === 'EUR' ? nbuPeg.baseEur : nbuPeg.baseUsd}
+                    onChange={e => {
+                      const val = Math.max(1, Number(e.target.value) || 1);
+                      updateNbuPeg(nbuPeg.currency === 'EUR' ? { baseEur: val } : { baseUsd: val });
+                    }}
+                    style={{ width: '64px', height: '22px', fontSize: '10.5px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}
+                  />
+                  <span>₴</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Margin & Waste Controls (HARD FLOOR: >= 100%) */}
           <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border-light)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)' }}>Націнка друкарні:</span>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)' }}>Націнка (мін. 100%):</span>
               <div style={{ display: 'flex', gap: '3px' }}>
-                {[20, 30, 40, 50, 70].map(m => (
+                {[100, 120, 150, 180, 200].map(m => (
                   <button
                     key={m}
                     type="button"
-                    onClick={() => setMarginPct(m)}
+                    onClick={() => setMarginPct(Math.max(100, m))}
                     style={{
-                      padding: '2px 6px',
+                      padding: '2px 5px',
                       fontSize: '10px',
                       fontFamily: 'var(--font-mono)',
                       fontWeight: marginPct === m ? 700 : 500,
@@ -1719,7 +1852,25 @@ export const PrintStudioCalculator: React.FC = () => {
                 ))}
               </div>
             </div>
-            <input type="range" min={5} max={150} value={marginPct} onChange={e => setMarginPct(Number(e.target.value))} style={{ width: '100%', marginBottom: '8px' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <input
+                type="range"
+                min={100}
+                max={300}
+                value={Math.max(100, marginPct)}
+                onChange={e => setMarginPct(Math.max(100, Number(e.target.value) || 100))}
+                style={{ flex: 1 }}
+              />
+              <input
+                type="number"
+                min={100}
+                max={500}
+                value={Math.max(100, marginPct)}
+                onChange={e => setMarginPct(Math.max(100, Number(e.target.value) || 100))}
+                style={{ width: '58px', height: '24px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11px' }}
+              />
+              <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-medium)' }}>%</span>
+            </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
               <div>

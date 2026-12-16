@@ -451,11 +451,11 @@ const MARKET_FINANCE: FinanceSettings = {
   managerCommissionPct: '8',
   defectReservePct: '3',
   paymentDelayCostPct: '2.5',
-  marginMass: '22',
-  marginBase: '40',
-  marginComplex: '52',
-  marginRollLabel: '65',
-  minFloorMargin: '15'
+  marginMass: '100',
+  marginBase: '120',
+  marginComplex: '150',
+  marginRollLabel: '140',
+  minFloorMargin: '100'
 };
 
 const EMPTY_MACHINES: MachineRow[] = MARKET_MACHINES.map(m => ({
