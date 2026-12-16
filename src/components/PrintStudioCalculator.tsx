@@ -1757,8 +1757,8 @@ export const PrintStudioCalculator: React.FC = () => {
                       style={{
                         padding: '10px 12px',
                         borderRadius: '10px',
-                        border: isSelected ? '1.5px solid var(--text-dark)' : '1px solid var(--border-light)',
-                        backgroundColor: isSelected ? 'var(--bg-panel)' : 'var(--bg-card)',
+                        border: isSelected ? '1.5px solid var(--primary)' : '1px solid var(--border-light)',
+                        backgroundColor: isSelected ? 'var(--bg-active)' : 'var(--bg-card)',
                         textAlign: 'left',
                         cursor: 'pointer',
                         display: 'flex',
@@ -1859,21 +1859,22 @@ export const PrintStudioCalculator: React.FC = () => {
             <div
               style={{
                 marginTop: '12px',
-                padding: '14px 16px',
-                backgroundColor: 'var(--bg-active)',
-                color: 'var(--text-on-active)',
+                padding: '16px',
+                background: 'linear-gradient(135deg, #f8fbff 0%, #edf4ff 100%)',
+                border: '1px solid #bfdbfe',
+                color: '#0f172a',
                 borderRadius: '12px'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '11.5px', opacity: 0.75 }}>Ціна за 1 од.</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em' }}>
+                <span style={{ fontSize: '12px', color: '#475569', fontWeight: 500 }}>Ціна за 1 од.</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '26px', fontWeight: 700, color: '#1d4ed8', letterSpacing: '-0.02em' }}>
                   {calc.unitPrice.toFixed(2)} ₴
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid rgba(255,255,255,0.14)' }}>
-                <span style={{ fontSize: '12px', opacity: 0.8 }}>Разом{includeVat ? ' (з ПДВ)' : ''}:</span>
-                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid #dbeafe' }}>
+                <span style={{ fontSize: '12px', color: '#475569' }}>Разом{includeVat ? ' (з ПДВ)' : ''}:</span>
+                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
                   {calc.finalPrice.toLocaleString('uk-UA')} ₴
                 </strong>
               </div>
@@ -1914,18 +1915,66 @@ export const PrintStudioCalculator: React.FC = () => {
             <button
               type="button"
               onClick={handleCreateOrder}
-              className="studio-tool-btn primary"
-              style={{ width: '100%', height: '34px', justifyContent: 'center', fontSize: '12px' }}
+              style={{
+                width: '100%',
+                height: '38px',
+                borderRadius: '10px',
+                border: 'none',
+                backgroundColor: 'var(--primary)',
+                color: '#ffffff',
+                fontSize: '12.5px',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                cursor: 'pointer',
+                boxShadow: '0 2px 10px rgba(37, 99, 235, 0.22)'
+              }}
             >
               <Check size={14} />
               <span>Створити замовлення в CRM</span>
             </button>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-              <button type="button" onClick={handleCopySpec} className="studio-tool-btn" style={{ height: '30px', justifyContent: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={handleCopySpec}
+                style={{
+                  height: '34px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-light)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-dark)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  cursor: 'pointer'
+                }}
+              >
                 {copiedSpec ? <Check size={13} /> : <Copy size={13} />}
                 <span>{copiedSpec ? 'Скопійовано' : 'Копіювати КП'}</span>
               </button>
-              <button type="button" onClick={handleExportPdf} className="studio-tool-btn" style={{ height: '30px', justifyContent: 'center' }}>
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                style={{
+                  height: '34px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-light)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-dark)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '6px',
+                  cursor: 'pointer'
+                }}
+              >
                 <Download size={13} />
                 <span>Техкарта PDF</span>
               </button>
