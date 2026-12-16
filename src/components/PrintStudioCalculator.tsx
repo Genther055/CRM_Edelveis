@@ -121,7 +121,7 @@ interface PaperSpec {
 
 const PAPER_CATALOG: PaperSpec[] = [
   { id: 'off_70', name: 'Офсетний 70 г/м²', gsm: 70, caliperMm: 0.088, priceKg: 54 },
-  { id: 'off_80', name: 'Офсетний 80 г/м² (Стандарт)', gsm: 80, caliperMm: 0.100, priceKg: 56 },
+  { id: 'off_80', name: 'Офсетний 80 г/м² (Стандарт)', gsm: 80, caliperMm: 0.100, priceKg: 61 },
   { id: 'off_100', name: 'Офсетний 100 г/м²', gsm: 100, caliperMm: 0.125, priceKg: 58 },
   { id: 'ncr_55', name: 'Самокопіювальний 55 г/м² (3 шари)', gsm: 165, caliperMm: 0.180, priceKg: 118 },
   { id: 'coat_115', name: 'Крейда 115 г/м²', gsm: 115, caliperMm: 0.095, priceKg: 62 },
@@ -129,7 +129,7 @@ const PAPER_CATALOG: PaperSpec[] = [
   { id: 'coat_150', name: 'Крейда 150 г/м²', gsm: 150, caliperMm: 0.125, priceKg: 62 },
   { id: 'coat_170', name: 'Крейда 170 г/м²', gsm: 170, caliperMm: 0.145, priceKg: 62 },
   { id: 'coat_200', name: 'Крейда 200 г/м²', gsm: 200, caliperMm: 0.170, priceKg: 64 },
-  { id: 'coat_250', name: 'Крейда 250 г/м²', gsm: 250, caliperMm: 0.220, priceKg: 64 },
+  { id: 'coat_250', name: 'Крейда 250 г/м² (Стандарт)', gsm: 250, caliperMm: 0.220, priceKg: 62 },
   { id: 'coat_300', name: 'Крейда 300 г/м²', gsm: 300, caliperMm: 0.270, priceKg: 66 },
   { id: 'coat_350', name: 'Крейда 350 г/м²', gsm: 350, caliperMm: 0.320, priceKg: 68 },
   { id: 'card_250', name: 'Картон целюлозний 250 г/м²', gsm: 250, caliperMm: 0.330, priceKg: 86 },
@@ -600,7 +600,7 @@ export const PrintStudioCalculator: React.FC = () => {
   const [binding, setBinding] = useState<BindingType>(activeProduct.defaultBinding);
   const [lamination, setLamination] = useState<LamType>(activeProduct.defaultLam);
 
-  const [calcTopMode, setCalcTopMode] = useState<'products' | 'costing'>(() => parseCrmUrl().calcMode);
+  const [calcTopMode, setCalcTopMode] = useState<'products' | 'ledger_1c' | 'costing'>(() => parseCrmUrl().calcMode);
 
   useEffect(() => {
     const onPop = () => {
@@ -613,10 +613,12 @@ export const PrintStudioCalculator: React.FC = () => {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const handleSwitchCalcMode = (mode: 'products' | 'costing') => {
+  const handleSwitchCalcMode = (mode: 'products' | 'ledger_1c' | 'costing') => {
     setCalcTopMode(mode);
     if (mode === 'costing') {
       syncCrmUrl('/calculator/costing/machines', 'Розрахунки собівартості та тарифів — Альфа і Омега ERP');
+    } else if (mode === 'ledger_1c') {
+      syncCrmUrl('/calculator', 'Кошторис і собівартість (1С) — Альфа і Омега ERP');
     } else {
       syncCrmUrl('/calculator', 'Калькулятор виробів — Альфа і Омега ERP');
     }
@@ -678,7 +680,7 @@ export const PrintStudioCalculator: React.FC = () => {
     setShowCatalogPopover(false);
   };
 
-  const [useLiveCosting, setUseLiveCosting] = useState<boolean>(true);
+  const [useLiveCosting, setUseLiveCosting] = useState<boolean>(false);
   const [liveCosting, setLiveCosting] = useState<LiveCostingModel | null>(() => loadLiveCostingModel());
 
   useEffect(() => {
@@ -923,6 +925,23 @@ export const PrintStudioCalculator: React.FC = () => {
           </button>
           <button
             type="button"
+            onClick={() => handleSwitchCalcMode('ledger_1c')}
+            style={{
+              height: '30px',
+              padding: '0 14px',
+              borderRadius: '6px',
+              border: calcTopMode === 'ledger_1c' ? '1px solid var(--border-strong)' : '1px solid transparent',
+              backgroundColor: calcTopMode === 'ledger_1c' ? 'var(--bg-card)' : 'transparent',
+              color: calcTopMode === 'ledger_1c' ? 'var(--text-dark)' : 'var(--text-medium)',
+              fontSize: '12.5px',
+              fontWeight: calcTopMode === 'ledger_1c' ? 600 : 500,
+              cursor: 'pointer'
+            }}
+          >
+            Кошторис і собівартість (1С)
+          </button>
+          <button
+            type="button"
             onClick={() => handleSwitchCalcMode('costing')}
             style={{
               height: '30px',
@@ -936,11 +955,11 @@ export const PrintStudioCalculator: React.FC = () => {
               cursor: 'pointer'
             }}
           >
-            Розрахунки (Собівартість і Тарифи)
+            Розрахунки (Тарифи цеху)
           </button>
         </div>
 
-        {calcTopMode === 'products' && (
+        {calcTopMode !== 'costing' && (
           <span style={{ fontSize: '12px', color: 'var(--text-medium)' }}>
             Виріб: <strong style={{ color: 'var(--text-dark)' }}>{activeProduct.name}</strong>
           </span>
@@ -949,50 +968,373 @@ export const PrintStudioCalculator: React.FC = () => {
 
       {calcTopMode === 'costing' ? (
         <CostingWorkspace />
-      ) : (
-      <>
-      {/* LIVE COSTING MODEL SYNC BAR */}
-      {liveCosting && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '10px',
-            padding: '8px 14px',
-            marginBottom: '12px',
-            borderRadius: '8px',
-            border: '1px solid var(--border-light)',
-            backgroundColor: 'var(--bg-card-subtle)',
-            fontSize: '12px'
-          }}
-        >
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 500, color: 'var(--text-dark)' }}>
-            <input
-              type="checkbox"
-              checked={useLiveCosting}
-              onChange={e => setUseLiveCosting(e.target.checked)}
-            />
-            <span>Рахувати за живими тарифами з вкладки «Розрахунки»</span>
-          </label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-medium)' }}>
-            <span>ЗВР: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.overheadPct}%</strong></span>
-            <span>Брак: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.defectReservePct}%</strong></span>
-            <span>Клік C7090: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.summaryMetrics.clickC7090Total} ₴</strong></span>
-            <span>CTP: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.summaryMetrics.ctpPrice} ₴</strong></span>
-            <span>Розпуск A1: <strong style={{ color: 'var(--text-dark)' }}>{liveCosting.a1PrecutPer1000} ₴/1000</strong></span>
-            <button
-              type="button"
-              onClick={() => handleSwitchCalcMode('costing')}
-              className="ios-btn ios-btn-secondary ios-btn-small"
-              style={{ fontFamily: 'var(--font-sans)' }}
+      ) : calcTopMode === 'ledger_1c' ? (
+        /* ================================================================= */
+        /* DEDICATED INTERNAL TAB: 1C COST LEDGER, MARGIN (100%+), NBU FX    */
+        /* ================================================================= */
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {liveCosting && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px',
+                padding: '8px 14px',
+                borderRadius: '6px',
+                border: '1px solid var(--border-light)',
+                backgroundColor: 'var(--bg-card-subtle)',
+                fontSize: '12px'
+              }}
             >
-              Змінити тарифи
-            </button>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: 500, color: 'var(--text-dark)' }}>
+                <input
+                  type="checkbox"
+                  checked={useLiveCosting}
+                  onChange={e => setUseLiveCosting(e.target.checked)}
+                />
+                <span>Перезаписувати тарифи 1С даними з вкладки «Розрахунки» (вимкнено = чисті дані 1С)</span>
+              </label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-medium)' }}>
+                <span>Модель: <strong style={{ color: 'var(--text-dark)' }}>{useLiveCosting ? 'Розрахунки цеху' : 'Тарифи 1С'}</strong></span>
+              </div>
+            </div>
+          )}
+
+          {/* TOP SUMMARY ROW: 4-BLOCK COST WATERFALL + MARGIN (100%+) + NBU FX */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '14px' }}>
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+              <div style={{ fontSize: '10.5px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)', marginBottom: '2px' }}>
+                Собівартість (1С) · {quantity.toLocaleString('uk-UA')} шт · {routing.machine.shortName}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-medium)' }}>I. Матеріали (папір, картон, CTP):</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.materialsSum.toLocaleString('uk-UA')} ₴</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-medium)' }}>II. Препрес та приладка:</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.prepressSum.toLocaleString('uk-UA')} ₴</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-medium)' }}>III. Друк тиражу ({routing.machine.shortName}):</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.costPrintRun.toLocaleString('uk-UA')} ₴</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-medium)' }}>IV. Післядрук та пакування:</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.postpressSum.toLocaleString('uk-UA')} ₴</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px dashed var(--border-light)' }}>
+                <span style={{ color: 'var(--text-dark)', fontWeight: 600 }}>Виробнича собівартість (з ЗВР {overheadPct}%):</span>
+                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '13.5px' }}>{calc.factoryCost.toLocaleString('uk-UA')} ₴</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ color: 'var(--text-medium)' }}>Маржа (+{Math.max(100, marginPct)}%):</span>
+                <strong style={{ fontFamily: 'var(--font-mono)' }}>+{calc.marginAmount.toLocaleString('uk-UA')} ₴</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px solid var(--border-heavy)' }}>
+                <span style={{ fontWeight: 700 }}>Кінцева ціна клієнта ({calc.unitPrice.toFixed(2)} ₴/шт):</span>
+                <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '14px' }}>{calc.finalPrice.toLocaleString('uk-UA')} ₴</strong>
+              </div>
+            </div>
+
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '10.5px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)' }}>Націнка друкарні (мін. 100%)</span>
+                <div style={{ display: 'flex', gap: '3px' }}>
+                  {[100, 120, 150, 180, 200].map(m => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setMarginPct(Math.max(100, m))}
+                      style={{
+                        padding: '2px 6px',
+                        fontSize: '10px',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: marginPct === m ? 700 : 500,
+                        borderRadius: '2px',
+                        border: marginPct === m ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                        backgroundColor: marginPct === m ? 'var(--bg-active)' : 'var(--bg-control)',
+                        color: marginPct === m ? 'var(--text-on-active)' : 'var(--text-medium)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {m}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <input
+                  type="range"
+                  min={100}
+                  max={300}
+                  value={Math.max(100, marginPct)}
+                  onChange={e => setMarginPct(Math.max(100, Number(e.target.value) || 100))}
+                  style={{ flex: 1 }}
+                />
+                <input
+                  type="number"
+                  min={100}
+                  max={500}
+                  value={Math.max(100, marginPct)}
+                  onChange={e => setMarginPct(Math.max(100, Number(e.target.value) || 100))}
+                  style={{ width: '60px', height: '26px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11.5px' }}
+                />
+                <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-medium)' }}>%</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '4px' }}>
+                <div>
+                  <label style={{ fontSize: '10.5px', color: 'var(--text-light)', display: 'block', marginBottom: '2px' }}>Приладка (арк.)</label>
+                  <input type="number" min={0} value={makereadySheets} onChange={e => setMakereadySheets(Math.max(0, Number(e.target.value) || 0))} style={{ fontFamily: 'var(--font-mono)' }} />
+                </div>
+                <div>
+                  <label style={{ fontSize: '10.5px', color: 'var(--text-light)', display: 'block', marginBottom: '2px' }}>ЗВР цеху (%)</label>
+                  <input type="number" min={0} max={50} value={overheadPct} onChange={e => setOverheadPct(Math.max(0, Number(e.target.value) || 0))} style={{ fontFamily: 'var(--font-mono)' }} />
+                </div>
+              </div>
+            </div>
+
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: 'var(--text-dark)', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={nbuPeg.enabled}
+                    onChange={e => updateNbuPeg({ enabled: e.target.checked })}
+                  />
+                  <span>Щоденна прив&apos;язка до НБУ ({nbuRates.exchangeDate || 'сьогодні'})</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={handleRefreshNbu}
+                  disabled={nbuLoading}
+                  style={{
+                    padding: '2px 8px',
+                    fontSize: '10.5px',
+                    fontFamily: 'var(--font-mono)',
+                    borderRadius: '2px',
+                    border: '1px solid var(--border-light)',
+                    backgroundColor: 'var(--bg-panel)',
+                    color: 'var(--text-dark)',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {nbuLoading ? '...' : 'Оновити НБУ'}
+                </button>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px', fontFamily: 'var(--font-mono)' }}>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  {(['EUR', 'USD'] as const).map(cur => (
+                    <button
+                      key={cur}
+                      type="button"
+                      onClick={() => updateNbuPeg({ currency: cur })}
+                      style={{
+                        padding: '3px 8px',
+                        fontSize: '11px',
+                        fontWeight: nbuPeg.currency === cur ? 700 : 500,
+                        borderRadius: '2px',
+                        border: nbuPeg.currency === cur ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                        backgroundColor: nbuPeg.currency === cur ? 'var(--bg-active)' : 'var(--bg-panel)',
+                        color: nbuPeg.currency === cur ? 'var(--text-on-active)' : 'var(--text-medium)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {cur}: {(cur === 'EUR' ? nbuRates.eur : nbuRates.usd).toFixed(2)} ₴
+                    </button>
+                  ))}
+                </div>
+                <strong style={{ fontSize: '11.5px', color: 'var(--text-dark)' }}>
+                  {nbuPeg.enabled ? `×${nbuFx.multiplier.toFixed(3)} (${nbuFx.deltaPct >= 0 ? '+' : ''}${nbuFx.deltaPct}%)` : 'вимк.'}
+                </strong>
+              </div>
+              {nbuPeg.enabled && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '11px', color: 'var(--text-medium)' }}>
+                  <span>Базовий курс прайсу ({nbuPeg.currency}):</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min={1}
+                      value={nbuPeg.currency === 'EUR' ? nbuPeg.baseEur : nbuPeg.baseUsd}
+                      onChange={e => {
+                        const val = Math.max(1, Number(e.target.value) || 1);
+                        updateNbuPeg(nbuPeg.currency === 'EUR' ? { baseEur: val } : { baseUsd: val });
+                      }}
+                      style={{ width: '70px', height: '24px', fontSize: '11px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}
+                    />
+                    <span>₴</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* FULL 1C TECHNOLOGICAL COST LEDGER | SVG BLUEPRINT | 1C TARIFFS */}
+          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-panel)', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '4px' }}>
+                {[
+                  { id: 'ledger', label: 'Технологічний кошторис замовлення (1С)', icon: FileSpreadsheet },
+                  { id: 'blueprint', label: 'Схема спуску на аркуш (SVG)', icon: Grid },
+                  { id: 'tariffs', label: 'Довідник усіх тарифів 1С', icon: SlidersHorizontal }
+                ].map(t => {
+                  const Icon = t.icon;
+                  const act = bottomTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setBottomTab(t.id as any)}
+                      style={{
+                        height: '26px',
+                        padding: '0 10px',
+                        borderRadius: '2px',
+                        border: act ? '1px solid var(--border-heavy)' : '1px solid transparent',
+                        backgroundColor: act ? 'var(--bg-active)' : 'transparent',
+                        color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
+                        fontSize: '11.5px',
+                        fontWeight: act ? 700 : 500,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <Icon size={13} />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {bottomTab === 'tariffs' && (
+                <button type="button" onClick={() => setTariffs(DEFAULT_TARIFFS)} className="studio-tool-btn">
+                  <RotateCcw size={12} />
+                  <span>Скинути на базу 1С</span>
+                </button>
+              )}
+            </div>
+
+            {bottomTab === 'ledger' && (
+              <div id="studio-ledger-pdf" style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: 'var(--bg-panel)', borderBottom: '1px solid var(--border-light)', textAlign: 'left', color: 'var(--text-light)', fontSize: '10.5px', textTransform: 'uppercase' }}>
+                      <th style={{ padding: '8px 12px', width: '34px' }}>№</th>
+                      <th style={{ padding: '8px 10px' }}>Технологічна операція / Матеріал</th>
+                      <th style={{ padding: '8px 10px', width: '90px' }}>Джерело</th>
+                      <th style={{ padding: '8px 10px' }}>Кількість / Норма</th>
+                      <th style={{ padding: '8px 10px', width: '110px', textAlign: 'right' }}>Тариф (₴)</th>
+                      <th style={{ padding: '8px 12px', width: '110px', textAlign: 'right' }}>Сума (₴)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {calc.ledger.map((row, idx) => (
+                      <tr key={row.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td style={{ padding: '7px 12px', fontFamily: 'var(--font-mono)', color: 'var(--text-light)' }}>{idx + 1}</td>
+                        <td style={{ padding: '7px 10px', fontWeight: 600 }}>{row.name}</td>
+                        <td style={{ padding: '7px 10px', fontFamily: 'var(--font-mono)', fontSize: '10.5px', color: 'var(--text-medium)' }}>{row.section}</td>
+                        <td style={{ padding: '7px 10px', color: 'var(--text-medium)', fontSize: '11.5px' }}>{row.detail}</td>
+                        <td style={{ padding: '5px 10px', textAlign: 'right' }}>
+                          {row.tariffKey ? (
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={tariffs[row.tariffKey]}
+                              onChange={e =>
+                                setTariffs(prev => ({
+                                  ...prev,
+                                  [row.tariffKey!]: Math.max(0, Number(e.target.value) || 0)
+                                }))
+                              }
+                              style={{ width: '82px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontSize: '11.5px', height: '24px' }}
+                            />
+                          ) : (
+                            <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-light)' }}>{row.tariffVal}</span>
+                          )}
+                        </td>
+                        <td style={{ padding: '7px 12px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                          {row.sum.toLocaleString('uk-UA')} ₴
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {bottomTab === 'blueprint' && (
+              <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <svg width="100%" viewBox={`0 0 ${svgW} ${svgH}`} style={{ maxWidth: '640px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)', borderRadius: '2px' }}>
+                  <rect x={ox} y={oy} width={drawSheetW} height={drawSheetH} fill="var(--bg-card)" stroke="var(--border-heavy)" strokeWidth="1.5" />
+                  <rect x={ox} y={oy + drawSheetH - calc.imp.sheet.gripper * scale} width={drawSheetW} height={calc.imp.sheet.gripper * scale} fill="var(--bg-hover)" />
+                  {Array.from({ length: calc.imp.rows }).map((_, r) =>
+                    Array.from({ length: calc.imp.cols }).map((__, c) => {
+                      const ix = ox + (calc.imp.sheet.margin + c * calc.imp.drawW) * scale;
+                      const iy = oy + (calc.imp.sheet.margin + r * calc.imp.drawH) * scale;
+                      const iw = Math.max(2, calc.imp.drawW * scale - 1.5);
+                      const ih = Math.max(2, calc.imp.drawH * scale - 1.5);
+                      return (
+                        <g key={`${r}-${c}`}>
+                          <rect x={ix} y={iy} width={iw} height={ih} fill="var(--bg-panel)" stroke="var(--text-dark)" strokeWidth="0.8" />
+                          {iw > 24 && ih > 16 && (
+                            <text x={ix + iw / 2} y={iy + ih / 2 + 3} textAnchor="middle" fill="var(--text-medium)" fontSize="9" fontFamily="Fira Code, monospace">
+                              {r * calc.imp.cols + c + 1}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })
+                  )}
+                  <text x={ox + drawSheetW / 2} y={oy - 10} textAnchor="middle" fill="var(--text-dark)" fontSize="10" fontFamily="Fira Code, monospace">
+                    {calc.imp.sheet.w} × {calc.imp.sheet.h} мм ({calc.imp.sheet.name}) • На аркуші: {calc.imp.perSheet} шт • ККД: {calc.imp.efficiencyPct}%
+                  </text>
+                </svg>
+              </div>
+            )}
+
+            {bottomTab === 'tariffs' && (
+              <div style={{ padding: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(255px, 1fr))', gap: '8px' }}>
+                {(Object.keys(TARIFF_LABELS) as (keyof StudioTariffs)[]).map(key => (
+                  <div
+                    key={key}
+                    style={{
+                      padding: '8px 10px',
+                      backgroundColor: 'var(--bg-panel)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: '2px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px'
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                        <span style={{ fontSize: '9.5px', fontFamily: 'var(--font-mono)', fontWeight: 700, padding: '1px 4px', borderRadius: '2px', backgroundColor: 'var(--bg-control)', border: '1px solid var(--border-light)', color: 'var(--text-medium)' }}>
+                          {TARIFF_LABELS[key].code}
+                        </span>
+                        <span style={{ fontSize: '11.5px', fontWeight: 600 }}>{TARIFF_LABELS[key].label}</span>
+                      </div>
+                      <div style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-light)', marginTop: '2px' }}>{TARIFF_LABELS[key].unit}</div>
+                    </div>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={tariffs[key]}
+                      onChange={e => setTariffs(prev => ({ ...prev, [key]: Math.max(0, Number(e.target.value) || 0) }))}
+                      style={{ width: '80px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-      )}
+      ) : (
+      <>
 
       {/* ================================================================= */}
       {/* TOP PRODUCT SELECTOR STRIP (NO DOUBLE SIDEBAR!)                   */}
@@ -1439,7 +1781,7 @@ export const PrintStudioCalculator: React.FC = () => {
                 Тиражна сітка (натисніть для вибору тиражу)
               </span>
               <span style={{ fontSize: '10.5px', color: 'var(--text-light)' }}>
-                {routing.machine.shortName} • Маржа +{marginPct}% {includeVat ? '• з ПДВ' : '• без ПДВ'}
+                {routing.machine.shortName} {includeVat ? '• з ПДВ 20%' : '• без ПДВ'}
               </span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tierMatrix.length}, 1fr)`, gap: '6px' }}>
@@ -1471,190 +1813,18 @@ export const PrintStudioCalculator: React.FC = () => {
             </div>
           </div>
 
-          {/* BOTTOM WORKSPACE TABS: COST LEDGER | SVG BLUEPRINT | FACTORY TARIFFS */}
-          <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-panel)', borderBottom: '1px solid var(--border-light)', flexWrap: 'wrap', gap: '8px' }}>
-              <div style={{ display: 'flex', gap: '4px' }}>
-                {[
-                  { id: 'ledger', label: 'Детальний кошторис (редагування тарифів)', icon: FileSpreadsheet },
-                  { id: 'blueprint', label: 'Схема спуску на аркуш (SVG)', icon: Grid },
-                  { id: 'tariffs', label: 'Довідник усіх тарифів цеху', icon: SlidersHorizontal }
-                ].map(t => {
-                  const Icon = t.icon;
-                  const act = bottomTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setBottomTab(t.id as any)}
-                      style={{
-                        height: '26px',
-                        padding: '0 10px',
-                        borderRadius: '2px',
-                        border: act ? '1px solid var(--border-heavy)' : '1px solid transparent',
-                        backgroundColor: act ? 'var(--bg-active)' : 'transparent',
-                        color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
-                        fontSize: '11.5px',
-                        fontWeight: act ? 700 : 500,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <Icon size={13} />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {bottomTab === 'tariffs' && (
-                <button type="button" onClick={() => setTariffs(DEFAULT_TARIFFS)} className="studio-tool-btn">
-                  <RotateCcw size={12} />
-                  <span>Скинути тарифи</span>
-                </button>
-              )}
-            </div>
-
-            {/* TAB A: EDITABLE COST LEDGER */}
-            {bottomTab === 'ledger' && (
-              <div id="studio-ledger-pdf" style={{ overflowX: 'auto' }}>
-                <table className="ios-table" style={{ width: '100%' }}>
-                  <thead>
-                    <tr>
-                      <th style={{ width: '36px' }}>#</th>
-                      <th>Операція / Матеріал</th>
-                      <th>Розділ</th>
-                      <th>Норма / Розрахунок</th>
-                      <th style={{ textAlign: 'right', width: '110px' }}>Тариф (₴)</th>
-                      <th style={{ textAlign: 'right', width: '115px' }}>Сума (₴)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {calc.ledger.map((row, idx) => (
-                      <tr key={row.id}>
-                        <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-light)' }}>{idx + 1}</td>
-                        <td style={{ fontWeight: 600 }}>{row.name}</td>
-                        <td style={{ fontSize: '10.5px', color: 'var(--text-medium)' }}>{row.section}</td>
-                        <td style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-medium)' }}>{row.detail}</td>
-                        <td style={{ textAlign: 'right' }}>
-                          {row.tariffKey ? (
-                            <input
-                              type="number"
-                              step="0.1"
-                              value={tariffs[row.tariffKey]}
-                              onChange={e =>
-                                setTariffs(prev => ({
-                                  ...prev,
-                                  [row.tariffKey!]: Math.max(0, Number(e.target.value) || 0)
-                                }))
-                              }
-                              style={{ width: '82px', textAlign: 'right', fontFamily: 'var(--font-mono)', minHeight: '24px', padding: '2px 6px' }}
-                            />
-                          ) : (
-                            <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-medium)' }}>{row.tariffVal}</span>
-                          )}
-                        </td>
-                        <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
-                          {row.sum.toLocaleString('uk-UA')} ₴
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* TAB B: LIVE SVG IMPOSITION BLUEPRINT */}
-            {bottomTab === 'blueprint' && (
-              <div
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, var(--border-subtle) 1px, transparent 1px), linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px)',
-                  backgroundSize: '20px 20px',
-                  padding: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center'
-                }}
-              >
-                <svg width="100%" height={svgH} viewBox={`0 0 ${svgW} ${svgH}`} style={{ maxWidth: '640px', display: 'block' }}>
-                  <rect x={ox} y={oy} width={drawSheetW} height={drawSheetH} fill="var(--bg-card)" stroke="var(--text-dark)" strokeWidth="1.2" />
-                  {calc.imp.sheet.gripper > 0 && (
-                    <rect
-                      x={ox}
-                      y={oy + drawSheetH - calc.imp.sheet.gripper * scale}
-                      width={drawSheetW}
-                      height={calc.imp.sheet.gripper * scale}
-                      fill="rgba(229, 128, 36, 0.18)"
-                      stroke="rgba(229, 128, 36, 0.65)"
-                      strokeWidth="0.8"
-                      strokeDasharray="3 2"
-                    />
-                  )}
-                  {Array.from({ length: Math.min(calc.imp.rows, 14) }).map((_, r) =>
-                    Array.from({ length: Math.min(calc.imp.cols, 14) }).map((__, c) => {
-                      const ix = ox + calc.imp.sheet.margin * scale + c * (calc.imp.drawW * scale);
-                      const iy = oy + calc.imp.sheet.margin * scale + r * (calc.imp.drawH * scale);
-                      const iw = Math.max(4, calc.imp.drawW * scale - 1);
-                      const ih = Math.max(4, calc.imp.drawH * scale - 1);
-                      return (
-                        <g key={`${r}-${c}`}>
-                          <rect x={ix} y={iy} width={iw} height={ih} fill="var(--bg-panel)" stroke="var(--text-dark)" strokeWidth="0.8" />
-                          {iw > 24 && ih > 16 && (
-                            <text x={ix + iw / 2} y={iy + ih / 2 + 3} textAnchor="middle" fill="var(--text-medium)" fontSize="9" fontFamily="Fira Code, monospace">
-                              {r * calc.imp.cols + c + 1}
-                            </text>
-                          )}
-                        </g>
-                      );
-                    })
-                  )}
-                  <text x={ox + drawSheetW / 2} y={oy - 10} textAnchor="middle" fill="var(--text-dark)" fontSize="10" fontFamily="Fira Code, monospace">
-                    {calc.imp.sheet.w} × {calc.imp.sheet.h} мм ({calc.imp.sheet.name}) • На аркуші: {calc.imp.perSheet} шт • ККД: {calc.imp.efficiencyPct}%
-                  </text>
-                </svg>
-              </div>
-            )}
-
-            {/* TAB C: MASTER TARIFFS DIRECTORY */}
-            {bottomTab === 'tariffs' && (
-              <div style={{ padding: '14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(255px, 1fr))', gap: '8px' }}>
-                {(Object.keys(TARIFF_LABELS) as (keyof StudioTariffs)[]).map(key => (
-                  <div
-                    key={key}
-                    style={{
-                      padding: '8px 10px',
-                      backgroundColor: 'var(--bg-panel)',
-                      border: '1px solid var(--border-subtle)',
-                      borderRadius: '2px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '8px'
-                    }}
-                  >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <span style={{ fontSize: '9.5px', fontFamily: 'var(--font-mono)', fontWeight: 700, padding: '1px 4px', borderRadius: '2px', backgroundColor: 'var(--bg-control)', border: '1px solid var(--border-light)', color: 'var(--text-medium)' }}>
-                          {TARIFF_LABELS[key].code}
-                        </span>
-                        <span style={{ fontSize: '11.5px', fontWeight: 600 }}>{TARIFF_LABELS[key].label}</span>
-                      </div>
-                      <div style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-light)', marginTop: '2px' }}>{TARIFF_LABELS[key].unit}</div>
-                    </div>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={tariffs[key]}
-                      onChange={e => setTariffs(prev => ({ ...prev, [key]: Math.max(0, Number(e.target.value) || 0) }))}
-                      style={{ width: '80px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700 }}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+          {/* Client-safe bottom bar: shortcut to internal 1C Cost Ledger tab */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '3px', fontSize: '11.5px', color: 'var(--text-medium)' }}>
+            <span>Деталізація операцій 1С, собівартість, націнка та курс НБУ винесені в окрему вкладку.</span>
+            <button
+              type="button"
+              onClick={() => handleSwitchCalcMode('ledger_1c')}
+              className="studio-tool-btn"
+              style={{ height: '28px', fontSize: '11.5px' }}
+            >
+              <FileSpreadsheet size={13} />
+              <span>Відкрити кошторис (1С)</span>
+            </button>
           </div>
         </div>
 
@@ -1718,171 +1888,8 @@ export const PrintStudioCalculator: React.FC = () => {
             ))}
           </div>
 
-          {/* 4-Block Cost Waterfall */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12px', paddingTop: '8px', borderTop: '1px solid var(--border-light)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-medium)' }}>I. Матеріали (папір):</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.materialsSum.toLocaleString('uk-UA')} ₴</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-medium)' }}>II. Препрес та приладка:</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.prepressSum.toLocaleString('uk-UA')} ₴</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-medium)' }}>III. Друк тиражу ({techMode}):</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.costPrintRun.toLocaleString('uk-UA')} ₴</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-medium)' }}>IV. Післядрук та пакування:</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{calc.postpressSum.toLocaleString('uk-UA')} ₴</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '5px', borderTop: '1px dashed var(--border-light)' }}>
-              <span style={{ color: 'var(--text-medium)' }}>Собівартість цеху (з ЗВР {overheadPct}%):</span>
-              <strong style={{ fontFamily: 'var(--font-mono)' }}>{calc.factoryCost.toLocaleString('uk-UA')} ₴</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-medium)' }}>Маржа (+{marginPct}%):</span>
-              <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--success)' }}>+{calc.marginAmount.toLocaleString('uk-UA')} ₴</strong>
-            </div>
-          </div>
-
-          {/* NBU Daily Currency Indexing Block */}
-          <div style={{ padding: '8px 10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)', borderRadius: '2px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: 'var(--text-dark)', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={nbuPeg.enabled}
-                  onChange={e => updateNbuPeg({ enabled: e.target.checked })}
-                />
-                <span>Курс НБУ ({nbuRates.exchangeDate || 'сьогодні'})</span>
-              </label>
-              <button
-                type="button"
-                onClick={handleRefreshNbu}
-                disabled={nbuLoading}
-                title="Оновити офіційний курс НБУ зараз"
-                style={{
-                  padding: '2px 6px',
-                  fontSize: '10px',
-                  fontFamily: 'var(--font-mono)',
-                  borderRadius: '2px',
-                  border: '1px solid var(--border-light)',
-                  backgroundColor: 'var(--bg-card)',
-                  color: 'var(--text-dark)',
-                  cursor: 'pointer'
-                }}
-              >
-                {nbuLoading ? '...' : 'Оновити'}
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
-              <div style={{ display: 'flex', gap: '4px' }}>
-                {(['EUR', 'USD'] as const).map(cur => (
-                  <button
-                    key={cur}
-                    type="button"
-                    onClick={() => updateNbuPeg({ currency: cur })}
-                    style={{
-                      padding: '2px 6px',
-                      fontSize: '10px',
-                      fontWeight: nbuPeg.currency === cur ? 700 : 500,
-                      borderRadius: '2px',
-                      border: nbuPeg.currency === cur ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
-                      backgroundColor: nbuPeg.currency === cur ? 'var(--bg-active)' : 'var(--bg-card)',
-                      color: nbuPeg.currency === cur ? 'var(--text-on-active)' : 'var(--text-medium)',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {cur}: {(cur === 'EUR' ? nbuRates.eur : nbuRates.usd).toFixed(2)} ₴
-                  </button>
-                ))}
-              </div>
-              <span style={{ fontSize: '10.5px', fontWeight: 700, color: 'var(--text-dark)' }}>
-                {nbuPeg.enabled ? `×${nbuFx.multiplier.toFixed(3)} (${nbuFx.deltaPct >= 0 ? '+' : ''}${nbuFx.deltaPct}%)` : 'вимк.'}
-              </span>
-            </div>
-
-            {nbuPeg.enabled && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '10px', color: 'var(--text-medium)' }}>
-                <span>База прайсу ({nbuPeg.currency}):</span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min={1}
-                    value={nbuPeg.currency === 'EUR' ? nbuPeg.baseEur : nbuPeg.baseUsd}
-                    onChange={e => {
-                      const val = Math.max(1, Number(e.target.value) || 1);
-                      updateNbuPeg(nbuPeg.currency === 'EUR' ? { baseEur: val } : { baseUsd: val });
-                    }}
-                    style={{ width: '64px', height: '22px', fontSize: '10.5px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}
-                  />
-                  <span>₴</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Margin & Waste Controls (HARD FLOOR: >= 100%) */}
+          {/* Client-Safe VAT Toggle Only (cost, margin & NBU are in «Кошторис і собівартість (1С)») */}
           <div style={{ paddingTop: '8px', borderTop: '1px solid var(--border-light)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
-              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-medium)' }}>Націнка (мін. 100%):</span>
-              <div style={{ display: 'flex', gap: '3px' }}>
-                {[100, 120, 150, 180, 200].map(m => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => setMarginPct(Math.max(100, m))}
-                    style={{
-                      padding: '2px 5px',
-                      fontSize: '10px',
-                      fontFamily: 'var(--font-mono)',
-                      fontWeight: marginPct === m ? 700 : 500,
-                      borderRadius: '2px',
-                      border: marginPct === m ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
-                      backgroundColor: marginPct === m ? 'var(--bg-active)' : 'var(--bg-control)',
-                      color: marginPct === m ? 'var(--text-on-active)' : 'var(--text-medium)',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {m}%
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <input
-                type="range"
-                min={100}
-                max={300}
-                value={Math.max(100, marginPct)}
-                onChange={e => setMarginPct(Math.max(100, Number(e.target.value) || 100))}
-                style={{ flex: 1 }}
-              />
-              <input
-                type="number"
-                min={100}
-                max={500}
-                value={Math.max(100, marginPct)}
-                onChange={e => setMarginPct(Math.max(100, Number(e.target.value) || 100))}
-                style={{ width: '58px', height: '24px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '11px' }}
-              />
-              <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-medium)' }}>%</span>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
-              <div>
-                <label style={{ fontSize: '10px', color: 'var(--text-light)', display: 'block', marginBottom: '2px' }}>Приладка (арк.)</label>
-                <input type="number" min={0} value={makereadySheets} onChange={e => setMakereadySheets(Math.max(0, Number(e.target.value) || 0))} style={{ fontFamily: 'var(--font-mono)' }} />
-              </div>
-              <div>
-                <label style={{ fontSize: '10px', color: 'var(--text-light)', display: 'block', marginBottom: '2px' }}>ЗВР цеху (%)</label>
-                <input type="number" min={0} max={50} value={overheadPct} onChange={e => setOverheadPct(Math.max(0, Number(e.target.value) || 0))} style={{ fontFamily: 'var(--font-mono)' }} />
-              </div>
-            </div>
-
             <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: 'var(--text-medium)', cursor: 'pointer' }}>
               <input type="checkbox" checked={includeVat} onChange={e => setIncludeVat(e.target.checked)} />
               <span>Додати ПДВ 20% ({calc.vatAmount.toLocaleString('uk-UA')} ₴)</span>
