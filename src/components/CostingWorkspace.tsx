@@ -604,7 +604,21 @@ export const CostingWorkspace: React.FC = () => {
   const [finance, setFinance] = useState<FinanceSettings>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return saved?.finance ? { ...DEFAULT_FINANCE, ...saved.finance } : DEFAULT_FINANCE;
+      if (saved?.finance) {
+        const merged = { ...DEFAULT_FINANCE, ...saved.finance };
+        const clampMin100 = (val: string, fallback: string) => {
+          if (!val) return '';
+          const n = parseFloat(String(val).replace(',', '.'));
+          return !isNaN(n) && n > 0 && n < 100 ? fallback : val;
+        };
+        merged.marginMass = clampMin100(merged.marginMass, '100');
+        merged.marginBase = clampMin100(merged.marginBase, '120');
+        merged.marginComplex = clampMin100(merged.marginComplex, '150');
+        merged.marginRollLabel = clampMin100(merged.marginRollLabel, '140');
+        merged.minFloorMargin = clampMin100(merged.minFloorMargin, '100');
+        return merged;
+      }
+      return DEFAULT_FINANCE;
     } catch {
       return DEFAULT_FINANCE;
     }
