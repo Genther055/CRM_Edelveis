@@ -4,7 +4,14 @@ import html2pdf from 'html2pdf.js';
 import { RollLabels } from './RollLabels';
 import { CostingWorkspace } from './CostingWorkspace';
 import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
-import { loadLiveCostingModel, COSTING_UPDATED_EVENT, type LiveCostingModel } from '../utils/costingBridge';
+import {
+  loadLiveCostingModel,
+  COSTING_UPDATED_EVENT,
+  selectOptimalMachine,
+  PRESS_MACHINES,
+  type LiveCostingModel,
+  type PressMachineId
+} from '../utils/costingBridge';
 import {
   Search,
   RotateCcw,
@@ -18,10 +25,10 @@ import {
   X
 } from 'lucide-react';
 
-type TechMode = 'B2' | 'SRA3' | 'WF' | 'FLEXO';
+type TechMode = 'A1' | 'B2' | 'SRA3' | 'WF' | 'FLEXO';
 type BindingType = 'none' | 'fold1' | 'fold2' | 'staple' | 'kbs' | 'thread_7bc' | 'spring' | 'diecut';
 type LamType = 'none' | 'matte_1' | 'gloss_1' | 'matte_2' | 'gloss_2' | 'softtouch_2';
-type ColorMode = '4+4' | '4+0' | '1+1' | '1+0';
+type ColorMode = '4+4' | '4+0' | '5+0' | '1+1' | '1+0';
 
 interface StudioProductDef {
   id: string;
@@ -208,10 +215,11 @@ const TARIFF_LABELS: Record<keyof StudioTariffs, { label: string; code: string; 
 };
 
 function getSheetSpec(tm: TechMode, widthMm: number, heightMm: number) {
+  if (tm === 'A1') return { name: 'A1 Офсет (620×880 мм · Planeta)', w: 620, h: 880, gripper: 14, margin: 8 };
   if (tm === 'SRA3') return { name: 'SRA3 (320×450 мм)', w: 320, h: 450, gripper: 5, margin: 5 };
   if (tm === 'WF') return { name: 'Рулон WF (1600 мм)', w: Math.max(widthMm + 20, 1600), h: Math.max(heightMm + 20, 1000), gripper: 10, margin: 10 };
   if (tm === 'FLEXO') return { name: 'Рулон Flexo (330 мм)', w: 330, h: 300, gripper: 0, margin: 4 };
-  return { name: 'B2 Офсет (520×740 мм)', w: 520, h: 740, gripper: 12, margin: 6 };
+  return { name: 'B2 Офсет (500×700 мм)', w: 500, h: 700, gripper: 12, margin: 6 };
 }
 
 function computeImposition(widthMm: number, heightMm: number, bleedMm: number, tm: TechMode) {
@@ -246,6 +254,7 @@ function computeImposition(widthMm: number, heightMm: number, bleedMm: number, t
 interface RunCalcParams {
   product: StudioProductDef;
   techMode: TechMode;
+  machineId?: PressMachineId;
   widthMm: number;
   heightMm: number;
   bleedMm: number;
@@ -283,17 +292,22 @@ function runEngineeringCalculation(p: RunCalcParams) {
       }
     : baseCoverPaper;
   const isMulti = p.product.isMultipage;
+  const isOffset = p.techMode === 'B2' || p.techMode === 'A1';
   const isDuplex = p.colorMode === '4+4' || p.colorMode === '1+1';
-  const isColor = p.colorMode === '4+4' || p.colorMode === '4+0';
+  const isColor = p.colorMode === '4+4' || p.colorMode === '4+0' || p.colorMode === '5+0';
   const isHardcover = p.binding === 'thread_7bc';
 
   const qty = Math.max(1, p.quantity);
   const effPages = isMulti ? Math.max(4, Math.round(p.pages / 4) * 4) : (isDuplex ? 2 : 1);
 
-  // 1C Signature Decomposition (A4: 16p/sig, A5: 32p/sig, A6: 64p/sig)
+  // 1C Signature Decomposition (A4: 16p/sig B2 / 32p A1, A5: 32p/sig B2 / 64p A1)
   const isA5 = p.widthMm <= 155 && p.heightMm <= 220;
   const isA6 = p.widthMm <= 115 && p.heightMm <= 155;
-  const sigPages = p.techMode === 'B2' ? (isA6 ? 64 : isA5 ? 32 : 16) : Math.max(2, imp.perSheet * 2);
+  const sigPages = p.techMode === 'A1'
+    ? (isA6 ? 128 : isA5 ? 64 : 32)
+    : p.techMode === 'B2'
+      ? (isA6 ? 64 : isA5 ? 32 : 16)
+      : Math.max(2, imp.perSheet * 2);
   const full16Sig = Math.floor(effPages / 16);
   const remPages = effPages % 16;
   const signatures = isMulti
@@ -304,14 +318,14 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ? Math.ceil(qty * (effPages / Math.max(2, sigPages)))
     : Math.ceil(qty / imp.perSheet);
 
-  const effMakeready = p.techMode === 'B2' ? p.makereadySheets : p.techMode === 'SRA3' ? 5 : 2;
-  const wasteBlockSheets = p.techMode === 'B2' ? signatures * effMakeready : effMakeready;
+  const effMakeready = isOffset ? p.makereadySheets : p.techMode === 'SRA3' ? 5 : 2;
+  const wasteBlockSheets = isOffset ? signatures * effMakeready : effMakeready;
   const grossBlockSheets = netBlockSheets + wasteBlockSheets;
 
   const hasSeparateCover = isMulti && p.coverPaperId !== 'none' && !!coverPaper;
-  const coversPerSheet = p.techMode === 'B2' ? (isA6 ? 8 : isA5 ? 4 : 2) : Math.max(1, Math.floor(imp.perSheet / 2));
+  const coversPerSheet = isOffset ? (isA6 ? 8 : isA5 ? 4 : 2) : Math.max(1, Math.floor(imp.perSheet / 2));
   const netCoverSheets = hasSeparateCover ? Math.ceil(qty / coversPerSheet) : 0;
-  const wasteCoverSheets = hasSeparateCover ? (p.techMode === 'B2' ? Math.max(20, Math.round(effMakeready * 0.7)) : 3) : 0;
+  const wasteCoverSheets = hasSeparateCover ? (isOffset ? Math.max(20, Math.round(effMakeready * 0.7)) : 3) : 0;
   const grossCoverSheets = netCoverSheets + wasteCoverSheets;
   const wasteSheets = wasteBlockSheets + wasteCoverSheets;
 
@@ -319,8 +333,8 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ? Number(((effPages / 2) * paper.caliperMm + (isHardcover ? 3.0 : hasSeparateCover && coverPaper ? coverPaper.caliperMm * 2 : 0)).toFixed(2))
     : 0;
 
-  // 1C Paper Weight Formula (B1/B2 base sheet 700x1000 = 0.7 m2 for offset, or exact sheet area for SRA3)
-  const sheetAreaM2 = p.techMode === 'B2' ? 0.7 : (imp.sheet.w / 1000) * (imp.sheet.h / 1000);
+  // 1C Paper Weight Formula (A1 = 0.576 m2, B2 = 0.35 m2 / base 0.7 m2, SRA3 exact sheet area)
+  const sheetAreaM2 = p.techMode === 'A1' ? 0.576 : p.techMode === 'B2' ? 0.7 : (imp.sheet.w / 1000) * (imp.sheet.h / 1000);
   const totalSqmWf = ((p.widthMm / 1000) * (p.heightMm / 1000)) * qty;
 
   const blockWeightKg = Number((grossBlockSheets * sheetAreaM2 * (paper.gsm / 1000)).toFixed(1));
@@ -339,22 +353,26 @@ function runEngineeringCalculation(p: RunCalcParams) {
 
   const costBoard = isHardcover ? Math.round(qty * 0.15 * p.tariffs.boardKg1C) : 0;
 
-  // 1C CTP Plates (4 plates per signature in 4+4 self-turn on B2, 1 plate in 1+1)
-  const platesPerBlockSig = isColor ? 4 : 1;
-  const blockPlates = p.techMode === 'B2' ? signatures * platesPerBlockSig : 0;
-  const coverPlates = p.techMode === 'B2' && hasSeparateCover ? 4 : 0;
+  // 1C CTP Plates (5 plates for 5+0 Performa, 4 plates for 4+4/4+0, 1 plate for 1+1/1+0)
+  const platesPerBlockSig = p.colorMode === '5+0' ? 5 : isColor ? 4 : 1;
+  const blockPlates = isOffset ? signatures * platesPerBlockSig : 0;
+  const coverPlates = isOffset && hasSeparateCover ? 4 : 0;
   const totalPlates = blockPlates + coverPlates;
 
   const costCtpPlate = Math.round(totalPlates * p.tariffs.ctpPlateB2);
   const costCtpCopy = Math.round(totalPlates * p.tariffs.ctpCopy1C);
   const costCtpMount = Math.round(totalPlates * p.tariffs.ctpMount1C);
 
-  const totalMakereadies = p.techMode === 'B2' ? signatures + (hasSeparateCover ? 1 : 0) : 0;
-  const makereadyRate = isColor ? p.tariffs.makereadyB2Color : p.tariffs.makereadyB2Bw;
+  const totalMakereadies = isOffset ? signatures + (hasSeparateCover ? 1 : 0) : 0;
+  const makereadyRate = p.techMode === 'A1'
+    ? (p.liveCosting?.tariffOverrides.makereadyA1Bw || Math.round(p.tariffs.makereadyB2Bw * 1.25))
+    : isColor
+      ? p.tariffs.makereadyB2Color
+      : p.tariffs.makereadyB2Bw;
   const costMakeready = Math.round(totalMakereadies * makereadyRate);
 
   const totalPressSheets = grossBlockSheets + grossCoverSheets;
-  // Попередній розпуск базових аркушів A1 на друкарський формат (B2 = 2 шт з A1, SRA3 = 4 шт з A1)
+  // Попередній розпуск базових аркушів A1 на друкарський формат (для A1 Planeta порізка не потрібна; B2 = 2 шт з A1, SRA3 = 4 шт з A1)
   const a1BaseSheets = (p.techMode === 'B2' || p.techMode === 'SRA3')
     ? Math.ceil(totalPressSheets / (p.techMode === 'B2' ? 2 : 4))
     : 0;
@@ -370,17 +388,30 @@ function runEngineeringCalculation(p: RunCalcParams) {
   let printRunTariffKey: keyof StudioTariffs | null = null;
   let printRunTariffVal = 0;
 
-  if (p.techMode === 'B2') {
+  if (p.techMode === 'A1') {
+    const runRate = p.liveCosting?.tariffOverrides.runA1Bw || Number((p.tariffs.runB2Bw * 1.15).toFixed(4));
+    costPrintRun = Math.round(totalPressSheets * runRate);
+    printRunFormula = `${totalPressSheets.toLocaleString('uk-UA')} арк. A1 (Planeta 1+1)`;
+    printRunTariffKey = 'runB2Bw';
+    printRunTariffVal = runRate;
+  } else if (p.techMode === 'B2') {
     const runRate = isColor ? p.tariffs.runB2Color : p.tariffs.runB2Bw;
     costPrintRun = Math.round(totalPressSheets * runRate);
-    printRunFormula = `${totalPressSheets.toLocaleString('uk-UA')} арк. B2`;
+    const mName = p.machineId ? PRESS_MACHINES[p.machineId].shortName : 'Офсет B2';
+    printRunFormula = `${totalPressSheets.toLocaleString('uk-UA')} арк. B2 (${mName})`;
     printRunTariffKey = isColor ? 'runB2Color' : 'runB2Bw';
     printRunTariffVal = runRate;
   } else if (p.techMode === 'SRA3') {
-    const clickRate = isColor ? p.tariffs.sra3ClickColor : p.tariffs.sra3ClickBw;
+    const isEconBw = p.machineId === 'm-c368' && !isColor;
+    const clickRate = isColor
+      ? p.tariffs.sra3ClickColor
+      : isEconBw
+        ? (p.liveCosting?.tariffOverrides.sra3ClickBwEcon || Number((p.tariffs.sra3ClickBw * 0.68).toFixed(2)))
+        : p.tariffs.sra3ClickBw;
     const sides = isDuplex ? 2 : 1;
     costPrintRun = Math.round(totalPressSheets * sides * clickRate);
-    printRunFormula = `${(totalPressSheets * sides).toLocaleString('uk-UA')} кліків SRA3`;
+    const mName = p.machineId ? PRESS_MACHINES[p.machineId].shortName : 'SRA3';
+    printRunFormula = `${(totalPressSheets * sides).toLocaleString('uk-UA')} кліків (${mName})`;
     printRunTariffKey = isColor ? 'sra3ClickColor' : 'sra3ClickBw';
     printRunTariffVal = clickRate;
   } else if (p.techMode === 'WF') {
@@ -541,7 +572,7 @@ export const PrintStudioCalculator: React.FC = () => {
   }, [tariffs]);
 
   // Job Parameters
-  const [techMode, setTechMode] = useState<TechMode>(activeProduct.tech);
+  const [manualMachineId, setManualMachineId] = useState<PressMachineId | 'auto'>('auto');
   const [widthMm, setWidthMm] = useState<number>(activeProduct.w);
   const [heightMm, setHeightMm] = useState<number>(activeProduct.h);
   const [bleedMm, setBleedMm] = useState<number>(2);
@@ -582,7 +613,7 @@ export const PrintStudioCalculator: React.FC = () => {
 
   const handleSelectProduct = (prod: StudioProductDef) => {
     setSelectedProdId(prod.id);
-    setTechMode(prod.tech);
+    setManualMachineId('auto');
     setWidthMm(prod.w);
     setHeightMm(prod.h);
     setQuantity(prod.defaultQty);
@@ -615,12 +646,32 @@ export const PrintStudioCalculator: React.FC = () => {
     [tariffs, activeLiveCosting]
   );
 
+  // Automatic Production Machine Routing (Planeta A1, Dominant B2, Performa 5-col, C7090, PRO 958, C368)
+  const routing = useMemo(
+    () =>
+      selectOptimalMachine({
+        productTech: activeProduct.tech,
+        widthMm,
+        heightMm,
+        bleedMm,
+        quantity,
+        pages,
+        isMultipage: activeProduct.isMultipage,
+        colorMode,
+        manualMachineId
+      }),
+    [activeProduct, widthMm, heightMm, bleedMm, quantity, pages, colorMode, manualMachineId]
+  );
+
+  const techMode: TechMode = routing.machine.sheetMode;
+
   // Primary calculation
   const calc = useMemo(
     () =>
       runEngineeringCalculation({
         product: activeProduct,
         techMode,
+        machineId: routing.machine.id,
         widthMm,
         heightMm,
         bleedMm,
@@ -638,12 +689,12 @@ export const PrintStudioCalculator: React.FC = () => {
         tariffs: effectiveTariffs,
         liveCosting: activeLiveCosting
       }),
-    [activeProduct, techMode, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]
+    [activeProduct, techMode, routing.machine.id, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]
   );
 
-  // Automatic B2 Offset vs SRA3 Digital Comparison (for sheet-fed products)
-  const techComparison = useMemo(() => {
-    if (techMode === 'WF' || techMode === 'FLEXO') return null;
+  // Live Comparison across ALL eligible real machines for this order
+  const machineComparisons = useMemo(() => {
+    if (activeProduct.tech === 'WF' || activeProduct.tech === 'FLEXO') return [];
     const base = {
       product: activeProduct,
       widthMm,
@@ -663,20 +714,36 @@ export const PrintStudioCalculator: React.FC = () => {
       tariffs: effectiveTariffs,
       liveCosting: activeLiveCosting
     };
-    const b2 = runEngineeringCalculation({ ...base, techMode: 'B2' });
-    const sra3 = runEngineeringCalculation({ ...base, techMode: 'SRA3' });
-    const cheaper: 'B2' | 'SRA3' = b2.finalPrice <= sra3.finalPrice ? 'B2' : 'SRA3';
-    const diff = Math.abs(b2.finalPrice - sra3.finalPrice);
-    return { b2, sra3, cheaper, diff };
-  }, [activeProduct, techMode, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
+    return routing.eligibleIds.map(id => {
+      const profile = PRESS_MACHINES[id];
+      const data = runEngineeringCalculation({
+        ...base,
+        techMode: profile.sheetMode,
+        machineId: id
+      });
+      return { profile, data };
+    });
+  }, [activeProduct, routing.eligibleIds, widthMm, heightMm, bleedMm, quantity, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
 
-  // 5-Tier Quantity Pricing Grid
+  // 5-Tier Quantity Pricing Grid (each tier auto-selects its own optimal machine!)
   const tierMatrix = useMemo(() => {
     const tiers = techMode === 'WF' ? [5, 10, 25, 50, 100] : [100, 250, 500, 1000, 2500, 5000];
     return tiers.map(q => {
+      const tierRoute = selectOptimalMachine({
+        productTech: activeProduct.tech,
+        widthMm,
+        heightMm,
+        bleedMm,
+        quantity: q,
+        pages,
+        isMultipage: activeProduct.isMultipage,
+        colorMode,
+        manualMachineId
+      });
       const res = runEngineeringCalculation({
         product: activeProduct,
-        techMode,
+        techMode: tierRoute.machine.sheetMode,
+        machineId: tierRoute.machine.id,
         widthMm,
         heightMm,
         bleedMm,
@@ -694,9 +761,15 @@ export const PrintStudioCalculator: React.FC = () => {
         tariffs: effectiveTariffs,
         liveCosting: activeLiveCosting
       });
-      return { qty: q, unitPrice: res.unitPrice, finalPrice: res.finalPrice, factoryCost: res.factoryCost };
+      return {
+        qty: q,
+        unitPrice: res.unitPrice,
+        finalPrice: res.finalPrice,
+        factoryCost: res.factoryCost,
+        machineShort: tierRoute.machine.shortName
+      };
     });
-  }, [activeProduct, techMode, widthMm, heightMm, bleedMm, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
+  }, [activeProduct, techMode, manualMachineId, widthMm, heightMm, bleedMm, pages, paperId, coverPaperId, colorMode, binding, lamination, makereadySheets, overheadPct, marginPct, includeVat, effectiveTariffs, activeLiveCosting]);
 
   // Grouped catalog for popover
   const groupedCatalog = useMemo(() => {
@@ -722,7 +795,7 @@ export const PrintStudioCalculator: React.FC = () => {
       isSamNaSebe: false,
       designCost: 0,
       margin: marginPct,
-      machine: techMode === 'B2' ? 'Heidelberg Speedmaster SM 74 (B2)' : techMode === 'SRA3' ? 'Konica Minolta AccurioPress' : 'Wide-Format Plotter',
+      machine: routing.machine.fullName,
       format: `${widthMm}×${heightMm} мм`,
       physicalSheets: calc.totalPressSheets,
       itemsPerSheet: calc.imp.perSheet,
@@ -732,16 +805,16 @@ export const PrintStudioCalculator: React.FC = () => {
       unitPrice: calc.unitPrice,
       paymentStatus: 'unpaid',
       prepayment: 0,
-      notes: `Технологія: ${techMode}. Папір: ${calc.paper.name}. Колір: ${colorMode}. Сторінок: ${calc.effPages}. Вага: ${calc.totalWeightKg} кг.`
+      notes: `Машина: ${routing.machine.fullName} (${techMode}). Папір: ${calc.paper.name}. Колір: ${colorMode}. Сторінок: ${calc.effPages}. Вага: ${calc.totalWeightKg} кг.`
     });
-    alert(`Замовлення створено в CRM!\nВиріб: ${activeProduct.name}\nТираж: ${quantity.toLocaleString('uk-UA')} шт\nСума: ${calc.finalPrice.toLocaleString('uk-UA')} ₴`);
+    alert(`Замовлення створено в CRM!\nВиріб: ${activeProduct.name}\nМашина: ${routing.machine.shortName}\nТираж: ${quantity.toLocaleString('uk-UA')} шт\nСума: ${calc.finalPrice.toLocaleString('uk-UA')} ₴`);
   };
 
   const handleCopySpec = () => {
     const tiersText = tierMatrix
-      .map(t => `• ${t.qty.toLocaleString('uk-UA')} шт — ${t.unitPrice.toFixed(2)} ₴/шт (${t.finalPrice.toLocaleString('uk-UA')} ₴)`)
+      .map(t => `• ${t.qty.toLocaleString('uk-UA')} шт (${t.machineShort}) — ${t.unitPrice.toFixed(2)} ₴/шт (${t.finalPrice.toLocaleString('uk-UA')} ₴)`)
       .join('\n');
-    const text = `КОМЕРЦІЙНА ПРОПОЗИЦІЯ — ЕДЕЛЬВЕЙС | АЛЬФА\nВиріб: ${activeProduct.name}\nФормат: ${widthMm}×${heightMm} мм | Технологія: ${techMode} | Друк: ${colorMode}\nПапір: ${calc.paper.name}${activeProduct.isMultipage ? ` | Обсяг: ${calc.effPages} стор. (корінець ~${calc.spineMm} мм)` : ''}\n\nТИРАЖНА СІТКА (${includeVat ? 'з ПДВ 20%' : 'без ПДВ'}):\n${tiersText}`;
+    const text = `КОМЕРЦІЙНА ПРОПОЗИЦІЯ — ЕДЕЛЬВЕЙС | АЛЬФА\nВиріб: ${activeProduct.name}\nФормат: ${widthMm}×${heightMm} мм | Машина: ${routing.machine.shortName} (${techMode}) | Друк: ${colorMode}\nПапір: ${calc.paper.name}${activeProduct.isMultipage ? ` | Обсяг: ${calc.effPages} стор. (корінець ~${calc.spineMm} мм)` : ''}\n\nТИРАЖНА СІТКА (${includeVat ? 'з ПДВ 20%' : 'без ПДВ'}):\n${tiersText}`;
     navigator.clipboard?.writeText(text);
     setCopiedSpec(true);
     setTimeout(() => setCopiedSpec(false), 2200);
@@ -1146,12 +1219,16 @@ export const PrintStudioCalculator: React.FC = () => {
 
               <div>
                 <label style={{ fontSize: '11px', color: 'var(--text-medium)', display: 'block', marginBottom: '3px' }}>Кольоровість друку</label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '5px' }}>
-                  {(['4+4', '4+0', '1+1', '1+0'] as ColorMode[]).map(cm => (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '5px' }}>
+                  {(['4+4', '4+0', '5+0', '1+1', '1+0'] as ColorMode[]).map(cm => (
                     <button
                       key={cm}
                       type="button"
-                      onClick={() => setColorMode(cm)}
+                      onClick={() => {
+                        setColorMode(cm);
+                        setManualMachineId('auto');
+                      }}
+                      title={cm === '5+0' ? '5 фарб (CMYK + Pantone / лак) — Performa від 100 шт' : undefined}
                       style={{
                         height: '28px',
                         fontSize: '11.5px',
@@ -1199,61 +1276,105 @@ export const PrintStudioCalculator: React.FC = () => {
             </div>
           </div>
 
-          {/* AUTO COMPARISON: OFFSET B2 vs DIGITAL SRA3 */}
-          {techComparison && (
+          {/* REAL EQUIPMENT ROUTING & COMPARISON (Planeta A1, Dominant B2, Performa 5-col, C7090, PRO 958, C368) */}
+          {machineComparisons.length > 0 && (
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '10px',
                 backgroundColor: 'var(--bg-card)',
                 border: '1px solid var(--border-light)',
                 borderRadius: '3px',
-                padding: '10px 12px'
+                padding: '10px 12px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px'
               }}
             >
-              {[
-                { key: 'B2' as const, title: 'Офсет Heidelberg SM 74 (B2)', data: techComparison.b2, sub: `${techComparison.b2.totalPlates} CTP-форм • Приладка ${makereadySheets} арк.` },
-                { key: 'SRA3' as const, title: 'Цифра Konica Minolta (SRA3)', data: techComparison.sra3, sub: '0 CTP-форм • Миттєвий старт' }
-              ].map(opt => {
-                const isSelected = techMode === opt.key;
-                const isBest = techComparison.cheaper === opt.key;
-                return (
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <div>
+                  <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.4px', color: 'var(--text-medium)' }}>
+                    Машина друку · {routing.reason}
+                  </span>
+                </div>
+                {routing.isManualOverride && (
                   <button
-                    key={opt.key}
                     type="button"
-                    onClick={() => setTechMode(opt.key)}
+                    onClick={() => setManualMachineId('auto')}
                     style={{
-                      padding: '10px 12px',
+                      fontSize: '10.5px',
+                      fontWeight: 600,
+                      padding: '2px 8px',
                       borderRadius: '2px',
-                      border: isSelected ? '1.5px solid var(--text-dark)' : '1px solid var(--border-light)',
-                      backgroundColor: isSelected ? 'var(--bg-panel)' : 'transparent',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: '10px'
+                      border: '1px solid var(--border-light)',
+                      backgroundColor: 'var(--bg-control)',
+                      color: 'var(--text-dark)',
+                      cursor: 'pointer'
                     }}
                   >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-dark)' }}>{opt.title}</span>
-                        {isBest && (
-                          <span style={{ fontSize: '9.5px', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '1px 5px', borderRadius: '2px', backgroundColor: 'var(--bg-active)', color: 'var(--text-on-active)' }}>
-                            ОПТИМАЛЬНО
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-medium)', marginTop: '2px' }}>{opt.sub}</div>
-                    </div>
-                    <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
-                      <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-dark)' }}>{opt.data.unitPrice.toFixed(2)} ₴/шт</div>
-                      <div style={{ fontSize: '10.5px', color: 'var(--text-medium)' }}>{opt.data.finalPrice.toLocaleString('uk-UA')} ₴</div>
-                    </div>
+                    Повернути автопідбір
                   </button>
-                );
-              })}
+                )}
+              </div>
+
+              {routing.warning && (
+                <div style={{ fontSize: '11px', color: '#b45309', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '2px', padding: '5px 8px' }}>
+                  {routing.warning}
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${Math.min(3, machineComparisons.length)}, minmax(0, 1fr))`,
+                  gap: '8px'
+                }}
+              >
+                {machineComparisons.map(({ profile, data }) => {
+                  const isSelected = routing.machine.id === profile.id;
+                  const isRecommended = routing.recommendedId === profile.id;
+                  const subText =
+                    profile.sheetMode === 'SRA3'
+                      ? `${profile.badgeText}`
+                      : `${data.totalPlates} CTP-форм • ${profile.badgeText}`;
+                  return (
+                    <button
+                      key={profile.id}
+                      type="button"
+                      onClick={() => setManualMachineId(profile.id === routing.recommendedId ? 'auto' : profile.id)}
+                      title={profile.ruleSummary}
+                      style={{
+                        padding: '9px 11px',
+                        borderRadius: '2px',
+                        border: isSelected ? '1.5px solid var(--text-dark)' : '1px solid var(--border-light)',
+                        backgroundColor: isSelected ? 'var(--bg-panel)' : 'transparent',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-dark)' }}>
+                            {profile.shortName}
+                          </span>
+                          {isRecommended && (
+                            <span style={{ fontSize: '9px', fontWeight: 700, fontFamily: 'var(--font-mono)', padding: '1px 5px', borderRadius: '2px', backgroundColor: 'var(--bg-active)', color: 'var(--text-on-active)' }}>
+                              АВТО
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-medium)', marginTop: '2px' }}>{subText}</div>
+                      </div>
+                      <div style={{ textAlign: 'right', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
+                        <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--text-dark)' }}>{data.unitPrice.toFixed(2)} ₴/шт</div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-medium)' }}>{data.finalPrice.toLocaleString('uk-UA')} ₴</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 
@@ -1264,7 +1385,7 @@ export const PrintStudioCalculator: React.FC = () => {
                 Тиражна сітка (натисніть для вибору тиражу)
               </span>
               <span style={{ fontSize: '10.5px', color: 'var(--text-light)' }}>
-                {techMode} • Маржа +{marginPct}% {includeVat ? '• з ПДВ' : '• без ПДВ'}
+                {routing.machine.shortName} • Маржа +{marginPct}% {includeVat ? '• з ПДВ' : '• без ПДВ'}
               </span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${tierMatrix.length}, 1fr)`, gap: '6px' }}>
@@ -1289,6 +1410,7 @@ export const PrintStudioCalculator: React.FC = () => {
                     <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{t.qty.toLocaleString('uk-UA')} шт</div>
                     <div style={{ fontSize: '13.5px', fontWeight: 800, margin: '2px 0' }}>{t.unitPrice.toFixed(2)} ₴</div>
                     <div style={{ fontSize: '10px', opacity: 0.7 }}>{t.finalPrice.toLocaleString('uk-UA')} ₴</div>
+                    <div style={{ fontSize: '9px', opacity: 0.65, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.machineShort}</div>
                   </button>
                 );
               })}

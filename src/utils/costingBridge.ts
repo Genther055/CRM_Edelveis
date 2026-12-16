@@ -72,6 +72,9 @@ export interface LiveCostingModel {
     runB2Bw: number;
     sra3ClickColor: number;
     sra3ClickBw: number;
+    sra3ClickBwEcon: number;
+    runA1Bw: number;
+    makereadyA1Bw: number;
     wfPrintSqm: number;
     lamination1C: number;
     folding1C: number;
@@ -150,8 +153,10 @@ export function loadLiveCostingModel(): LiveCostingModel | null {
 
     const mC7090 = calcM('m-c7090');
     const m958 = calcM('m-958');
+    const mC368 = calcM('m-c368');
     const mDom = calcM('m-dom744');
     const mPerf = calcM('m-performa');
+    const mPlaneta = calcM('m-planeta');
     const mRol = calcM('m-roland');
     const mMimaki = calcM('m-mimaki');
 
@@ -196,6 +201,9 @@ export function loadLiveCostingModel(): LiveCostingModel | null {
     if (c7090PerSheet > 0) tariffOverrides.sra3ClickColor = Number(c7090PerSheet.toFixed(2));
     const bwPerSheet = m958.runCost > 0 ? m958.runCost : clickBwMat;
     if (bwPerSheet > 0) tariffOverrides.sra3ClickBw = Number(bwPerSheet.toFixed(2));
+    if (mC368.runCost > 0) tariffOverrides.sra3ClickBwEcon = Number(mC368.runCost.toFixed(2));
+    if (mPlaneta.runCost > 0) tariffOverrides.runA1Bw = Number(mPlaneta.runCost.toFixed(4));
+    if (mPlaneta.setupCost > 0) tariffOverrides.makereadyA1Bw = Math.round(mPlaneta.setupCost);
     if (mMimaki.runCost > 0) tariffOverrides.wfPrintSqm = Math.round(mMimaki.runCost);
 
     const ppFold = ppRow('pp-fold');
@@ -240,4 +248,365 @@ export function loadLiveCostingModel(): LiveCostingModel | null {
   } catch {
     return null;
   }
+}
+
+// ============================================================================
+// PRODUCTION MACHINE ROUTING ENGINE (ТОВ «Альфа і Омега» / «Едельвейс і К»)
+// ============================================================================
+
+export type PressMachineId =
+  | 'm-planeta'
+  | 'm-dom744'
+  | 'm-performa'
+  | 'm-c7090'
+  | 'm-958'
+  | 'm-c368'
+  | 'm-mimaki'
+  | 'm-al400';
+
+export type PressTechSheet = 'A1' | 'B2' | 'SRA3' | 'WF' | 'FLEXO';
+export type PressColorMode = '4+4' | '4+0' | '5+0' | '1+1' | '1+0';
+
+export interface PressMachineProfile {
+  id: PressMachineId;
+  shortName: string;
+  fullName: string;
+  sheetMode: PressTechSheet;
+  maxW: number;
+  maxH: number;
+  minSheets: number;
+  maxColors: number;
+  supportsColor: boolean;
+  supportsBw: boolean;
+  colorAutoEnabled: boolean;
+  badgeText: string;
+  ruleSummary: string;
+}
+
+export const PRESS_MACHINES: Record<PressMachineId, PressMachineProfile> = {
+  'm-planeta': {
+    id: 'm-planeta',
+    shortName: 'Planeta 1+1 (A1)',
+    fullName: 'Planeta (Планєта 1+1, формат A1)',
+    sheetMode: 'A1',
+    maxW: 640,
+    maxH: 900,
+    minSheets: 500,
+    maxColors: 1,
+    supportsColor: false,
+    supportsBw: true,
+    colorAutoEnabled: false,
+    badgeText: 'Офсет A1 · 1+1 · від 500 арк.',
+    ruleSummary: 'Тільки формат A1, ч/б 1+1, від 500 друкарських аркушів A1'
+  },
+  'm-dom744': {
+    id: 'm-dom744',
+    shortName: 'Dominant 744 (B2)',
+    fullName: 'Dominant 744 (Домінант 4+4, 500×700)',
+    sheetMode: 'B2',
+    maxW: 500,
+    maxH: 700,
+    minSheets: 500,
+    maxColors: 4,
+    supportsColor: true,
+    supportsBw: false,
+    colorAutoEnabled: true,
+    badgeText: 'Офсет B2 · 4+4 · від 500 шт',
+    ruleSummary: 'Формат до 500×700 мм, 4+4 (4 фарби), тираж від 500 шт'
+  },
+  'm-performa': {
+    id: 'm-performa',
+    shortName: 'Performa (5 фарб)',
+    fullName: 'Performa (Перформа 5 фарб, 500×700)',
+    sheetMode: 'B2',
+    maxW: 500,
+    maxH: 700,
+    minSheets: 100,
+    maxColors: 5,
+    supportsColor: true,
+    supportsBw: true,
+    colorAutoEnabled: true,
+    badgeText: 'Офсет B2 · 5 фарб · від 100 шт',
+    ruleSummary: 'Формат 500×700 мм, до 5 фарб (CMYK + Pantone/лак), тираж від 100 шт'
+  },
+  'm-c7090': {
+    id: 'm-c7090',
+    shortName: 'Konica C7090',
+    fullName: 'Konica Minolta AccurioPress C7090 (Цифра колір)',
+    sheetMode: 'SRA3',
+    maxW: 320,
+    maxH: 450,
+    minSheets: 1,
+    maxColors: 4,
+    supportsColor: true,
+    supportsBw: false,
+    colorAutoEnabled: true,
+    badgeText: 'Цифра SRA3 · колір · малі тиражі',
+    ruleSummary: 'Усі менші кольорові тиражі (формат до SRA3 320×450 мм)'
+  },
+  'm-958': {
+    id: 'm-958',
+    shortName: 'Konica PRO 958',
+    fullName: 'Konica Minolta bizhub PRO 958 (Цифра Ч/Б)',
+    sheetMode: 'SRA3',
+    maxW: 320,
+    maxH: 450,
+    minSheets: 1,
+    maxColors: 1,
+    supportsColor: false,
+    supportsBw: true,
+    colorAutoEnabled: false,
+    badgeText: 'Цифра SRA3 · ч/б · малі тиражі',
+    ruleSummary: 'Усі малі ч/б тиражі (1+0 / 1+1, формат до SRA3)'
+  },
+  'm-c368': {
+    id: 'm-c368',
+    shortName: 'Konica C368 (Ч/Б економ)',
+    fullName: 'Konica Minolta bizhub C368 (Ч/Б економ)',
+    sheetMode: 'SRA3',
+    maxW: 320,
+    maxH: 450,
+    minSheets: 1,
+    maxColors: 1,
+    supportsColor: false, // Колір технічно дешевий, але поки не використовуємо в прорахунках
+    supportsBw: true,
+    colorAutoEnabled: false,
+    badgeText: 'Цифра SRA3 · дешевий ч/б',
+    ruleSummary: 'Малі бюджетні ч/б тиражі (колір дешевий — поки у резерві)'
+  },
+  'm-mimaki': {
+    id: 'm-mimaki',
+    shortName: 'Mimaki (1600 мм)',
+    fullName: 'Mimaki (Широкоформатний друк до 1600 мм)',
+    sheetMode: 'WF',
+    maxW: 1600,
+    maxH: 10000,
+    minSheets: 1,
+    maxColors: 4,
+    supportsColor: true,
+    supportsBw: true,
+    colorAutoEnabled: true,
+    badgeText: 'Широкоформат · до 1600 мм',
+    ruleSummary: 'Плакати, банери, афіші, самоклейка (рулон до 1600 мм)'
+  },
+  'm-al400': {
+    id: 'm-al400',
+    shortName: 'AccurioLabel 400',
+    fullName: 'Konica Minolta AccurioLabel 400 + Scorpio (Рулонна етикетка)',
+    sheetMode: 'FLEXO',
+    maxW: 330,
+    maxH: 1000,
+    minSheets: 1,
+    maxColors: 4,
+    supportsColor: true,
+    supportsBw: true,
+    colorAutoEnabled: true,
+    badgeText: 'Рулонна етикетка · 330 мм',
+    ruleSummary: 'Цифровий рулонний друк етикетки на втулці (полотно 330 мм)'
+  }
+};
+
+export interface MachineRoutingInput {
+  productTech: PressTechSheet;
+  widthMm: number;
+  heightMm: number;
+  bleedMm: number;
+  quantity: number;
+  pages: number;
+  isMultipage: boolean;
+  colorMode: PressColorMode;
+  manualMachineId?: PressMachineId | 'auto';
+}
+
+export interface MachineRoutingResult {
+  machine: PressMachineProfile;
+  recommendedId: PressMachineId;
+  isManualOverride: boolean;
+  reason: string;
+  warning?: string;
+  eligibleIds: PressMachineId[];
+  estimatedB2Sheets: number;
+  estimatedA1Sheets: number;
+}
+
+function fitsSheet(w: number, h: number, maxW: number, maxH: number): boolean {
+  const minSide = Math.min(w, h);
+  const maxSide = Math.max(w, h);
+  const sheetMin = Math.min(maxW, maxH);
+  const sheetMax = Math.max(maxW, maxH);
+  return minSide <= sheetMin && maxSide <= sheetMax;
+}
+
+function estimatePressSheets(
+  widthMm: number,
+  heightMm: number,
+  bleedMm: number,
+  quantity: number,
+  pages: number,
+  isMultipage: boolean,
+  sheetW: number,
+  sheetH: number
+): number {
+  const itemW = widthMm + bleedMm * 2;
+  const itemH = heightMm + bleedMm * 2;
+  const usableW = Math.max(10, sheetW - 16);
+  const usableH = Math.max(10, sheetH - 20);
+  const per0 = Math.floor(usableW / itemW) * Math.floor(usableH / itemH);
+  const per90 = Math.floor(usableW / itemH) * Math.floor(usableH / itemW);
+  const perSheet = Math.max(1, per0, per90);
+  if (isMultipage) {
+    const effPages = Math.max(4, Math.round(pages / 4) * 4);
+    const sigPages = Math.max(2, perSheet * 2);
+    return Math.ceil(quantity * (effPages / sigPages));
+  }
+  return Math.ceil(quantity / perSheet);
+}
+
+export function selectOptimalMachine(input: MachineRoutingInput): MachineRoutingResult {
+  const { productTech, widthMm, heightMm, bleedMm, quantity, pages, isMultipage, colorMode, manualMachineId } = input;
+
+  const estB2 = estimatePressSheets(widthMm, heightMm, bleedMm, quantity, pages, isMultipage, 500, 700);
+  const estA1 = estimatePressSheets(widthMm, heightMm, bleedMm, quantity, pages, isMultipage, 620, 880);
+
+  // 1. Special technologies (Wide Format & Roll Labels)
+  if (productTech === 'WF') {
+    const m = PRESS_MACHINES['m-mimaki'];
+    return {
+      machine: m,
+      recommendedId: 'm-mimaki',
+      isManualOverride: false,
+      reason: 'Широкоформатна продукція → Mimaki (до 1600 мм)',
+      eligibleIds: ['m-mimaki'],
+      estimatedB2Sheets: estB2,
+      estimatedA1Sheets: estA1
+    };
+  }
+  if (productTech === 'FLEXO') {
+    const m = PRESS_MACHINES['m-al400'];
+    return {
+      machine: m,
+      recommendedId: 'm-al400',
+      isManualOverride: false,
+      reason: 'Рулонна етикетка на втулці → AccurioLabel 400 + Scorpio',
+      eligibleIds: ['m-al400'],
+      estimatedB2Sheets: estB2,
+      estimatedA1Sheets: estA1
+    };
+  }
+
+  const itemW = widthMm + bleedMm * 2;
+  const itemH = heightMm + bleedMm * 2;
+  const fitsSRA3 = fitsSheet(itemW, itemH, 310, 440);
+  const fitsB2 = fitsSheet(itemW, itemH, 488, 682);
+  const isBw = colorMode === '1+1' || colorMode === '1+0';
+  const isFiveColor = colorMode === '5+0';
+
+  let recommendedId: PressMachineId = 'm-c7090';
+  let reason = '';
+  let warning: string | undefined;
+  const eligibleIds: PressMachineId[] = [];
+
+  if (isBw) {
+    // Ч/Б маршрутизація: Planeta (тільки А1 від 500 арк.) vs Konica PRO 958 та C368 (малі ч/б тиражі)
+    if (estA1 >= 500 || (!fitsB2 && quantity >= 500)) {
+      recommendedId = 'm-planeta';
+      reason = `Ч/Б (${colorMode}), ~${estA1.toLocaleString('uk-UA')} друк. арк. A1 (≥ 500) → Planeta 1+1 (A1)`;
+    } else if (fitsSRA3) {
+      recommendedId = 'm-958';
+      reason = `Малий Ч/Б тираж (${colorMode}, ~${estA1} арк. A1 < 500) → Konica PRO 958 (або економ C368)`;
+    } else if (fitsB2 && quantity >= 100) {
+      recommendedId = 'm-performa';
+      reason = `Ч/Б формат понад SRA3 (до 500×700), тираж ${quantity} шт → Performa (від 100 шт)`;
+    } else {
+      recommendedId = 'm-planeta';
+      reason = `Великий формат A1 (${colorMode}) → Planeta 1+1`;
+      if (estA1 < 500) {
+        warning = `Увага: для Planeta A1 рекомендовано від 500 друк. арк. A1 (зараз ~${estA1} арк.)`;
+      }
+    }
+
+    if (fitsSRA3) {
+      eligibleIds.push('m-958', 'm-c368');
+    }
+    eligibleIds.push('m-planeta');
+    if (fitsB2) eligibleIds.push('m-performa');
+  } else if (isFiveColor) {
+    // 5 фарб → тільки Performa (500×700, від 100 шт)
+    recommendedId = 'm-performa';
+    reason = `Друк у 5 фарб (5+0 / Pantone, 500×700) → Performa (від 100 шт)`;
+    if (quantity < 100) {
+      warning = `Увага: мінімальний рекомендований тираж для Performa — від 100 шт (зараз ${quantity} шт)`;
+    }
+    eligibleIds.push('m-performa');
+  } else {
+    // Кольоровий друк 4+4 або 4+0:
+    // Dominant 744: до 500×700, 4+4, від 500 шт
+    // Performa: до 500×700, 5 фарб, від 100 шт
+    // Konica C7090: усі менші кольорові тиражі (SRA3)
+    if (!fitsSRA3) {
+      // Формат більший за SRA3 (наприклад А2, великі коробки, пакети, плакати B2)
+      if (quantity >= 500 || estB2 >= 500) {
+        recommendedId = 'm-dom744';
+        reason = `Формат понад SRA3 (до 500×700), ${colorMode}, тираж ≥ 500 → Dominant 744`;
+      } else {
+        recommendedId = 'm-performa';
+        reason = `Формат понад SRA3 (до 500×700), ${colorMode}, тираж ${quantity} шт (100–499) → Performa`;
+        if (quantity < 100) {
+          warning = `Формат більший за SRA3: Performa стартує від 100 шт (для ${quantity} шт розгляньте широкоформат Mimaki)`;
+        }
+      }
+    } else {
+      // Формат поміщається на SRA3 (візитівки, листівки, буклети, журнали А4/А5 тощо)
+      if (estB2 >= 500) {
+        recommendedId = 'm-dom744';
+        reason = `Кольоровий тираж (${colorMode}), ${estB2.toLocaleString('uk-UA')} арк. B2 (≥ 500) → Dominant 744 (4+4)`;
+      } else if (estB2 >= 100 && (isMultipage || quantity >= 500)) {
+        recommendedId = 'm-performa';
+        reason = `Середній офсетний тираж (${colorMode}, ${estB2} арк. B2, від 100 шт) → Performa (500×700)`;
+      } else {
+        recommendedId = 'm-c7090';
+        reason = `Менший кольоровий тираж (${colorMode}, ${estB2} арк. B2) → цифрова Konica C7090`;
+      }
+    }
+
+    if (fitsSRA3) eligibleIds.push('m-c7090');
+    if (fitsB2) eligibleIds.push('m-performa', 'm-dom744');
+    if (!fitsB2) eligibleIds.push('m-mimaki');
+  }
+
+  const chosenId: PressMachineId =
+    manualMachineId && manualMachineId !== 'auto' && PRESS_MACHINES[manualMachineId]
+      ? manualMachineId
+      : recommendedId;
+
+  const isManualOverride = Boolean(
+    manualMachineId && manualMachineId !== 'auto' && chosenId !== recommendedId
+  );
+
+  // Add gentle threshold warning when user manually picks an offset machine below its minimum run
+  let finalWarning = warning;
+  if (isManualOverride) {
+    if (chosenId === 'm-planeta' && estA1 < 500) {
+      finalWarning = `Ручний вибір Planeta A1: розрахунково ~${estA1} арк. A1 (норма від 500 арк.)`;
+    } else if (chosenId === 'm-dom744' && estB2 < 500 && quantity < 500) {
+      finalWarning = `Ручний вибір Dominant 744: тираж ${quantity} шт (норма від 500 шт)`;
+    } else if (chosenId === 'm-performa' && quantity < 100) {
+      finalWarning = `Ручний вибір Performa: тираж ${quantity} шт (норма від 100 шт)`;
+    } else if (chosenId === 'm-c368') {
+      finalWarning = undefined;
+    }
+  }
+
+  return {
+    machine: PRESS_MACHINES[chosenId],
+    recommendedId,
+    isManualOverride,
+    reason: isManualOverride
+      ? `Ручний вибір: ${PRESS_MACHINES[chosenId].shortName} (автопідбір радив ${PRESS_MACHINES[recommendedId].shortName})`
+      : reason,
+    warning: finalWarning,
+    eligibleIds: Array.from(new Set(eligibleIds)),
+    estimatedB2Sheets: estB2,
+    estimatedA1Sheets: estA1
+  };
 }

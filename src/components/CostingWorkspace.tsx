@@ -144,6 +144,24 @@ const MARKET_MACHINES: MachineRow[] = [
     setupMinutes: '3'
   },
   {
+    id: 'm-c368',
+    group: 'Цифровий друк',
+    name: 'Konica Minolta bizhub C368 (ч/б економ)',
+    spec: 'Дешевий ч/б друк малих тиражів (також підтримує дешевий колір — у резерві)',
+    qty: '1',
+    replacementCost: '190000',
+    amortMonths: '60',
+    serviceMonthly: '1800',
+    consumablesMonthly: '0',
+    clickOrUnitCost: '0.18',
+    powerKw: '1.5',
+    areaSqm: '6',
+    operatorSalary: '20000',
+    realHoursMonth: '110',
+    realSpeedPerHour: '2100',
+    setupMinutes: '2'
+  },
+  {
     id: 'm-al400',
     group: 'Рулонна етикетка',
     name: 'Konica Minolta AccurioLabel 400',
@@ -1459,8 +1477,10 @@ export const CostingWorkspace: React.FC = () => {
             <div style={{ fontSize: '12px', color: 'var(--text-medium)', lineHeight: 1.55 }}>
               <strong>Тонкощі маршрутизації машин:</strong><br />
               • <strong>Performa</strong>: 5 фарб, макс. 700×500 мм (B2), від 100 арк.<br />
-              • <strong>Dominant 744</strong>: 4 фарби, макс. 700×500 мм (B2), від 500 арк.<br />
-              • <strong>Planeta</strong>: 1+1, формат A1, від 500 друк. арк. A1.<br />
+              • <strong>Dominant 744</strong>: 4+4 (4 фарби), макс. 700×500 мм (B2), від 500 арк.<br />
+              • <strong>Planeta</strong>: 1+1 (ч/б), тільки формат A1, від 500 друк. арк. A1.<br />
+              • <strong>Konica C7090</strong>: усі менші кольорові тиражі (SRA3).<br />
+              • <strong>Konica PRO 958 / C368</strong>: малі ч/б тиражі (C368 — економний ч/б друк; колір у резерві).<br />
               • Базові аркуші <strong>A1</strong> перед друком на B2 / SRA3 обов’язково проходять <strong>попередню порізку (розпуск)</strong> — ця операція винесена окремим рядком у вкладці «4. Постдрук».
             </div>
           </div>
