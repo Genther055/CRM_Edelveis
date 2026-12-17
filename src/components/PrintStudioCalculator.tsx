@@ -59,7 +59,7 @@ interface StudioProductDef {
 
 const STUDIO_PRODUCTS: StudioProductDef[] = [
   // 1. Багатошпальтні видання
-  { id: 'magazines', shortLabel: 'Журнали', name: 'Журнали (Офсетні та глянцеві)', group: 'Багатошпальтні', tech: 'B2', w: 210, h: 297, isMultipage: true, defaultPages: 32, defaultQty: 1000, defaultPaper: 'off_80', defaultCoverPaper: 'coat_250', defaultColor: '4+4', defaultBinding: 'staple', defaultLam: 'matte_1' },
+  { id: 'magazines', shortLabel: 'Журнали', name: 'Журнали', group: 'Багатошпальтні', tech: 'B2', w: 210, h: 297, isMultipage: true, defaultPages: 32, defaultQty: 1000, defaultPaper: 'off_80', defaultCoverPaper: 'coat_250', defaultColor: '4+4', defaultBinding: 'staple', defaultLam: 'matte_1' },
   { id: 'catalogs', shortLabel: 'Каталоги', name: 'Брошури та каталоги', group: 'Багатошпальтні', tech: 'B2', w: 210, h: 297, isMultipage: true, defaultPages: 48, defaultQty: 1000, defaultPaper: 'coat_130', defaultCoverPaper: 'coat_250', defaultColor: '4+4', defaultBinding: 'kbs', defaultLam: 'matte_1' },
   { id: 'books', shortLabel: 'Книги', name: 'Книжкова продукція (7БЦ / м’яка)', group: 'Багатошпальтні', tech: 'B2', w: 148, h: 210, isMultipage: true, defaultPages: 160, defaultQty: 500, defaultPaper: 'off_80', defaultCoverPaper: 'coat_150', defaultColor: '1+1', defaultBinding: 'thread_7bc', defaultLam: 'matte_1' },
 
@@ -94,7 +94,7 @@ const STUDIO_PRODUCTS: StudioProductDef[] = [
 
   // 5. Етикетка та упаковка
   { id: 'roll_label', name: 'Рулонна етикетка (на втулці)', shortLabel: 'Рулонна етикетка', group: 'Етикетка та упаковка', tech: 'FLEXO', w: 80, h: 50, isMultipage: false, defaultPages: 1, defaultQty: 5000, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'diecut', defaultLam: 'none' },
-  { id: 'sheet_label', name: 'Аркушева етикетка (Raflatac SRA3)', group: 'Етикетка та упаковка', tech: 'SRA3', w: 90, h: 50, isMultipage: false, defaultPages: 1, defaultQty: 1000, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'none', defaultLam: 'none' },
+  { id: 'sheet_label', name: 'Аркушева етикетка (Raflatac)', group: 'Етикетка та упаковка', tech: 'SRA3', w: 90, h: 50, isMultipage: false, defaultPages: 1, defaultQty: 1000, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'none', defaultLam: 'none' },
   { id: 'stickers', name: 'Стікери та наліпки поштучні', group: 'Етикетка та упаковка', tech: 'SRA3', w: 60, h: 60, isMultipage: false, defaultPages: 1, defaultQty: 500, defaultPaper: 'raflatac_80', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'diecut', defaultLam: 'matte_1' },
   { id: 'tags', name: 'Бирки та товарні ярлики', group: 'Етикетка та упаковка', tech: 'SRA3', w: 50, h: 90, isMultipage: false, defaultPages: 2, defaultQty: 1000, defaultPaper: 'coat_350', defaultCoverPaper: 'none', defaultColor: '4+4', defaultBinding: 'diecut', defaultLam: 'matte_2' },
   { id: 'boxes', name: 'Картонні коробки та упаковка', group: 'Етикетка та упаковка', tech: 'B2', w: 320, h: 240, isMultipage: false, defaultPages: 1, defaultQty: 500, defaultPaper: 'card_300', defaultCoverPaper: 'none', defaultColor: '4+0', defaultBinding: 'diecut', defaultLam: 'matte_1' },
@@ -1483,7 +1483,11 @@ export const PrintStudioCalculator: React.FC = () => {
                           }}
                         >
                           <span>{p.name}</span>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', opacity: 0.65 }}>{p.tech}</span>
+                          {(p.tech === 'WF' || p.tech === 'FLEXO') && (
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9.5px', opacity: 0.65 }}>
+                              {p.tech === 'WF' ? 'Широкоформат' : 'Рулонка'}
+                            </span>
+                          )}
                         </button>
                       );
                     })}
