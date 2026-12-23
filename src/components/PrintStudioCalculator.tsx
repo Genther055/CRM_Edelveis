@@ -454,10 +454,19 @@ function runEngineeringCalculation(p: RunCalcParams) {
   const creasesCount = isMulti ? qty * (p.binding === 'staple' ? 2 : 4) : 0;
   const costCreasing = Math.round(creasesCount * p.tariffs.creasing1C);
 
+  // Ринкові стартові / прогрівні пороги (поки не замінені на власні точні):
+  // • Prepress (перевірка файлу, спуск, прогрів машини): 250 ₴
+  // • Ламінатор (плівка + прогрів): мін. 250 ₴
+  // • Гільйотина (порізка під формат): мін. 150 ₴
+  const costPrepressStart = p.techMode === 'SRA3' || isOffset ? 250 : 150;
+
   const lamSides = p.lamination.endsWith('_2') ? 2 : p.lamination === 'none' ? 0 : 1;
   const lamUnits = isMulti ? (hasSeparateCover ? qty : 0) : grossBlockSheets;
   const lamRate = p.lamination.startsWith('softtouch') ? p.tariffs.lamSoftTouch : p.tariffs.lamination1C;
-  const costLam = lamSides > 0 ? Math.round(lamUnits * lamSides * lamRate) : 0;
+  const lamFilmPerSheet = p.lamination.startsWith('softtouch') ? 3.5 * fx : 2.2 * fx;
+  const costLam = lamSides > 0
+    ? Math.max(250, Math.round(lamUnits * lamSides * (lamRate + lamFilmPerSheet)))
+    : 0;
 
   let costBinding = 0;
   let bindingLabel = '';
@@ -492,7 +501,7 @@ function runEngineeringCalculation(p: RunCalcParams) {
   }
 
   const costHardcover = isHardcover ? Math.round(qty * p.tariffs.hardcover1C) : 0;
-  const costTrimming = p.techMode === 'WF' ? 0 : Math.round(qty * p.tariffs.trimming1C);
+  const costTrimming = p.techMode === 'WF' ? 0 : Math.max(150, Math.round(qty * p.tariffs.trimming1C));
 
   const packsCount = Math.max(1, Math.ceil(qty / 25));
   const costPacking = Math.round(packsCount * p.tariffs.packPerBox1C);
@@ -504,6 +513,7 @@ function runEngineeringCalculation(p: RunCalcParams) {
     ...(totalPlates > 0 ? [{ id: 'ctp', section: 'Матеріал', name: 'Офсетні пластини CTP B2', detail: `${blockPlates} блок + ${coverPlates} обкл.`, tariffKey: 'ctpPlateB2' as keyof StudioTariffs, tariffVal: p.tariffs.ctpPlateB2, sum: costCtpPlate }] : []),
     ...(totalPlates > 0 ? [{ id: 'ctp_copy', section: '1С #1', name: 'Копіювання форм (експонування)', detail: `${totalPlates} форм`, tariffKey: 'ctpCopy1C' as keyof StudioTariffs, tariffVal: p.tariffs.ctpCopy1C, sum: costCtpCopy }] : []),
     ...(totalPlates > 0 ? [{ id: 'ctp_mount', section: '1С #2', name: 'Монтаж плівок (лавсанових)', detail: `${totalPlates} форм`, tariffKey: 'ctpMount1C' as keyof StudioTariffs, tariffVal: p.tariffs.ctpMount1C, sum: costCtpMount }] : []),
+    { id: 'prepress_start', section: 'Ринок (старт)', name: 'Prepress: перевірка файлу, спуск, запуск машини', detail: 'фікс. мінімум', tariffKey: null as keyof StudioTariffs | null, tariffVal: costPrepressStart, sum: costPrepressStart },
     ...(costA1Precut > 0 ? [{ id: 'a1_precut', section: 'Розпуск A1', name: 'Попередня порізка аркушів A1 на формат машини', detail: `${a1BaseSheets.toLocaleString('uk-UA')} арк A1 → ${p.techMode}`, tariffKey: null, tariffVal: p.liveCosting?.a1PrecutPer1000 || 0, sum: costA1Precut }] : []),
     ...(totalMakereadies > 0 ? [{ id: 'makeready', section: '1С цех', name: 'Приладка офсетної машини B2', detail: `${signatures} зош. + ${hasSeparateCover ? 1 : 0} обкл.`, tariffKey: (isColor ? 'makereadyB2Color' : 'makereadyB2Bw') as keyof StudioTariffs, tariffVal: makereadyRate, sum: costMakeready }] : []),
     { id: 'print_run', section: 'Цех', name: `Тиражні листопрогони (${p.techMode}, ${p.colorMode})`, detail: printRunFormula, tariffKey: printRunTariffKey, tariffVal: printRunTariffVal, sum: costPrintRun },
@@ -518,7 +528,7 @@ function runEngineeringCalculation(p: RunCalcParams) {
   ];
 
   const materialsSum = costBlockPaper + costCoverPaper + costBoard + costCtpPlate;
-  const prepressSum = costCtpCopy + costCtpMount + costMakeready + costA1Precut;
+  const prepressSum = costCtpCopy + costCtpMount + costMakeready + costA1Precut + costPrepressStart;
   const postpressSum = costFolding + costGathering + costCreasing + costLam + costBinding + costHardcover + costTrimming + costPacking;
   const directCost = materialsSum + prepressSum + costPrintRun + postpressSum;
   const defectReservePct = p.liveCosting ? p.liveCosting.defectReservePct : 0;
