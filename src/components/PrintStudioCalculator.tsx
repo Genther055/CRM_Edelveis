@@ -180,8 +180,8 @@ const DEFAULT_TARIFFS: StudioTariffs = {
   makereadyB2Bw: 250.0,
   runB2Color: 0.36,
   runB2Bw: 0.22,
-  sra3ClickColor: 4.8,
-  sra3ClickBw: 1.4,
+  sra3ClickColor: 2.1,
+  sra3ClickBw: 1.0,
   wfPrintSqm: 210.0,
   lamination1C: 0.575,
   lamSoftTouch: 1.45,
@@ -585,11 +585,17 @@ export const PrintStudioCalculator: React.FC = () => {
     [selectedProdId]
   );
 
-  // Editable 1C Tariffs
+  // Editable 1C Tariffs (auto-migrates legacy 4.80/1.40 click rates to real Konica C7090 contract 2.10/1.00)
   const [tariffs, setTariffs] = useState<StudioTariffs>(() => {
     try {
       const saved = localStorage.getItem('edelveis_studio_tariffs_1c_v2');
-      return saved ? { ...DEFAULT_TARIFFS, ...JSON.parse(saved) } : DEFAULT_TARIFFS;
+      if (saved) {
+        const parsed = { ...DEFAULT_TARIFFS, ...JSON.parse(saved) };
+        if (parsed.sra3ClickColor === 4.8) parsed.sra3ClickColor = 2.1;
+        if (parsed.sra3ClickBw === 1.4) parsed.sra3ClickBw = 1.0;
+        return parsed;
+      }
+      return DEFAULT_TARIFFS;
     } catch {
       return DEFAULT_TARIFFS;
     }

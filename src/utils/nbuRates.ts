@@ -19,12 +19,23 @@ export interface NbuPegConfig {
 const RATES_STORAGE_KEY = 'edelveis_nbu_rates_v1';
 const PEG_STORAGE_KEY = 'edelveis_nbu_peg_v1';
 
-// Baseline rates when the UAH tariff catalog was set (editable by admin)
+// Official Konica Minolta AccurioPress C7090 service contract (№OAN_SM-05, valid until 21.01.28)
+// Base NBU EUR rate at contract signing: 49.0285 UAH
+// 1 A4 color click = 0.02142 EUR (SRA3 320x450 <= 491mm = x2 = 0.04284 EUR/side = 2.1004 UAH)
+// 1 A4 B&W click   = 0.01020 EUR (SRA3 320x450 <= 491mm = x2 = 0.02040 EUR/side = 1.0002 UAH)
+export const KONICA_C7090_CONTRACT = {
+  baseEur: 49.0285,
+  a4ColorEur: 0.02142,
+  a4BwEur: 0.0102,
+  sra3ColorEur: 0.04284,
+  sra3BwEur: 0.0204,
+};
+
 export const DEFAULT_NBU_PEG: NbuPegConfig = {
   enabled: true,
   currency: 'EUR',
-  baseEur: 45.0,
-  baseUsd: 41.5,
+  baseEur: 49.0285,
+  baseUsd: 45.3,
 };
 
 // Safe fallback if offline on very first load
