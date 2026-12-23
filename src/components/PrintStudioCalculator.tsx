@@ -1,8 +1,10 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import html2pdf from 'html2pdf.js';
 import { RollLabels } from './RollLabels';
 import { CostingWorkspace } from './CostingWorkspace';
+import { ProductVisualMockup } from './ProductVisualMockup';
+import { analyzeClientDocument, type AnalyzedDocumentResult } from '../utils/documentAnalyzer';
 import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
 import {
   loadLiveCostingModel,
@@ -31,7 +33,10 @@ import {
   Grid,
   FileSpreadsheet,
   ChevronDown,
-  X
+  X,
+  Upload,
+  FileCheck2,
+  Loader2
 } from 'lucide-react';
 
 type TechMode = 'A1' | 'B2' | 'SRA3' | 'WF' | 'FLEXO';
@@ -569,6 +574,12 @@ export const PrintStudioCalculator: React.FC = () => {
   const [bottomTab, setBottomTab] = useState<'ledger' | 'blueprint' | 'tariffs'>('ledger');
   const [unlock1cEdit, setUnlock1cEdit] = useState<boolean>(false);
 
+  // Client document upload & auto-classification state
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isAnalyzingDoc, setIsAnalyzingDoc] = useState<boolean>(false);
+  const [analyzedDoc, setAnalyzedDoc] = useState<AnalyzedDocumentResult | null>(null);
+  const [isDragOverDoc, setIsDragOverDoc] = useState<boolean>(false);
+
   const activeProduct = useMemo(
     () => STUDIO_PRODUCTS.find(p => p.id === selectedProdId) || STUDIO_PRODUCTS[0],
     [selectedProdId]
@@ -679,6 +690,37 @@ export const PrintStudioCalculator: React.FC = () => {
     setLamination(prod.defaultLam);
     setMakereadySheets(prod.tech === 'B2' ? 70 : prod.tech === 'SRA3' ? 5 : 2);
     setShowCatalogPopover(false);
+  };
+
+  const handleAnalyzeUploadedFile = async (file: File | undefined) => {
+    if (!file) return;
+    setIsAnalyzingDoc(true);
+    try {
+      const res = await analyzeClientDocument(file);
+      setAnalyzedDoc(res);
+      const matchedProd = STUDIO_PRODUCTS.find(p => p.id === res.detectedProductId) || STUDIO_PRODUCTS[0];
+      setSelectedProdId(matchedProd.id);
+      setManualMachineId('auto');
+      setWidthMm(res.widthMm);
+      setHeightMm(res.heightMm);
+      if (matchedProd.isMultipage) {
+        const roundedPages = Math.max(4, Math.ceil(res.pages / 4) * 4);
+        setPages(roundedPages);
+      } else {
+        setPages(res.pages);
+      }
+      setColorMode(res.detectedColorMode);
+      setBinding(res.recommendedBinding);
+      setPaperId(res.recommendedPaperId);
+      setCoverPaperId(res.recommendedCoverPaperId);
+      setCalcTopMode('products');
+    } catch (err) {
+      console.error('Document analysis error:', err);
+      alert('Не вдалося прочитати файл. Перевірте формат (PDF, DOCX, PNG, JPG).');
+    } finally {
+      setIsAnalyzingDoc(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
   };
 
   const [useLiveCosting, setUseLiveCosting] = useState<boolean>(false);
@@ -1419,6 +1461,52 @@ export const PrintStudioCalculator: React.FC = () => {
           })}
         </div>
 
+        {/* Smart Client Document Upload Trigger (PDF / DOCX / PNG / JPG) */}
+        <div
+          onDragOver={e => {
+            e.preventDefault();
+            setIsDragOverDoc(true);
+          }}
+          onDragLeave={() => setIsDragOverDoc(false)}
+          onDrop={e => {
+            e.preventDefault();
+            setIsDragOverDoc(false);
+            handleAnalyzeUploadedFile(e.dataTransfer.files?.[0]);
+          }}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.webp"
+            style={{ display: 'none' }}
+            onChange={e => handleAnalyzeUploadedFile(e.target.files?.[0])}
+          />
+          <button
+            type="button"
+            disabled={isAnalyzingDoc}
+            onClick={() => fileInputRef.current?.click()}
+            title="Завантажте PDF, DOCX або зображення з Telegram / провідника — система сама визначить тип виробу, формат і кількість сторінок"
+            style={{
+              height: '32px',
+              padding: '0 12px',
+              borderRadius: '8px',
+              border: isDragOverDoc ? '1.5px dashed var(--primary)' : '1px solid #bfdbfe',
+              backgroundColor: isDragOverDoc ? '#dbeafe' : '#eff6ff',
+              color: '#1d4ed8',
+              fontSize: '12px',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              transition: 'all 0.14s ease'
+            }}
+          >
+            {isAnalyzingDoc ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+            <span>{isAnalyzingDoc ? 'Аналіз документа…' : 'Завантажити файл клієнта'}</span>
+          </button>
+        </div>
+
         {/* FULL 35-PRODUCT CATALOG POPOVER */}
         {showCatalogPopover && (
           <div
@@ -1505,6 +1593,137 @@ export const PrintStudioCalculator: React.FC = () => {
       {activeProduct.id === 'roll_label' ? (
         <RollLabels embedded />
       ) : (
+      <>
+      {/* AUTO-DETECTED CLIENT DOCUMENT CLARIFICATION CARD */}
+      {analyzedDoc && (
+        <div
+          style={{
+            marginBottom: '16px',
+            padding: '14px 16px',
+            borderRadius: '12px',
+            border: '1px solid #bfdbfe',
+            background: 'linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%)',
+            boxShadow: 'var(--shadow-sm)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+              <FileCheck2 size={17} style={{ color: '#2563eb', flexShrink: 0 }} />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+                  Розпізнано: {analyzedDoc.detectedProductLabel} · {analyzedDoc.widthMm}×{analyzedDoc.heightMm} мм
+                  {analyzedDoc.pages > 1 ? ` · ${analyzedDoc.pages} стор.` : ''} · {analyzedDoc.isColor ? 'Кольоровий' : 'Ч/Б'}
+                </div>
+                <div style={{ fontSize: '11.5px', color: '#475569' }}>
+                  Файл: <strong>{analyzedDoc.fileName}</strong> ({analyzedDoc.fileSizeKb} КБ) — {analyzedDoc.confidenceNote}. Уточніть тип та щільність паперу нижче:
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAnalyzedDoc(null)}
+              title="Приховати картку аналізу"
+              style={{
+                border: '1px solid #cbd5e1',
+                backgroundColor: '#ffffff',
+                color: '#475569',
+                borderRadius: '6px',
+                padding: '4px 8px',
+                fontSize: '11px',
+                fontWeight: 500,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={12} />
+              <span>Прибрати</span>
+            </button>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '10px', alignItems: 'start' }}>
+            {/* Quick Q1: Confirm or change product type */}
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: '#475569', marginBottom: '5px' }}>
+                1. Що це за виріб?
+              </div>
+              <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                {[analyzedDoc.detectedProductId, ...analyzedDoc.alternativeProductIds]
+                  .map(id => STUDIO_PRODUCTS.find(p => p.id === id))
+                  .filter((p): p is StudioProductDef => Boolean(p))
+                  .map(p => {
+                    const act = activeProduct.id === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedProdId(p.id);
+                          setManualMachineId('auto');
+                        }}
+                        style={{
+                          padding: '4px 9px',
+                          borderRadius: '7px',
+                          fontSize: '11.5px',
+                          fontWeight: act ? 600 : 500,
+                          border: act ? '1px solid #2563eb' : '1px solid #cbd5e1',
+                          backgroundColor: act ? '#2563eb' : '#ffffff',
+                          color: act ? '#ffffff' : '#334155',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {p.shortLabel || p.name}
+                      </button>
+                    );
+                  })}
+              </div>
+            </div>
+
+            {/* Quick Q2: Paper thickness / density */}
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 600, color: '#475569', marginBottom: '5px' }}>
+                2. Якої товщини / щільності папір?
+              </div>
+              <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
+                {[
+                  { id: 'off_80', label: 'Офсет 80г' },
+                  { id: 'coat_130', label: 'Крейда 130г' },
+                  { id: 'coat_170', label: 'Крейда 170г' },
+                  { id: 'coat_250', label: 'Крейда 250г' },
+                  { id: 'coat_300', label: 'Крейда 300г' },
+                  { id: 'card_300', label: 'Картон 300г' }
+                ].map(pp => {
+                  const act = paperId === pp.id;
+                  return (
+                    <button
+                      key={pp.id}
+                      type="button"
+                      onClick={() => setPaperId(pp.id)}
+                      style={{
+                        padding: '4px 8px',
+                        borderRadius: '7px',
+                        fontSize: '11.5px',
+                        fontWeight: act ? 600 : 500,
+                        border: act ? '1px solid #2563eb' : '1px solid #cbd5e1',
+                        backgroundColor: act ? '#2563eb' : '#ffffff',
+                        color: act ? '#ffffff' : '#334155',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {pp.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: '16px', alignItems: 'start' }}>
         {/* LEFT COLUMN: BREATHABLE PARAMETER CARDS + B2/SRA3 + MATRIX + LEDGER */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
@@ -1851,6 +2070,22 @@ export const PrintStudioCalculator: React.FC = () => {
             gap: '14px'
           }}
         >
+          {/* Live 3D Visual Product Mockup */}
+          <ProductVisualMockup
+            productId={activeProduct.id}
+            productName={activeProduct.name}
+            widthMm={widthMm}
+            heightMm={heightMm}
+            isMultipage={activeProduct.isMultipage}
+            pages={calc.effPages}
+            spineMm={calc.spineMm}
+            binding={binding}
+            lamination={lamination}
+            colorMode={colorMode}
+            paperName={calc.paper.name}
+            coverPreviewUrl={analyzedDoc?.previewDataUrl || null}
+          />
+
           {/* Clean Executive Price Hero */}
           <div>
             <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-dark)', lineHeight: 1.3 }}>
@@ -1986,6 +2221,7 @@ export const PrintStudioCalculator: React.FC = () => {
           </div>
         </aside>
       </div>
+      </>
       )}
       </>
       )}
