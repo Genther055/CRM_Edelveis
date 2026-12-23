@@ -565,7 +565,10 @@ function runEngineeringCalculation(p: RunCalcParams) {
   };
 }
 
-export const PrintStudioCalculator: React.FC = () => {
+export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> = ({
+  accessMode = 'admin'
+}) => {
+  const isUserMode = accessMode === 'user';
   const { clients, addOrder } = useApp();
 
   const [selectedProdId, setSelectedProdId] = useState<string>('magazines');
@@ -952,7 +955,8 @@ export const PrintStudioCalculator: React.FC = () => {
 
   return (
     <div style={{ width: '100%', padding: '18px 24px 44px 24px', boxSizing: 'border-box', backgroundColor: 'var(--bg-system)', color: 'var(--text-dark)' }}>
-      {/* TOP MODE SWITCHER: КАЛЬКУЛЯТОР ВИРОБІВ vs РОЗРАХУНКИ (СОБІВАРТІСТЬ ТА ТАРИФИ) */}
+      {/* TOP MODE SWITCHER (Admin sees all 3 tabs; User sees only clean calculator) */}
+      {!isUserMode && (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', borderBottom: '1px solid var(--border-light)', paddingBottom: '10px' }}>
         <div style={{ display: 'inline-flex', gap: '4px', padding: '3px', backgroundColor: 'var(--bg-card-subtle)', border: '1px solid var(--border-light)', borderRadius: '8px' }}>
           <button
@@ -1008,10 +1012,11 @@ export const PrintStudioCalculator: React.FC = () => {
           </button>
         </div>
       </div>
+      )}
 
-      {calcTopMode === 'costing' ? (
+      {!isUserMode && calcTopMode === 'costing' ? (
         <CostingWorkspace />
-      ) : calcTopMode === 'ledger_1c' ? (
+      ) : !isUserMode && calcTopMode === 'ledger_1c' ? (
         /* ================================================================= */
         /* DEDICATED INTERNAL TAB: 1C COST LEDGER, MARGIN (100%+), NBU FX    */
         /* ================================================================= */

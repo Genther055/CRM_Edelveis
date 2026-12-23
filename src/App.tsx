@@ -33,7 +33,45 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState(() => parseCrmUrl().tab);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [userLinkCopied, setUserLinkCopied] = useState(false);
+  const [accessMode, setAccessMode] = useState<'admin' | 'user'>(() => {
+    if (typeof window === 'undefined') return 'admin';
+    const params = new URLSearchParams(window.location.search);
+    const qMode = params.get('mode')?.toLowerCase();
+    const path = window.location.pathname.toLowerCase();
+    if (qMode === 'user' || path === '/user' || path.startsWith('/user/')) return 'user';
+    if (qMode === 'admin') return 'admin';
+    try {
+      const saved = localStorage.getItem('crm_access_mode');
+      return saved === 'user' ? 'user' : 'admin';
+    } catch {
+      return 'admin';
+    }
+  });
   const viewportRef = useRef<HTMLElement | null>(null);
+
+  const handleSetAccessMode = (mode: 'admin' | 'user') => {
+    setAccessMode(mode);
+    try {
+      localStorage.setItem('crm_access_mode', mode);
+    } catch {
+      // ignore
+    }
+    if (mode === 'user') {
+      setActiveTab('calculator');
+    }
+  };
+
+  const handleCopyUserLink = async () => {
+    const userUrl = `${window.location.origin}/?mode=user`;
+    try {
+      await navigator.clipboard.writeText(userUrl);
+      setUserLinkCopied(true);
+      setTimeout(() => setUserLinkCopied(false), 2000);
+    } catch {
+      window.prompt('Скопіюйте посилання для працівника (режим Користувач):', userUrl);
+    }
+  };
 
   useEffect(() => {
     if (viewportRef.current) {
@@ -73,6 +111,60 @@ function AppContent() {
   }
 
   const role = currentUser.role;
+
+  // --- USER ACCESS MODE (EMPLOYEE CALCULATOR-ONLY WORKSPACE) ---
+  if (accessMode === 'user') {
+    return (
+      <div className="studio-shell">
+        <header className="studio-topbar">
+          <div className="studio-topbar-left">
+            <div className="studio-brand">
+              <span className="studio-brand-title">Едельвейс</span>
+            </div>
+            <span className="studio-topbar-divider">/</span>
+            <span className="studio-current-section">Калькулятор прорахунків</span>
+          </div>
+
+          <div className="studio-topbar-right">
+            <span
+              style={{
+                fontSize: '11.5px',
+                fontWeight: 600,
+                padding: '3px 9px',
+                borderRadius: '999px',
+                backgroundColor: 'var(--bg-active)',
+                color: 'var(--text-on-active)',
+                border: '1px solid var(--border-light)'
+              }}
+            >
+              Користувач
+            </span>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="studio-tool-btn"
+              title={theme === 'dark' ? 'Світла тема' : 'Темна тема'}
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSetAccessMode('admin')}
+              className="studio-tool-btn"
+              title="Перейти в режим Адміністратора"
+            >
+              <Lock size={13} />
+              <span>Адмін</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="studio-viewport" style={{ flex: 1, minHeight: 0 }}>
+          <PrintStudioCalculator accessMode="user" />
+        </main>
+      </div>
+    );
+  }
 
   // --- CLIENT PORTAL MODE (EXCLUSIVE CALCULATOR ACCESS) ---
   if (role === 'client') {
@@ -285,6 +377,65 @@ function AppContent() {
         </div>
 
         <div className="studio-topbar-right">
+          {/* 2-Level Access Mode Switcher: Адміністратор | Користувач */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '2px',
+              borderRadius: '8px',
+              backgroundColor: 'var(--bg-panel)',
+              border: '1px solid var(--border-light)',
+              gap: '2px'
+            }}
+            title="Рівень доступу: Адміністратор (повна CRM) або Користувач (лише прорахунки)"
+          >
+            <button
+              type="button"
+              onClick={() => handleSetAccessMode('admin')}
+              style={{
+                height: '24px',
+                padding: '0 9px',
+                borderRadius: '6px',
+                border: 'none',
+                fontSize: '11.5px',
+                fontWeight: 600,
+                backgroundColor: 'var(--bg-active)',
+                color: 'var(--text-on-active)',
+                cursor: 'pointer'
+              }}
+            >
+              Адміністратор
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSetAccessMode('user')}
+              style={{
+                height: '24px',
+                padding: '0 9px',
+                borderRadius: '6px',
+                border: 'none',
+                fontSize: '11.5px',
+                fontWeight: 500,
+                backgroundColor: 'transparent',
+                color: 'var(--text-medium)',
+                cursor: 'pointer'
+              }}
+            >
+              Користувач
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyUserLink}
+            className="studio-tool-btn"
+            title="Скопіювати посилання для працівника (відкриє лише прорахунки)"
+          >
+            {userLinkCopied ? <Check size={14} /> : <Link2 size={14} />}
+            <span>{userLinkCopied ? 'Скопійовано' : 'Для працівника'}</span>
+          </button>
+
           <button
             type="button"
             onClick={handleCopyCurrentLink}
@@ -393,7 +544,7 @@ function AppContent() {
       )}
       
       {activeTab === 'calculator' && (
-        <PrintStudioCalculator />
+        <PrintStudioCalculator accessMode="admin" />
       )}
 
       {activeTab === 'roll_labels' && (
