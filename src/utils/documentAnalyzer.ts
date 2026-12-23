@@ -189,9 +189,10 @@ function snapStandardMm(w: number, h: number): { widthMm: number; heightMm: numb
     [420, 594], // A2
     [594, 841], // A1
   ];
+  // Tolerance up to 7 mm to absorb 2–3 mm bleed per side (e.g. A5 154×216 → 148×210 mm)
   for (const [sw, sh] of standards) {
-    if (Math.abs(w - sw) <= 4 && Math.abs(h - sh) <= 4) return { widthMm: sw, heightMm: sh };
-    if (Math.abs(w - sh) <= 4 && Math.abs(h - sw) <= 4) return { widthMm: sh, heightMm: sw };
+    if (Math.abs(w - sw) <= 7 && Math.abs(h - sh) <= 7) return { widthMm: sw, heightMm: sh };
+    if (Math.abs(w - sh) <= 7 && Math.abs(h - sw) <= 7) return { widthMm: sh, heightMm: sw };
   }
   return { widthMm: Math.max(20, Math.round(w)), heightMm: Math.max(20, Math.round(h)) };
 }
