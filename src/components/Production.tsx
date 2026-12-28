@@ -51,7 +51,6 @@ export const Production: React.FC = () => {
   const [hidePricesForShop, setHidePricesForShop] = useState<boolean>(true);
   const [isExportingPdf, setIsExportingPdf] = useState<boolean>(false);
   const [ticketSavedToast, setTicketSavedToast] = useState<boolean>(false);
-  const [ticketKanbanToast, setTicketKanbanToast] = useState<boolean>(false);
   const [draftPaperName, setDraftPaperName] = useState('');
   const [draftSheetSize, setDraftSheetSize] = useState('');
   const [draftPhysicalSheets, setDraftPhysicalSheets] = useState<number>(0);
