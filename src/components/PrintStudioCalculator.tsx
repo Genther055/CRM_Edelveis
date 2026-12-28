@@ -661,7 +661,8 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
   const [copiedSpec, setCopiedSpec] = useState<boolean>(false);
   const [kpCompany, setKpCompany] = useState<string>(() => {
     try {
-      return localStorage.getItem('studio_kp_company') || 'ТОВ «Едельвейс і К»';
+      const saved = localStorage.getItem('studio_kp_company');
+      return saved === 'ТОВ «Альфа і Омега»' ? saved : 'ТОВ «Едельвейс і К»';
     } catch {
       return 'ТОВ «Едельвейс і К»';
     }
@@ -1939,9 +1940,7 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
                 }}
               >
                 <option value="ТОВ «Едельвейс і К»">ТОВ «Едельвейс і К»</option>
-                <option value="ТОВ «Альфа»">ТОВ «Альфа»</option>
-                <option value="ТОВ «Омега»">ТОВ «Омега»</option>
-                <option value="ФОП Шевченко">ФОП Шевченко</option>
+                <option value="ТОВ «Альфа і Омега»">ТОВ «Альфа і Омега»</option>
               </select>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
@@ -2253,9 +2252,7 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
                 }}
               >
                 <option value="ТОВ «Едельвейс і К»">ТОВ «Едельвейс і К»</option>
-                <option value="ТОВ «Альфа»">ТОВ «Альфа»</option>
-                <option value="ТОВ «Омега»">ТОВ «Омега»</option>
-                <option value="ФОП Шевченко">ФОП Шевченко</option>
+                <option value="ТОВ «Альфа і Омега»">ТОВ «Альфа і Омега»</option>
               </select>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
