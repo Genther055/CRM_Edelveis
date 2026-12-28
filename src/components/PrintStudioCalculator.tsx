@@ -659,6 +659,13 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
   const [marginPct, setMarginPct] = useState<number>(100);
   const [includeVat, setIncludeVat] = useState<boolean>(false);
   const [copiedSpec, setCopiedSpec] = useState<boolean>(false);
+  const [kpCompany, setKpCompany] = useState<string>(() => {
+    try {
+      return localStorage.getItem('studio_kp_company') || 'ТОВ «Едельвейс і К»';
+    } catch {
+      return 'ТОВ «Едельвейс і К»';
+    }
+  });
 
   // Daily NBU Currency Indexing (EUR / USD)
   const [nbuRates, setNbuRates] = useState<NbuRatesSnapshot>(() => loadCachedNbuRates());
@@ -932,7 +939,7 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
     const tiersText = tierMatrix
       .map(t => `• ${t.qty.toLocaleString('uk-UA')} шт (${t.machineShort}) — ${t.unitPrice.toFixed(2)} ₴/шт (${t.finalPrice.toLocaleString('uk-UA')} ₴)`)
       .join('\n');
-    const text = `КОМЕРЦІЙНА ПРОПОЗИЦІЯ — ЕДЕЛЬВЕЙС | АЛЬФА\nВиріб: ${activeProduct.name}\nФормат: ${widthMm}×${heightMm} мм | Машина: ${routing.machine.shortName} (${techMode}) | Друк: ${colorMode}\nПапір: ${calc.paper.name}${activeProduct.isMultipage ? ` | Обсяг: ${calc.effPages} стор. (корінець ~${calc.spineMm} мм)` : ''}\n\nТИРАЖНА СІТКА (${includeVat ? 'з ПДВ 20%' : 'без ПДВ'}):\n${tiersText}`;
+    const text = `КОМЕРЦІЙНА ПРОПОЗИЦІЯ — ${kpCompany.toUpperCase()}\nВиріб: ${activeProduct.name}\nФормат: ${widthMm}×${heightMm} мм | Машина: ${routing.machine.shortName} (${techMode}) | Друк: ${colorMode}\nПапір: ${calc.paper.name}${activeProduct.isMultipage ? ` | Обсяг: ${calc.effPages} стор. (корінець ~${calc.spineMm} мм)` : ''}\n\nТИРАЖНА СІТКА (${includeVat ? 'з ПДВ 20%' : 'без ПДВ'}):\n${tiersText}\n\nВідправник: ${kpCompany}`;
     navigator.clipboard?.writeText(text);
     setCopiedSpec(true);
     setTimeout(() => setCopiedSpec(false), 2200);
@@ -1909,7 +1916,35 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '2px' }}>
+              <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}>Фірма для КП:</span>
+              <select
+                value={kpCompany}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setKpCompany(val);
+                  try { localStorage.setItem('studio_kp_company', val); } catch {}
+                }}
+                style={{
+                  flex: 1,
+                  height: '30px',
+                  borderRadius: '7px',
+                  border: '1px solid var(--border-light)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-dark)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  padding: '0 8px',
+                  cursor: 'pointer'
+                }}
+              >
+                <option value="ТОВ «Едельвейс і К»">ТОВ «Едельвейс і К»</option>
+                <option value="ТОВ «Альфа»">ТОВ «Альфа»</option>
+                <option value="ТОВ «Омега»">ТОВ «Омега»</option>
+                <option value="ФОП Шевченко">ФОП Шевченко</option>
+              </select>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                 <div>
                   <label style={{ fontSize: '11px', color: 'var(--text-medium)', display: 'block', marginBottom: '3px' }}>Скріплення / Постпрес</label>
                   <select value={binding} onChange={e => setBinding(e.target.value as BindingType)}>
@@ -2195,6 +2230,34 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
               <Check size={14} />
               <span>Створити замовлення в CRM</span>
             </button>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '2px' }}>
+              <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}>Фірма для КП:</span>
+              <select
+                value={kpCompany}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setKpCompany(val);
+                  try { localStorage.setItem('studio_kp_company', val); } catch {}
+                }}
+                style={{
+                  flex: 1,
+                  height: '30px',
+                  borderRadius: '7px',
+                  border: '1px solid var(--border-light)',
+                  backgroundColor: 'var(--bg-card)',
+                  color: 'var(--text-dark)',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  padding: '0 8px',
+                  cursor: 'pointer'
+                }}
+              >
+                <option value="ТОВ «Едельвейс і К»">ТОВ «Едельвейс і К»</option>
+                <option value="ТОВ «Альфа»">ТОВ «Альфа»</option>
+                <option value="ТОВ «Омега»">ТОВ «Омега»</option>
+                <option value="ФОП Шевченко">ФОП Шевченко</option>
+              </select>
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               <button
                 type="button"
