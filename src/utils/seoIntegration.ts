@@ -369,11 +369,6 @@ export function parseCrmUrl(): { tab: string; calcMode: 'products' | 'costing'; 
     return { tab: 'calculator', calcMode: 'costing', costingSubTab: validSub };
   }
 
-  // Kanban alias
-  if (cleanPath === '/kanban' || cleanPath.startsWith('/kanban/')) {
-    return { tab: 'tasks', calcMode: 'products', costingSubTab: 'machines' };
-  }
-
   // Match any main CRM tab path
   for (const [tabId, meta] of Object.entries(CRM_TAB_TO_PATH)) {
     if (cleanPath === meta.path || cleanPath.startsWith(`${meta.path}/`)) {

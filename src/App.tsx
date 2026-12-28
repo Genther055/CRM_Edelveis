@@ -12,7 +12,7 @@ import { Warehouse } from './components/Warehouse';
 import { Leads } from './components/Leads';
 import { Deals } from './components/Deals';
 import { Delivery } from './components/Delivery';
-import { KanbanDesktopEmbed } from './components/KanbanDesktopEmbed';
+import { Tasks } from './components/Tasks';
 import { Chats } from './components/Chats';
 import { Documents } from './components/Documents';
 import { Finance } from './components/Finance';
@@ -560,7 +560,7 @@ function AppContent() {
       )}
 
       {activeTab === 'tasks' && (
-        <KanbanDesktopEmbed onNavigateTab={setActiveTab} />
+        <Tasks />
       )}
 
       {activeTab === 'chats' && ['admin', 'manager'].includes(role) && (
