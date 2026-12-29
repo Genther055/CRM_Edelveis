@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import html2pdf from 'html2pdf.js';
 import { RollLabels } from './RollLabels';
 import { CostingWorkspace } from './CostingWorkspace';
+import { DigitalPriceTab } from './DigitalPriceTab';
 import { ProductVisualMockup } from './ProductVisualMockup';
 import { analyzeClientDocument, type AnalyzedDocumentResult } from '../utils/documentAnalyzer';
 import { parseCrmUrl, syncCrmUrl } from '../utils/seoIntegration';
@@ -631,7 +632,7 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
   const [binding, setBinding] = useState<BindingType>(activeProduct.defaultBinding);
   const [lamination, setLamination] = useState<LamType>(activeProduct.defaultLam);
 
-  const [calcTopMode, setCalcTopMode] = useState<'products' | 'ledger_1c' | 'costing'>(() => parseCrmUrl().calcMode);
+  const [calcTopMode, setCalcTopMode] = useState<'products' | 'ledger_1c' | 'costing' | 'digital_price'>(() => parseCrmUrl().calcMode);
 
   useEffect(() => {
     const onPop = () => {
@@ -1039,11 +1040,30 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
           >
             Розрахунки
           </button>
+          <button
+            type="button"
+            onClick={() => setCalcTopMode('digital_price')}
+            style={{
+              height: '30px',
+              padding: '0 14px',
+              borderRadius: '6px',
+              border: calcTopMode === 'digital_price' ? '1px solid var(--border-strong)' : '1px solid transparent',
+              backgroundColor: calcTopMode === 'digital_price' ? 'var(--bg-card)' : 'transparent',
+              color: calcTopMode === 'digital_price' ? 'var(--text-dark)' : 'var(--text-medium)',
+              fontSize: '12.5px',
+              fontWeight: calcTopMode === 'digital_price' ? 600 : 500,
+              cursor: 'pointer'
+            }}
+          >
+            Прайс на цифру
+          </button>
         </div>
       </div>
       )}
 
-      {!isUserMode && calcTopMode === 'costing' ? (
+      {calcTopMode === 'digital_price' ? (
+        <DigitalPriceTab />
+      ) : !isUserMode && calcTopMode === 'costing' ? (
         <CostingWorkspace />
       ) : !isUserMode && calcTopMode === 'ledger_1c' ? (
         /* ================================================================= */
