@@ -659,6 +659,7 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
   const [marginPct, setMarginPct] = useState<number>(100);
   const [includeVat, setIncludeVat] = useState<boolean>(false);
   const [copiedSpec, setCopiedSpec] = useState<boolean>(false);
+  const [turnaroundId, setTurnaroundId] = useState<'economy' | 'standard' | 'express' | 'urgent'>('standard');
   const [kpCompany, setKpCompany] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('studio_kp_company');
@@ -936,11 +937,21 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
     alert(`Замовлення створено в CRM!\nВиріб: ${activeProduct.name}\nМашина: ${routing.machine.shortName}\nТираж: ${quantity.toLocaleString('uk-UA')} шт\nСума: ${calc.finalPrice.toLocaleString('uk-UA')} ₴`);
   };
 
+  const turnaroundTiers = [
+    { id: 'economy' as const, label: 'Економ', days: '5–6 роб. днів', badge: '−5%', multiplier: 0.95 },
+    { id: 'standard' as const, label: 'Стандарт', days: '3–4 роб. дні', badge: 'Базовий', multiplier: 1.0 },
+    { id: 'express' as const, label: 'Експрес', days: '1–2 роб. дні', badge: '+15%', multiplier: 1.15 },
+    { id: 'urgent' as const, label: 'Терміново', days: 'Сьогодні / Завтра', badge: '+30%', multiplier: 1.3 },
+  ];
+  const activeTurnaround = turnaroundTiers.find(t => t.id === turnaroundId) || turnaroundTiers[1];
+  const turnaroundFinalPrice = Math.round(calc.finalPrice * activeTurnaround.multiplier);
+  const turnaroundUnitPrice = Number((turnaroundFinalPrice / Math.max(1, quantity)).toFixed(2));
+
   const handleCopySpec = () => {
     const tiersText = tierMatrix
       .map(t => `• ${t.qty.toLocaleString('uk-UA')} шт (${t.machineShort}) — ${t.unitPrice.toFixed(2)} ₴/шт (${t.finalPrice.toLocaleString('uk-UA')} ₴)`)
       .join('\n');
-    const text = `КОМЕРЦІЙНА ПРОПОЗИЦІЯ — ${kpCompany.toUpperCase()}\nВиріб: ${activeProduct.name}\nФормат: ${widthMm}×${heightMm} мм | Машина: ${routing.machine.shortName} (${techMode}) | Друк: ${colorMode}\nПапір: ${calc.paper.name}${activeProduct.isMultipage ? ` | Обсяг: ${calc.effPages} стор. (корінець ~${calc.spineMm} мм)` : ''}\n\nТИРАЖНА СІТКА (${includeVat ? 'з ПДВ 20%' : 'без ПДВ'}):\n${tiersText}\n\nВідправник: ${kpCompany}`;
+    const text = `КОМЕРЦІЙНА ПРОПОЗИЦІЯ — ${kpCompany.toUpperCase()}\nВиріб: ${activeProduct.name}\nФормат: ${widthMm}×${heightMm} мм | Машина: ${routing.machine.shortName} (${techMode}) | Друк: ${colorMode}\nПапір: ${calc.paper.name}${activeProduct.isMultipage ? ` | Обсяг: ${calc.effPages} стор. (корінець ~${calc.spineMm} мм)` : ''}\nТермін відправки: ${activeTurnaround.label} (${activeTurnaround.days})\n\nТИРАЖНА СІТКА (${includeVat ? 'з ПДВ 20%' : 'без ПДВ'}):\n${tiersText}\n\nВідправник: ${kpCompany}`;
     navigator.clipboard?.writeText(text);
     setCopiedSpec(true);
     setTimeout(() => setCopiedSpec(false), 2200);
@@ -1750,6 +1761,66 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
               </div>
             </div>
           </div>
+
+          {/* TURNAROUND / SHIPPING SPEED PRICING (Printstore Group style) */}
+          <div
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-light)',
+              borderRadius: '14px',
+              padding: '16px 18px',
+              boxShadow: 'var(--shadow-sm)',
+              marginTop: '14px'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                Терміни відправки
+              </span>
+              <span style={{ fontSize: '11.5px', color: 'var(--text-light)' }}>
+                Тираж {quantity.toLocaleString('uk-UA')} шт · {activeTurnaround.days}
+              </span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+              {turnaroundTiers.map(tier => {
+                const act = tier.id === turnaroundId;
+                const tPrice = Math.round(calc.finalPrice * tier.multiplier);
+                const tUnit = Number((tPrice / Math.max(1, quantity)).toFixed(2));
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => setTurnaroundId(tier.id)}
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: '10px',
+                      border: act ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                      backgroundColor: act ? 'var(--bg-active)' : 'var(--bg-panel)',
+                      color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.14s ease',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700 }}>{tier.label}</span>
+                      <span style={{ fontSize: '10px', opacity: 0.78, fontFamily: 'var(--font-mono)' }}>{tier.badge}</span>
+                    </div>
+                    <div style={{ fontSize: '11px', opacity: 0.72 }}>{tier.days}</div>
+                    <div style={{ fontSize: '13.5px', fontWeight: 700, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                      {tPrice.toLocaleString('uk-UA')} ₴
+                    </div>
+                    <div style={{ fontSize: '10.5px', opacity: 0.72, fontFamily: 'var(--font-mono)' }}>
+                      {tUnit.toFixed(2)} ₴/шт
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -2108,6 +2179,66 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
               })}
             </div>
           </div>
+
+          {/* TURNAROUND / SHIPPING SPEED PRICING (Printstore Group style) */}
+          <div
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-light)',
+              borderRadius: '14px',
+              padding: '16px 18px',
+              boxShadow: 'var(--shadow-sm)',
+              marginTop: '14px'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-dark)' }}>
+                Терміни відправки
+              </span>
+              <span style={{ fontSize: '11.5px', color: 'var(--text-light)' }}>
+                Тираж {quantity.toLocaleString('uk-UA')} шт · {activeTurnaround.days}
+              </span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
+              {turnaroundTiers.map(tier => {
+                const act = tier.id === turnaroundId;
+                const tPrice = Math.round(calc.finalPrice * tier.multiplier);
+                const tUnit = Number((tPrice / Math.max(1, quantity)).toFixed(2));
+                return (
+                  <button
+                    key={tier.id}
+                    type="button"
+                    onClick={() => setTurnaroundId(tier.id)}
+                    style={{
+                      padding: '10px 8px',
+                      borderRadius: '10px',
+                      border: act ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                      backgroundColor: act ? 'var(--bg-active)' : 'var(--bg-panel)',
+                      color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.14s ease',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '4px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700 }}>{tier.label}</span>
+                      <span style={{ fontSize: '10px', opacity: 0.78, fontFamily: 'var(--font-mono)' }}>{tier.badge}</span>
+                    </div>
+                    <div style={{ fontSize: '11px', opacity: 0.72 }}>{tier.days}</div>
+                    <div style={{ fontSize: '13.5px', fontWeight: 700, fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                      {tPrice.toLocaleString('uk-UA')} ₴
+                    </div>
+                    <div style={{ fontSize: '10.5px', opacity: 0.72, fontFamily: 'var(--font-mono)' }}>
+                      {tUnit.toFixed(2)} ₴/шт
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* RIGHT STICKY SUMMARY PANEL */}
@@ -2163,13 +2294,13 @@ export const PrintStudioCalculator: React.FC<{ accessMode?: 'admin' | 'user' }> 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <span style={{ fontSize: '12px', color: '#475569', fontWeight: 500 }}>Ціна за 1 од.</span>
                 <span style={{ fontFamily: 'var(--font-mono)', fontSize: '26px', fontWeight: 700, color: '#1d4ed8', letterSpacing: '-0.02em' }}>
-                  {calc.unitPrice.toFixed(2)} ₴
+                  {turnaroundUnitPrice.toFixed(2)} ₴
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '10px', paddingTop: '10px', borderTop: '1px solid #dbeafe' }}>
                 <span style={{ fontSize: '12px', color: '#475569' }}>Разом{includeVat ? ' (з ПДВ)' : ''}:</span>
                 <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
-                  {calc.finalPrice.toLocaleString('uk-UA')} ₴
+                  {turnaroundFinalPrice.toLocaleString('uk-UA')} ₴
                 </strong>
               </div>
             </div>
