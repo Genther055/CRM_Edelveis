@@ -220,9 +220,15 @@ export const DigitalPriceTab: React.FC = () => {
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-light)', color: 'var(--text-secondary)', textAlign: 'left' }}>
                     <th style={{ padding: '8px 6px' }}>Тип паперу</th>
-                    <th style={{ padding: '8px 6px' }}>Щільність, г/м²</th>
-                    <th style={{ padding: '8px 6px', textAlign: 'right' }}>Одностор., грн/арк</th>
-                    <th style={{ padding: '8px 6px', textAlign: 'right' }}>Двостор., грн/арк</th>
+                    <th style={{ padding: '8px 6px' }}>Щільність</th>
+                    <th style={{ padding: '8px 6px', textAlign: 'right' }}>
+                      Одностор. (4+0)
+                      <div style={{ fontSize: '10.5px', fontWeight: 400, opacity: 0.8 }}>за 1 арк. А3 (2×А4)</div>
+                    </th>
+                    <th style={{ padding: '8px 6px', textAlign: 'right' }}>
+                      Двостор. (4+4)
+                      <div style={{ fontSize: '10.5px', fontWeight: 400, opacity: 0.8 }}>за 1 арк. А3 (2×А4)</div>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -238,8 +244,18 @@ export const DigitalPriceTab: React.FC = () => {
                     >
                       <td style={{ padding: '8px 6px', fontWeight: paperIdx === idx ? 600 : 400 }}>{row.type}</td>
                       <td style={{ padding: '8px 6px', fontFamily: 'var(--font-mono)' }}>{row.gsm}</td>
-                      <td style={{ padding: '8px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{row.price1} ₴</td>
-                      <td style={{ padding: '8px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{row.price2} ₴</td>
+                      <td style={{ padding: '8px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                        {row.price1} ₴
+                        <span style={{ fontSize: '10.5px', fontWeight: 400, color: 'var(--text-secondary)', marginLeft: '4px' }}>
+                          ({(row.price1 / 2).toFixed(0)} ₴/А4)
+                        </span>
+                      </td>
+                      <td style={{ padding: '8px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                        {row.price2} ₴
+                        <span style={{ fontSize: '10.5px', fontWeight: 400, color: 'var(--text-secondary)', marginLeft: '4px' }}>
+                          ({(row.price2 / 2).toFixed(0)} ₴/А4)
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -293,7 +309,7 @@ export const DigitalPriceTab: React.FC = () => {
                         cursor: 'pointer',
                       }}
                     >
-                      {s === 1 ? '1+0' : '4+4'}
+                      {s === 1 ? '4+0 Одностор.' : '4+4 Двостор.'}
                     </button>
                   ))}
                 </div>
@@ -357,8 +373,12 @@ export const DigitalPriceTab: React.FC = () => {
 
             <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                <span>Аркушів А3 до друку:</span>
+                <span>{effectiveQty} шт ({format}) → аркушів А3:</span>
                 <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-dark)' }}>{a3Sheets} арк × {perA3Sheet} ₴</strong>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                <span>Ціна за 1 шт ({format}):</span>
+                <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-dark)' }}>{(printTotal / effectiveQty).toFixed(2)} ₴/шт</strong>
               </div>
               {scanTotal > 0 && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>
