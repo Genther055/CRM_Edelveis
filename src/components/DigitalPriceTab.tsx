@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check, Printer, Info } from 'lucide-react';
 
-type SubTab = 'paper' | 'euro' | 'cards' | 'calendars';
-
 interface PaperPriceRow {
   type: string;
   gsm: number;
@@ -137,12 +135,10 @@ function interpolateTierTotal(tiers: { qty: number; total: number; unit: number 
 }
 
 export const DigitalPriceTab: React.FC = () => {
-  const [subTab, setSubTab] = useState<SubTab>('paper');
-
   // Paper quick calculator state
   const [paperIdx, setPaperIdx] = useState<number>(0);
   const [sides, setSides] = useState<1 | 2>(1);
-  const [format, setFormat] = useState<'A3' | 'A4' | 'A5'>('A3');
+  const [format, setFormat] = useState<'A3' | 'A4' | 'A5' | 'A6'>('A3');
   const [qty, setQty] = useState<number>(10);
   const [scanSheets, setScanSheets] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
@@ -159,15 +155,10 @@ export const DigitalPriceTab: React.FC = () => {
   const selectedPaper = PAPER_PRICES[paperIdx] || PAPER_PRICES[0];
   const perA3Sheet = sides === 1 ? selectedPaper.price1 : selectedPaper.price2;
 
-  // Format rule: A3 = 1/sheet, A4 = min 2 pcs (2 per A3), A5 = min 4 pcs (4 per A3)
-  const effectiveQty =
-    format === 'A4' ? Math.max(2, qty) : format === 'A5' ? Math.max(4, qty) : Math.max(1, qty);
-  const a3Sheets =
-    format === 'A3'
-      ? effectiveQty
-      : format === 'A4'
-      ? Math.ceil(effectiveQty / 2)
-      : Math.ceil(effectiveQty / 4);
+  // Format rule: A3 = 1/sheet, A4 = 2/sheet (min 2), A5 = 4/sheet (min 4), A6 = 8/sheet (min 8)
+  const perSheet = format === 'A3' ? 1 : format === 'A4' ? 2 : format === 'A5' ? 4 : 8;
+  const effectiveQty = Math.max(perSheet, qty);
+  const a3Sheets = Math.ceil(effectiveQty / perSheet);
 
   const printTotal = a3Sheets * perA3Sheet;
   const scanTotal = Math.max(0, scanSheets) * 4;
@@ -205,39 +196,8 @@ export const DigitalPriceTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Sub-tabs */}
-      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-        {[
-          { id: 'paper' as const, label: 'Папір (до 50 арк)' },
-          { id: 'euro' as const, label: 'Листівки Євро' },
-          { id: 'cards' as const, label: 'Візитки' },
-          { id: 'calendars' as const, label: 'Календарі' },
-        ].map((t) => {
-          const act = subTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setSubTab(t.id)}
-              style={{
-                height: '32px',
-                padding: '0 14px',
-                borderRadius: '8px',
-                border: act ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
-                backgroundColor: act ? 'var(--bg-active)' : 'var(--bg-card)',
-                color: act ? 'var(--text-on-active)' : 'var(--text-dark)',
-                fontSize: '12.5px',
-                fontWeight: act ? 600 : 500,
-                cursor: 'pointer',
-              }}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {subTab === 'paper' && (
+      {/* Paper (A3) Section */}
+      {true && (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(300px, 0.85fr)', gap: '14px', alignItems: 'start' }}>
           {/* Left: Price Tables */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -345,30 +305,32 @@ export const DigitalPriceTab: React.FC = () => {
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Формат</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px' }}>
-                  {(['A3', 'A4', 'A5'] as const).map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => {
-                        setFormat(f);
-                        if (f === 'A4' && qty < 2) setQty(2);
-                        if (f === 'A5' && qty < 4) setQty(4);
-                      }}
-                      style={{
-                        height: '32px',
-                        borderRadius: '7px',
-                        border: format === f ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
-                        backgroundColor: format === f ? 'var(--bg-active)' : 'var(--bg-panel)',
-                        color: format === f ? 'var(--text-on-active)' : 'var(--text-dark)',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {f}
-                    </button>
-                  ))}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
+                  {(['A3', 'A4', 'A5', 'A6'] as const).map((f) => {
+                    const minQ = f === 'A3' ? 1 : f === 'A4' ? 2 : f === 'A5' ? 4 : 8;
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => {
+                          setFormat(f);
+                          if (qty < minQ) setQty(minQ);
+                        }}
+                        style={{
+                          height: '32px',
+                          borderRadius: '7px',
+                          border: format === f ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                          backgroundColor: format === f ? 'var(--bg-active)' : 'var(--bg-panel)',
+                          color: format === f ? 'var(--text-on-active)' : 'var(--text-dark)',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {f}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -380,7 +342,7 @@ export const DigitalPriceTab: React.FC = () => {
                 </label>
                 <input
                   type="number"
-                  min={format === 'A4' ? 2 : format === 'A5' ? 4 : 1}
+                  min={perSheet}
                   value={qty}
                   onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
                   style={{ width: '100%', height: '34px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-panel)', color: 'var(--text-dark)', padding: '0 10px', fontSize: '13px', fontFamily: 'var(--font-mono)' }}
@@ -452,7 +414,7 @@ export const DigitalPriceTab: React.FC = () => {
         </div>
       )}
 
-      {subTab === 'euro' && (() => {
+      {(() => {
         const group = EURO_PRICES[euroIdx] || EURO_PRICES[0];
         const baseTotal = interpolateTierTotal(group.tiers, euroQty);
         const finalTotal = Math.round(baseTotal * (1 - euroDiscount / 100));
@@ -577,7 +539,7 @@ export const DigitalPriceTab: React.FC = () => {
         );
       })()}
 
-      {subTab === 'cards' && (() => {
+      {(() => {
         const group = CARDS_PRICES[cardIdx] || CARDS_PRICES[0];
         const baseTotal = interpolateTierTotal(group.tiers, cardQty);
         const finalTotal = Math.round(baseTotal * (1 - cardDiscount / 100));
@@ -702,7 +664,7 @@ export const DigitalPriceTab: React.FC = () => {
         );
       })()}
 
-      {subTab === 'calendars' && (
+      {(
         <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '14px', padding: '16px', maxWidth: '520px' }}>
           <div style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '10px' }}>Календарі</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
