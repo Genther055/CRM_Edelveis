@@ -116,6 +116,26 @@ const CALENDAR_PRICES = [
   { name: 'Календар квартальний', price: 160 },
 ];
 
+function interpolateTierTotal(tiers: { qty: number; total: number; unit: number }[], qty: number): number {
+  const q = Math.max(1, qty);
+  if (q <= tiers[0].qty) {
+    return Math.round(q * tiers[0].unit);
+  }
+  for (let i = 0; i < tiers.length - 1; i++) {
+    const a = tiers[i];
+    const b = tiers[i + 1];
+    if (q === a.qty) return a.total;
+    if (q === b.qty) return b.total;
+    if (q > a.qty && q < b.qty) {
+      const ratio = (q - a.qty) / (b.qty - a.qty);
+      const unit = a.unit + ratio * (b.unit - a.unit);
+      return Math.round(q * unit);
+    }
+  }
+  const last = tiers[tiers.length - 1];
+  return Math.round(q * last.unit);
+}
+
 export const DigitalPriceTab: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab>('paper');
 
@@ -126,6 +146,15 @@ export const DigitalPriceTab: React.FC = () => {
   const [qty, setQty] = useState<number>(10);
   const [scanSheets, setScanSheets] = useState<number>(0);
   const [copied, setCopied] = useState<boolean>(false);
+
+  // Euro flyers & Business cards interactive calculator state
+  const [euroIdx, setEuroIdx] = useState<number>(0);
+  const [euroQty, setEuroQty] = useState<number>(100);
+  const [euroDiscount, setEuroDiscount] = useState<number>(0);
+
+  const [cardIdx, setCardIdx] = useState<number>(0);
+  const [cardQty, setCardQty] = useState<number>(100);
+  const [cardDiscount, setCardDiscount] = useState<number>(0);
 
   const selectedPaper = PAPER_PRICES[paperIdx] || PAPER_PRICES[0];
   const perA3Sheet = sides === 1 ? selectedPaper.price1 : selectedPaper.price2;
@@ -423,45 +452,255 @@ export const DigitalPriceTab: React.FC = () => {
         </div>
       )}
 
-      {subTab === 'euro' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px' }}>
-          {EURO_PRICES.map((group) => (
-            <div key={group.label} style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '14px', padding: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '2px' }}>Євро-листівка (99 × 210 мм)</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '10px' }}>{group.label}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-                {group.tiers.map((t) => (
-                  <div key={t.qty} style={{ padding: '10px 6px', borderRadius: '10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)', textAlign: 'center', fontFamily: 'var(--font-mono)' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{t.qty} шт</div>
-                    <div style={{ fontSize: '13.5px', fontWeight: 700, margin: '3px 0' }}>{t.total.toLocaleString('uk-UA')} ₴</div>
-                    <div style={{ fontSize: '10.5px', color: 'var(--text-secondary)' }}>{t.unit.toFixed(2)} ₴/шт</div>
+      {subTab === 'euro' && (() => {
+        const group = EURO_PRICES[euroIdx] || EURO_PRICES[0];
+        const baseTotal = interpolateTierTotal(group.tiers, euroQty);
+        const finalTotal = Math.round(baseTotal * (1 - euroDiscount / 100));
+        const finalUnit = (finalTotal / Math.max(1, euroQty)).toFixed(2);
+        return (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(300px, 0.9fr)', gap: '14px', alignItems: 'start' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {EURO_PRICES.map((g, idx) => (
+                <div
+                  key={g.label}
+                  onClick={() => setEuroIdx(idx)}
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    border: euroIdx === idx ? '1.5px solid #2563eb' : '1px solid var(--border-light)',
+                    borderRadius: '12px',
+                    padding: '12px 14px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, marginBottom: '8px' }}>
+                    Євро-листівка (99 × 210 мм) · {g.label}
                   </div>
-                ))}
-              </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
+                    {g.tiers.map((t) => (
+                      <button
+                        key={t.qty}
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setEuroIdx(idx); setEuroQty(t.qty); }}
+                        style={{
+                          padding: '7px 4px',
+                          borderRadius: '8px',
+                          backgroundColor: euroIdx === idx && euroQty === t.qty ? 'var(--bg-active)' : 'var(--bg-panel)',
+                          color: euroIdx === idx && euroQty === t.qty ? 'var(--text-on-active)' : 'var(--text-dark)',
+                          border: '1px solid var(--border-light)',
+                          textAlign: 'center',
+                          fontFamily: 'var(--font-mono)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{t.qty} шт</div>
+                        <div style={{ fontSize: '12.5px', fontWeight: 700 }}>{t.total.toLocaleString('uk-UA')} ₴</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
 
-      {subTab === 'cards' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '14px' }}>
-          {CARDS_PRICES.map((group) => (
-            <div key={group.label} style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '14px', padding: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '2px' }}>Візитка (90 × 50 мм)</div>
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '10px' }}>{group.label}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' }}>
-                {group.tiers.map((t) => (
-                  <div key={t.qty} style={{ padding: '10px 6px', borderRadius: '10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)', textAlign: 'center', fontFamily: 'var(--font-mono)' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{t.qty} шт</div>
-                    <div style={{ fontSize: '13.5px', fontWeight: 700, margin: '3px 0' }}>{t.total.toLocaleString('uk-UA')} ₴</div>
-                    <div style={{ fontSize: '10.5px', color: 'var(--text-secondary)' }}>{t.unit.toFixed(2)} ₴/шт</div>
-                  </div>
-                ))}
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '14px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ fontSize: '13.5px', fontWeight: 700 }}>Розрахунок: Євро-листівка</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{group.label}</div>
+              <div>
+                <label style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Кількість, шт</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={euroQty}
+                  onChange={(e) => setEuroQty(Math.max(1, Number(e.target.value)))}
+                  style={{ width: '100%', height: '34px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-panel)', color: 'var(--text-dark)', padding: '0 10px', fontSize: '13px', fontFamily: 'var(--font-mono)' }}
+                />
               </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Торг / Знижка (%)</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr) 64px', gap: '4px' }}>
+                  {[0, 5, 10, 15].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setEuroDiscount(d)}
+                      style={{
+                        height: '32px',
+                        borderRadius: '7px',
+                        border: euroDiscount === d ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                        backgroundColor: euroDiscount === d ? 'var(--bg-active)' : 'var(--bg-panel)',
+                        color: euroDiscount === d ? 'var(--text-on-active)' : 'var(--text-dark)',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {d === 0 ? '0%' : `−${d}%`}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={0}
+                    max={50}
+                    value={euroDiscount}
+                    onChange={(e) => setEuroDiscount(Math.min(50, Math.max(0, Number(e.target.value))))}
+                    style={{ height: '32px', borderRadius: '7px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-panel)', color: 'var(--text-dark)', padding: '0 6px', fontSize: '12px', fontFamily: 'var(--font-mono)', textAlign: 'center' }}
+                  />
+                </div>
+              </div>
+              <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  <span>Ціна за 1 шт:</span>
+                  <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-dark)' }}>{finalUnit} ₴/шт</strong>
+                </div>
+                {euroDiscount > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', color: '#16a34a', marginTop: '4px' }}>
+                    <span>Знижка ({euroDiscount}%):</span>
+                    <strong style={{ fontFamily: 'var(--font-mono)' }}>−{(baseTotal - finalTotal).toLocaleString('uk-UA')} ₴</strong>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--border-light)' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>Разом:</span>
+                  <span style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: '#2563eb' }}>
+                    {finalTotal.toLocaleString('uk-UA')} ₴
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText(`Євро-листівка (99×210 мм)\n${group.label}\nТираж: ${euroQty} шт (${finalUnit} ₴/шт)\n${euroDiscount > 0 ? `Знижка: ${euroDiscount}%\n` : ''}Разом: ${finalTotal.toLocaleString('uk-UA')} ₴`)}
+                style={{ height: '36px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-card)', color: 'var(--text-dark)', fontSize: '12.5px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: 'pointer' }}
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copied ? 'Скопійовано' : 'Копіювати розрахунок'}</span>
+              </button>
             </div>
-          ))}
-        </div>
-      )}
+          </div>
+        );
+      })()}
+
+      {subTab === 'cards' && (() => {
+        const group = CARDS_PRICES[cardIdx] || CARDS_PRICES[0];
+        const baseTotal = interpolateTierTotal(group.tiers, cardQty);
+        const finalTotal = Math.round(baseTotal * (1 - cardDiscount / 100));
+        const finalUnit = (finalTotal / Math.max(1, cardQty)).toFixed(2);
+        return (
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(300px, 0.9fr)', gap: '14px', alignItems: 'start' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {CARDS_PRICES.map((g, idx) => (
+                <div
+                  key={g.label}
+                  onClick={() => setCardIdx(idx)}
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    border: cardIdx === idx ? '1.5px solid #2563eb' : '1px solid var(--border-light)',
+                    borderRadius: '12px',
+                    padding: '12px 14px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <div style={{ fontSize: '12.5px', fontWeight: 700, marginBottom: '8px' }}>
+                    Візитка (90 × 50 мм) · {g.label}
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
+                    {g.tiers.map((t) => (
+                      <button
+                        key={t.qty}
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setCardIdx(idx); setCardQty(t.qty); }}
+                        style={{
+                          padding: '7px 4px',
+                          borderRadius: '8px',
+                          backgroundColor: cardIdx === idx && cardQty === t.qty ? 'var(--bg-active)' : 'var(--bg-panel)',
+                          color: cardIdx === idx && cardQty === t.qty ? 'var(--text-on-active)' : 'var(--text-dark)',
+                          border: '1px solid var(--border-light)',
+                          textAlign: 'center',
+                          fontFamily: 'var(--font-mono)',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{t.qty} шт</div>
+                        <div style={{ fontSize: '12.5px', fontWeight: 700 }}>{t.total.toLocaleString('uk-UA')} ₴</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '14px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ fontSize: '13.5px', fontWeight: 700 }}>Розрахунок: Візитка</div>
+              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{group.label}</div>
+              <div>
+                <label style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Кількість, шт</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={cardQty}
+                  onChange={(e) => setCardQty(Math.max(1, Number(e.target.value)))}
+                  style={{ width: '100%', height: '34px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-panel)', color: 'var(--text-dark)', padding: '0 10px', fontSize: '13px', fontFamily: 'var(--font-mono)' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '11.5px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Торг / Знижка (%)</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr) 64px', gap: '4px' }}>
+                  {[0, 5, 10, 15].map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setCardDiscount(d)}
+                      style={{
+                        height: '32px',
+                        borderRadius: '7px',
+                        border: cardDiscount === d ? '1px solid var(--border-heavy)' : '1px solid var(--border-light)',
+                        backgroundColor: cardDiscount === d ? 'var(--bg-active)' : 'var(--bg-panel)',
+                        color: cardDiscount === d ? 'var(--text-on-active)' : 'var(--text-dark)',
+                        fontSize: '11.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {d === 0 ? '0%' : `−${d}%`}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={0}
+                    max={50}
+                    value={cardDiscount}
+                    onChange={(e) => setCardDiscount(Math.min(50, Math.max(0, Number(e.target.value))))}
+                    style={{ height: '32px', borderRadius: '7px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-panel)', color: 'var(--text-dark)', padding: '0 6px', fontSize: '12px', fontFamily: 'var(--font-mono)', textAlign: 'center' }}
+                  />
+                </div>
+              </div>
+              <div style={{ padding: '12px', borderRadius: '10px', backgroundColor: 'var(--bg-panel)', border: '1px solid var(--border-light)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  <span>Ціна за 1 шт:</span>
+                  <strong style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-dark)' }}>{finalUnit} ₴/шт</strong>
+                </div>
+                {cardDiscount > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px', color: '#16a34a', marginTop: '4px' }}>
+                    <span>Знижка ({cardDiscount}%):</span>
+                    <strong style={{ fontFamily: 'var(--font-mono)' }}>−{(baseTotal - finalTotal).toLocaleString('uk-UA')} ₴</strong>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--border-light)' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>Разом:</span>
+                  <span style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: '#2563eb' }}>
+                    {finalTotal.toLocaleString('uk-UA')} ₴
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => copyText(`Візитка (90×50 мм)\n${group.label}\nТираж: ${cardQty} шт (${finalUnit} ₴/шт)\n${cardDiscount > 0 ? `Знижка: ${cardDiscount}%\n` : ''}Разом: ${finalTotal.toLocaleString('uk-UA')} ₴`)}
+                style={{ height: '36px', borderRadius: '8px', border: '1px solid var(--border-light)', backgroundColor: 'var(--bg-card)', color: 'var(--text-dark)', fontSize: '12.5px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: 'pointer' }}
+              >
+                {copied ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copied ? 'Скопійовано' : 'Копіювати розрахунок'}</span>
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {subTab === 'calendars' && (
         <div style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '14px', padding: '16px', maxWidth: '520px' }}>
